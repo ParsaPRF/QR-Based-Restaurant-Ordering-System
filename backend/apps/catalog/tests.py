@@ -1,0 +1,96 @@
+from decimal import Decimal
+
+from django.db import IntegrityError, transaction
+from django.db.models.deletion import ProtectedError
+from django.test import TestCase
+
+from apps.catalog.models import (
+    Addon,
+    Category,
+    MenuItem,
+    MenuItemAddon,
+)
+
+
+class CatalogModelTests(TestCase):
+    def setUp(self):
+        self.category = Category.objects.create(
+            name="کباب",
+            slug="kebab",
+        )
+
+        self.addon = Addon.objects.create(
+            name="پنیر اضافه",
+        )
+
+        self.item = MenuItem.objects.create(
+            category=self.category,
+            name="چلو جوجه کباب",
+            price=Decimal("285000"),
+        )
+
+        self.item_addon = MenuItemAddon.objects.create(
+            menu_item=self.item,
+            addon=self.addon,
+            price=Decimal("30000"),
+        )
+
+    def test_model_string_representations(self):
+        self.assertEqual(str(self.category), "کباب")
+        self.assertEqual(str(self.addon), "پنیر اضافه")
+        self.assertEqual(str(self.item), "چلو جوجه کباب")
+        self.assertEqual(
+            str(self.item_addon),
+            "چلو جوجه کباب - پنیر اضافه",
+        )
+
+    def test_addon_can_have_different_prices_per_item(self):
+        another_item = MenuItem.objects.create(
+            category=self.category,
+            name="ساندویچ",
+            price=Decimal("200000"),
+        )
+
+        another_link = MenuItemAddon.objects.create(
+            menu_item=another_item,
+            addon=self.addon,
+            price=Decimal("50000"),
+        )
+
+        self.assertEqual(self.item_addon.price, Decimal("30000"))
+        self.assertEqual(another_link.price, Decimal("50000"))
+
+    def test_duplicate_addon_for_same_item_is_rejected(self):
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                MenuItemAddon.objects.create(
+                    menu_item=self.item,
+                    addon=self.addon,
+                    price=Decimal("40000"),
+                )
+
+    def test_negative_item_price_is_rejected(self):
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                MenuItem.objects.create(
+                    category=self.category,
+                    name="غذای نامعتبر",
+                    price=Decimal("-1000"),
+                )
+
+    def test_category_with_items_cannot_be_deleted(self):
+        with self.assertRaises(ProtectedError):
+            self.category.delete()
+
+    def test_addon_in_use_cannot_be_deleted(self):
+        with self.assertRaises(ProtectedError):
+            self.addon.delete()
+
+    def test_deleting_item_removes_its_addon_links(self):
+        self.item.delete()
+
+        self.assertFalse(
+            MenuItemAddon.objects.filter(
+                pk=self.item_addon.pk,
+            ).exists()
+        )

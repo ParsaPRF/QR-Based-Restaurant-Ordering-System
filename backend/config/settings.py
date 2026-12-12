@@ -73,6 +73,7 @@ INSTALLED_APPS = [
     # Project applications will be added here
     "apps.identity.apps.IdentityConfig",
     "apps.customer_auth.apps.CustomerAuthConfig",
+    "apps.catalog.apps.CatalogConfig",
 
 ]
 
@@ -199,6 +200,14 @@ STATIC_URL = "static/"
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+
+# ==================================================
+# MEDIA FILES
+# ==================================================
+
+MEDIA_URL = "/media/"
+
+MEDIA_ROOT = BASE_DIR / "media"
 
 # ==================================================
 # FRONTEND INTEGRATION

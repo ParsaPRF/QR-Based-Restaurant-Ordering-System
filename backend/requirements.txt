@@ -24,3 +24,6 @@ djangorestframework-simplejwt==5.5.1
 
 # Development Utilities
 django-extensions==4.1
+
+# Image Processing
+Pillow==13.0.0

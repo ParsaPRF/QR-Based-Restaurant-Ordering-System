@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# Node.js dependencies
+node_modules/
+
+
+# Uploaded media files
+/backend/media/
