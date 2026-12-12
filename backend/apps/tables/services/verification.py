@@ -2,10 +2,7 @@ from django.db import transaction
 
 from apps.tables.models import RestaurantTable
 
-from .rate_limiter import (
-    check_access_code_rate_limit,
-    record_failed_access_attempt,
-)
+from .rate_limiter import consume_access_attempt
 
 
 class InvalidTableCredentials(Exception):
@@ -29,7 +26,8 @@ def verify_manual_table_access(
 ):
     table_number = table_number.strip()
 
-    decision = check_access_code_rate_limit(
+    # Every verification request consumes capacity, including successful ones.
+    decision = consume_access_attempt(
         table_number,
         client_ip,
     )
@@ -46,20 +44,12 @@ def verify_manual_table_access(
         )
 
         if table is None:
-            record_failed_access_attempt(
-                table_number,
-                client_ip,
-            )
             raise InvalidTableCredentials
 
         if not table.is_active:
             raise TableUnavailable
 
         if not table.check_access_code(access_code):
-            record_failed_access_attempt(
-                table_number,
-                client_ip,
-            )
             raise InvalidTableCredentials
 
         return table

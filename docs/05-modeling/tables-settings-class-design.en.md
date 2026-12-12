@@ -1,52 +1,86 @@
 # Tables and Restaurant Settings Class Design
 
-## 1. `RestaurantTable`
+This document distinguishes implemented Tables models from the restaurant-settings concept that remains planned.
 
-**Proposed conceptual fields**
-- `id: UUID`
-- `name` or `table_number: string` — display identifier such as a table number
-- `qr_token: string` — random and unique token; the QR payload should not expose a guessable primary key alone
+## 1. `RestaurantTable` — Implemented
+
+**Fields**
+- `id: UUID` — primary key.
+- `table_number: string` — unique human-readable table identifier.
+- `qr_token_digest: string | null` — unique digest of the current QR token; the raw token is not stored.
+- `access_code_hash: string` — password-hasher output for the six-digit manual access code.
 - `is_active: boolean`
-- `created_at`, `updated_at`
 - `deactivated_at: datetime | null`
+- `created_at: datetime`
+- `updated_at: datetime`
 
 **Behaviors**
-- `generate_qr_payload()`
-- `resolve_by_token(token)` in a Service/Manager
-- `activate()` / `deactivate()`
-- `rotate_qr_token()` only through a deliberate management flow
+- `rotate_qr_token()` generates a new unpredictable token, stores only its digest, and returns the raw token to the caller once.
+- `matches_qr_token(token)` compares the supplied token with the stored digest.
+- `set_access_code(code)` validates the six-digit format and stores a password hash.
+- `check_access_code(code)` verifies a supplied code against the stored hash.
+- `activate()` reactivates the table.
+- `deactivate()` marks the table inactive and revokes its active sessions.
 
 **Rules**
-- The QR code is permanent and does not change when the menu or orders change.
-- The QR token must be unique and unguessable.
-- Deactivating a table blocks new checkouts; historical Orders are not deleted or detached.
-- A printable QR may contain a public URL with the token; the final URL will be specified after the domain is configured.
+- QR tokens are unpredictable and are stored only as digests.
+- Rotating a QR token invalidates the previous token.
+- The manual access code is exactly six digits and is never stored in plain text.
+- An inactive table cannot create a new table session or accept a new order.
+- Deactivation revokes active sessions; historical records are preserved.
+- A table referenced by sessions cannot be deleted because the session-to-table relation uses `PROTECT`.
 
-## 2. `RestaurantSettings`
+## 2. `TableSession` — Implemented
 
-The MVP uses one logical restaurant-settings record.
+**Fields**
+- `id: UUID` — primary key.
+- `table: FK(RestaurantTable)` — required; deletion is protected.
+- `customer: FK(User) | null` — optional authenticated customer; deletion sets this reference to null.
+- `token_digest: string` — unique digest of the session token.
+- `status: ACTIVE | EXPIRED | REVOKED`
+- `created_at: datetime`
+- `last_activity_at: datetime`
+- `expires_at: datetime`
+- `revoked_at: datetime | null`
 
-**Proposed conceptual fields**
-- `id`
+**Behaviors**
+- `generate_token()` creates a session token and persists only its digest.
+- `is_valid()` checks that the session is active and has not expired.
+- `can_place_orders()` checks session validity and whether the related table is active.
+- `revoke()` revokes the session and records the revocation time.
+
+**Rules**
+- A session is created only after successful QR or manual table verification.
+- The raw session token is returned to the client; only its digest is stored.
+- The client sends the token in the `X-Table-Session` header for endpoints that require table context.
+- Sessions are created anonymously. A verified customer is attached after OTP authentication.
+- A session cannot be reassigned from one customer to another.
+- A valid table session alone is not sufficient to place an order: the customer must also be authenticated and attached to that session.
+- Deactivating a table revokes its active sessions.
+- Expired sessions are treated as expired and cannot be used for checkout.
+
+**Indexes**
+- Table + status + expiry.
+- Customer + status.
+
+## 3. `RestaurantSettings` — Planned
+
+The MVP is intended to use one logical restaurant-settings record. This concept is documented for the future settings implementation and must not be interpreted as an implemented Tables model.
+
+**Proposed fields**
 - `opening_time: time`
 - `closing_time: time`
 - `orders_enabled: boolean`
 - `timezone: string`
 - `updated_at: datetime`
-- `updated_by: FK(StaffUser) | null`
 
-**Behaviors**
-- `update_business_hours(opening_time, closing_time)`
-- `enable_orders()`
-- `disable_orders()`
+**Proposed behaviors**
 - `is_within_business_hours(now)`
 - `can_accept_new_order(now)`
 
-**Key Rule**
+**Rule**
 
-`can_accept_new_order(now)` returns True only when `orders_enabled` is enabled and the restaurant-local time is within the business-hours window.
-
-**Hours Crossing Midnight:** It has not yet been decided whether `closing_time` may be earlier than `opening_time` and represent a window extending into the following day. Implementation must not assume this behavior implicitly before a decision is made.
+New orders may be accepted only when order intake is enabled and the current time, converted to the configured restaurant timezone, is within the configured business-hours window.
 
 ## Class Diagram
 
@@ -55,34 +89,40 @@ classDiagram
     class RestaurantTable {
       UUID id
       string table_number
-      string qr_token
+      string qr_token_digest
+      string access_code_hash
       bool is_active
       datetime deactivated_at
-      generate_qr_payload()
+      rotate_qr_token()
+      matches_qr_token(token)
+      set_access_code(code)
+      check_access_code(code)
       activate()
       deactivate()
-      rotate_qr_token()
     }
-    class RestaurantSettings {
-      int id
-      time opening_time
-      time closing_time
-      bool orders_enabled
-      string timezone
-      datetime updated_at
-      update_business_hours()
-      enable_orders()
-      disable_orders()
-      is_within_business_hours()
-      can_accept_new_order()
+
+    class TableSession {
+      UUID id
+      string token_digest
+      string status
+      datetime created_at
+      datetime last_activity_at
+      datetime expires_at
+      datetime revoked_at
+      generate_token()
+      is_valid()
+      can_place_orders()
+      revoke()
     }
-    class StaffUser
-    StaffUser "0..1" --> "0..*" RestaurantSettings : updated_by
-    RestaurantTable "1" --> "0..*" Order : used by
+
+    class User
+    RestaurantTable "1" --> "0..*" TableSession : owns
+    User "0..1" --> "0..*" TableSession : attached customer
 ```
 
 ## Open Decisions
 
-- Overnight hours and holiday policy.
-- Support for multiple branches/restaurants in the future; current scope is a single restaurant.
-- Whether a manager may rotate a QR code and when the previous QR becomes invalid.
+- Whether business hours may cross midnight and how holidays should be handled.
+- When and by whom QR rotation may be performed through the management interface.
+- Multi-restaurant support is outside the current single-restaurant MVP scope.
+- The settings-management model and API remain future work.

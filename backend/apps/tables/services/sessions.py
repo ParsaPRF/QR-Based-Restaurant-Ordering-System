@@ -4,19 +4,20 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
-from apps.tables.models import (
-    RestaurantTable,
-    TableSession,
-)
-
+from apps.tables.models import RestaurantTable, TableSession, digest_token
 
 class InvalidTableSession(Exception):
     pass
 
+class InactiveTableError(Exception):
+    pass
 
+@transaction.atomic
 def create_table_session(table, customer=None):
+    table = RestaurantTable.objects.select_for_update().get(pk=table.pk)
+
     if not table.is_active:
-        raise ValueError("Cannot create a session for an inactive table.")
+        raise InactiveTableError
 
     ttl = settings.TABLE_SESSION_TTL_SECONDS
 
@@ -41,13 +42,13 @@ def get_valid_table_session(raw_token):
     if not isinstance(raw_token, str) or not 32 <= len(raw_token) <= 128:
         return None
 
-    from apps.tables.models import digest_token
+    token_digest = digest_token(raw_token)
 
     session = (
         TableSession.objects
         .select_related("table", "customer")
         .filter(
-            token_digest=digest_token(raw_token),
+            token_digest=token_digest,
             status=TableSession.Status.ACTIVE,
         )
         .first()
@@ -80,26 +81,77 @@ def get_valid_table_session(raw_token):
     return session
 
 
-@transaction.atomic
 def attach_customer_to_session(raw_token, customer):
-    session = get_valid_table_session(raw_token)
-
-    if session is None:
+    if not isinstance(raw_token, str) or not 32 <= len(raw_token) <= 128:
         raise InvalidTableSession
 
-    session = TableSession.objects.select_for_update().get(
-        pk=session.pk,
-    )
+    token_digest = digest_token(raw_token)
+    invalid_session = False
+    session = None
 
-    if session.customer_id and session.customer_id != customer.pk:
+    with transaction.atomic():
+        table_id = (
+            TableSession.objects
+            .filter(
+                token_digest=token_digest,
+                status=TableSession.Status.ACTIVE,
+            )
+            .values_list("table_id", flat=True)
+            .first()
+        )
+
+        if table_id is None:
+            raise InvalidTableSession
+
+        table = (
+            RestaurantTable.objects
+            .select_for_update()
+            .filter(pk=table_id)
+            .first()
+        )
+
+        if table is None:
+            raise InvalidTableSession
+
+        session = (
+            TableSession.objects
+            .select_for_update()
+            .filter(
+                token_digest=token_digest,
+                table_id=table.pk,
+                status=TableSession.Status.ACTIVE,
+            )
+            .first()
+        )
+
+        if session is None:
+            raise InvalidTableSession
+
+        now = timezone.now()
+
+        if session.expires_at <= now:
+            session.status = TableSession.Status.EXPIRED
+            session.save(update_fields=["status"])
+            invalid_session = True
+
+        elif not table.is_active:
+            session.status = TableSession.Status.REVOKED
+            session.revoked_at = now
+            session.save(update_fields=["status", "revoked_at"])
+            invalid_session = True
+
+        elif session.customer_id and session.customer_id != customer.pk:
+            raise InvalidTableSession
+
+        else:
+            session.customer = customer
+            session.last_activity_at = now
+            session.save(update_fields=["customer", "last_activity_at"])
+
+    if invalid_session:
         raise InvalidTableSession
-
-    session.customer = customer
-    session.save(update_fields=["customer"])
 
     return session
-
-
 def revoke_table_session(raw_token):
     session = get_valid_table_session(raw_token)
 

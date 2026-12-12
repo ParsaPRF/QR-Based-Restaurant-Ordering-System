@@ -1,20 +1,99 @@
-# API Outline
+﻿# API Outline
 
 This document defines high-level endpoints. Request/Response contracts, status codes, permissions, and final schemas must be completed with OpenAPI during implementation.
 
-**Proposed base path:** `/api/v1/`  
-**Format:** REST/JSON  
+**Proposed base path:** `/api/v1/`
+**Format:** REST/JSON
 **Production transport:** HTTPS
 
-## 1. Public QR and Catalog
+## 1. Tables and Public Catalog
+
+All endpoints below are relative to the `/api/v1/` base path.
+
+### Tables
 
 | Method | Endpoint | Purpose | Access |
 |---|---|---|---|
-| GET | `/public/tables/{qr_token}/` | Resolve a table and its order-acceptance eligibility | Public |
+| POST | `/tables/qr/resolve/` | Validate a QR token and create an anonymous table session | Public |
+| POST | `/tables/manual/verify/` | Verify a table number and manual access code, then create a session | Public + Redis rate limiting |
+| GET | `/tables/sessions/current/` | Retrieve the current table session | `X-Table-Session` header |
+| DELETE | `/tables/sessions/current/` | Revoke the current table session | `X-Table-Session` header |
+| POST | `/tables/sessions/current/attach-customer/` | Attach the current table session to the authenticated customer | Customer + `X-Table-Session` header |
+
+#### QR Resolution Request
+
+Request body: `{"token": "<qr-token>"}`
+
+A successful request returns HTTP `201 Created`. The response contains the table summary, session summary, and the raw `table_session_token`.
+
+The raw table-session token is returned only when the session is created. The database stores only its digest.
+
+Possible error responses:
+
+- `404 Not Found`: invalid QR token.
+- `409 Conflict`: table is unavailable or inactive.
+
+#### Manual Table Verification Request
+
+Request body: `{"table_number": "12", "access_code": "123456"}`
+
+A successful request returns the same response structure as QR resolution.
+
+Possible error responses:
+
+- `400 Bad Request`: invalid table number or access code.
+- `409 Conflict`: table is unavailable or inactive.
+- `429 Too Many Requests`: verification attempts are rate-limited; the response includes `Retry-After`.
+- `503 Service Unavailable`: the Redis-backed verification limiter is unavailable.
+
+#### Manual Verification Rate-Limiting Policy
+
+The endpoint enforces three independent limits within a 15-minute window:
+
+| Scope | Maximum Requests |
+|---|---:|
+| Table/IP pair | 5 |
+| Individual table, across all IPs | 50 |
+| Individual IP, across all tables | 50 |
+
+Every admitted verification request consumes capacity, regardless of whether the supplied credentials are valid. Requests rejected by the limiter do not increment counters.
+
+All limit checks and counter updates are performed atomically in one Redis Lua script. If multiple limits are exceeded, `Retry-After` reflects the longest remaining TTL among the exceeded limits.
+
+#### Table Session Requests
+
+The client must send the raw session token in the `X-Table-Session` request header.
+
+`GET /tables/sessions/current/` returns the current session summary.
+
+`DELETE /tables/sessions/current/` revokes the current session and returns HTTP `204 No Content` when successful.
+
+Missing, invalid, expired, or revoked session credentials return HTTP `401 Unauthorized`.
+
+#### Attach Customer to Table Session
+
+After successful customer authentication, the client can attach the current table session by calling:
+
+`POST /tables/sessions/current/attach-customer/`
+
+The request requires both:
+
+- A valid customer Access Token in the `Authorization: Bearer` header.
+- The current raw table-session token in `X-Table-Session`.
+
+A successful request returns HTTP `200 OK` and the updated session summary.
+
+A session already attached to another customer cannot be reassigned.
+
+### Public Catalog
+
+| Method | Endpoint | Purpose | Access |
+|---|---|---|---|
 | GET | `/catalog/categories/` | List active categories | Public |
 | GET | `/catalog/foods/` | List displayable foods | Public |
-| GET | `/catalog/foods/{food_id}/` | Food details and permitted add-ons | Public |
+| GET | `/catalog/foods/{food_id}/` | Retrieve food details and permitted add-ons | Public |
 
+Catalog browsing is independent of table-session creation. Resolving a QR code establishes table context; it does not itself fetch the catalog.
 
 ## 2. Customer Access
 

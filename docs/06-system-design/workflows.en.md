@@ -1,6 +1,10 @@
 # System Workflows
 
-## 1. QR to Menu Display
+## 1. Table Identification and Session Creation
+
+Customers can browse the public menu without identifying a table. A valid table session is required before placing an order. Customers can establish table context by scanning a QR code or by manually entering the table number and its access code.
+
+### 1.1. QR Code Resolution
 
 ```mermaid
 sequenceDiagram
@@ -8,19 +12,64 @@ sequenceDiagram
     participant Browser
     participant API
     participant Tables
-    participant Catalog
 
     Customer->>Browser: Scan table QR
-    Browser->>API: Resolve QR token
-    API->>Tables: Find table by token
-    Tables-->>API: Table + active state
-    API->>Catalog: Get public active menu
-    Catalog-->>API: Categories and foods
-    API-->>Browser: Menu + table context
-    Browser-->>Customer: Render menu
+    Browser->>API: Submit QR token
+    API->>Tables: Resolve QR token digest
+    Tables-->>API: Verify active table
+    API->>Tables: Create anonymous TableSession
+    Tables-->>API: Session token
+    API-->>Browser: Table context + session token
+    Browser-->>Customer: Confirm table context
 ```
 
-If the QR token is invalid, an understandable error page is displayed. If the table is inactive, the UI receives that state; the menu may still be viewed, but a new order is not permitted.
+The QR token is validated against its stored digest. If the token is invalid, the API rejects the request. If the table is inactive, a new session cannot be created. The public menu remains accessible independently of table identification.
+
+### 1.2. Manual Table Verification
+
+```mermaid
+sequenceDiagram
+    actor Customer
+    participant Browser
+    participant API
+    participant Tables
+    participant Redis
+
+    Customer->>Browser: Enter table number and access code
+    Browser->>API: Submit table number + access code
+    API->>Redis: Atomically check and consume all three limits
+    Redis-->>API: Allow or reject + Retry-After
+    API->>Tables: Verify table and access code
+    Tables-->>API: Verification result
+    API->>Tables: Create anonymous TableSession
+    Tables-->>API: Session token
+    API-->>Browser: Table context + session token
+    Browser-->>Customer: Confirm table context
+```
+
+Manual verification is rate-limited using Redis. The limiter atomically checks and consumes capacity across three scopes:
+
+- Table/IP pair: 5 requests per 15-minute window.
+- Table: 50 requests per 15-minute window, across all IP addresses.
+- IP address: 50 requests per 15-minute window, across all tables.
+
+Every request admitted by the limiter consumes capacity, whether the credentials are valid or invalid. A request rejected by the limiter does not increment any counter.
+
+All limit checks and counter updates execute in a single Redis Lua script. When multiple limits are exceeded, `Retry-After` reflects the longest remaining TTL. Redis unavailability fails closed with HTTP 503; exceeding a limit results in HTTP 429.
+
+### 1.3. Session Lifecycle
+
+The browser sends the table session token with requests that require an active table context using the `X-Table-Session` header.
+
+A table session:
+
+- Is created anonymously after successful table verification.
+- Has a limited validity period.
+- Can be attached to a verified customer after OTP authentication.
+- Can be revoked or expire.
+- Does not grant customer identity or permission to place an order by itself.
+
+After successful OTP verification, the authenticated customer is attached to the active table session. Deactivating a table revokes its active sessions. Historical orders remain preserved.
 
 ## 2. OTP Request and Verification
 

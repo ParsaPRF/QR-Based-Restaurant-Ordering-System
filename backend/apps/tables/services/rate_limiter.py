@@ -12,22 +12,32 @@ from redis.exceptions import RedisError
 from config.redis_client import build_redis_key, get_redis_client
 
 
-CHECK_SCRIPT = """
+CONSUME_ACCESS_ATTEMPT_SCRIPT = """
 local retry_after = 0
+local window_ms = tonumber(ARGV[4]) * 1000
 
+-- Check every limit before consuming any capacity.
 for i = 1, #KEYS do
     local count = tonumber(redis.call("GET", KEYS[i]) or "0")
     local limit = tonumber(ARGV[i])
 
     if count >= limit then
-        local ttl = redis.call("TTL", KEYS[i])
+        local ttl_ms = redis.call("PTTL", KEYS[i])
 
-        if ttl < 1 then
-            ttl = tonumber(ARGV[4])
+        if ttl_ms == -2 then
+            -- The key expired between GET and PTTL.
+            count = 0
+        elseif ttl_ms == -1 then
+            -- Repair a counter that unexpectedly has no expiration.
+            ttl_ms = window_ms
+            redis.call("PEXPIRE", KEYS[i], window_ms)
         end
 
-        if ttl > retry_after then
-            retry_after = ttl
+        if count >= limit then
+            local ttl_seconds = math.max(1, math.ceil(ttl_ms / 1000))
+            if ttl_seconds > retry_after then
+                retry_after = ttl_seconds
+            end
         end
     end
 end
@@ -36,20 +46,17 @@ if retry_after > 0 then
     return {0, retry_after}
 end
 
-return {1, 0}
-"""
-
-
-RECORD_FAILURE_SCRIPT = """
+-- Redis executes this script atomically, so concurrent requests cannot
+-- pass the checks and consume the same remaining capacity.
 for i = 1, #KEYS do
     local count = redis.call("INCR", KEYS[i])
 
-    if count == 1 or redis.call("TTL", KEYS[i]) < 0 then
-        redis.call("EXPIRE", KEYS[i], ARGV[1])
+    if count == 1 or redis.call("PTTL", KEYS[i]) == -1 then
+        redis.call("PEXPIRE", KEYS[i], window_ms)
     end
 end
 
-return 1
+return {1, 0}
 """
 
 
@@ -105,26 +112,34 @@ def _build_keys(table_number, client_ip):
     ]
 
 
-def _get_limits():
-    return [
+def _get_limits_and_window():
+    limits = [
         settings.TABLE_ACCESS_MAX_ATTEMPTS,
         settings.TABLE_ACCESS_TABLE_RATE_LIMIT,
         settings.TABLE_ACCESS_IP_RATE_LIMIT,
     ]
+    window_seconds = settings.TABLE_ACCESS_RATE_LIMIT_WINDOW_SECONDS
+
+    if any(limit <= 0 for limit in limits) or window_seconds <= 0:
+        raise ImproperlyConfigured(
+            "Table access rate limits and their window must be positive."
+        )
+
+    return limits, window_seconds
 
 
-def check_access_code_rate_limit(table_number, client_ip):
+def consume_access_attempt(table_number, client_ip):
     client_ip = _normalize_ip(client_ip)
-
     keys = _build_keys(table_number, client_ip)
+    limits, window_seconds = _get_limits_and_window()
 
     try:
         result = get_redis_client().eval(
-            CHECK_SCRIPT,
+            CONSUME_ACCESS_ATTEMPT_SCRIPT,
             len(keys),
             *keys,
-            *_get_limits(),
-            settings.TABLE_ACCESS_RATE_LIMIT_WINDOW_SECONDS,
+            *limits,
+            window_seconds,
         )
     except RedisError as exc:
         raise TableRateLimiterUnavailable from exc
@@ -133,19 +148,3 @@ def check_access_code_rate_limit(table_number, client_ip):
         allowed=bool(int(result[0])),
         retry_after=int(result[1]),
     )
-
-
-def record_failed_access_attempt(table_number, client_ip):
-    client_ip = _normalize_ip(client_ip)
-
-    keys = _build_keys(table_number, client_ip)
-
-    try:
-        get_redis_client().eval(
-            RECORD_FAILURE_SCRIPT,
-            len(keys),
-            *keys,
-            settings.TABLE_ACCESS_RATE_LIMIT_WINDOW_SECONDS,
-        )
-    except RedisError as exc:
-        raise TableRateLimiterUnavailable from exc

@@ -1,6 +1,10 @@
 # گردش‌کارهای سیستم (System Workflows)
 
-## ۱. QR تا مشاهده منو
+## ۱. شناسایی میز و ایجاد نشست (Session)
+
+مشتری می‌تواند بدون شناسایی میز، منوی عمومی رستوران را مشاهده کند. اما برای ثبت سفارش، وجود یک نشست معتبر میز الزامی است. مشتری می‌تواند از دو روش، میز خود را مشخص کند: اسکن QR میز یا واردکردن دستی شماره میز و کد دسترسی آن.
+
+### ۱.۱. شناسایی میز از طریق QR
 
 ```mermaid
 sequenceDiagram
@@ -8,19 +12,64 @@ sequenceDiagram
     participant Browser
     participant API
     participant Tables
-    participant Catalog
 
     Customer->>Browser: Scan table QR
-    Browser->>API: Resolve QR token
-    API->>Tables: Find table by token
-    Tables-->>API: Table + active state
-    API->>Catalog: Get public active menu
-    Catalog-->>API: Categories and foods
-    API-->>Browser: Menu + table context
-    Browser-->>Customer: Render menu
+    Browser->>API: Submit QR token
+    API->>Tables: Resolve QR token digest
+    Tables-->>API: Verify active table
+    API->>Tables: Create anonymous TableSession
+    Tables-->>API: Session token
+    API-->>Browser: Table context + session token
+    Browser-->>Customer: Confirm table context
 ```
 
-اگر QR نامعتبر باشد، صفحه خطای قابل فهم نمایش داده می‌شود. اگر میز غیرفعال باشد، وضعیت برای UI مشخص می‌شود؛ منو می‌تواند مشاهده شود اما سفارش جدید مجاز نیست.
+توکن QR با Digest ذخیره‌شده در دیتابیس بررسی می‌شود. اگر توکن نامعتبر باشد، API درخواست را رد می‌کند. اگر میز غیرفعال باشد، نشست جدید ایجاد نمی‌شود. مشاهده منوی عمومی مستقل از شناسایی میز باقی می‌ماند.
+
+### ۱.۲. شناسایی دستی میز
+
+```mermaid
+sequenceDiagram
+    actor Customer
+    participant Browser
+    participant API
+    participant Tables
+    participant Redis
+
+    Customer->>Browser: Enter table number and access code
+    Browser->>API: Submit table number + access code
+    API->>Redis: Atomically check and consume all three limits
+    Redis-->>API: Allow or reject + Retry-After
+    API->>Tables: Verify table and access code
+    Tables-->>API: Verification result
+    API->>Tables: Create anonymous TableSession
+    Tables-->>API: Session token
+    API-->>Browser: Table context + session token
+    Browser-->>Customer: Confirm table context
+```
+
+تأیید دستی میز با Redis محدودسازی نرخ (Rate Limiting) می‌شود. محدودکننده، سهمیه را به‌صورت اتمیک در سه محدوده بررسی و مصرف می‌کند:
+
+- ترکیب میز و IP: پنج درخواست در هر بازه ۱۵ دقیقه‌ای.
+- هر میز، مستقل از IP: پنجاه درخواست در هر بازه ۱۵ دقیقه‌ای.
+- هر IP، مستقل از میز: پنجاه درخواست در هر بازه ۱۵ دقیقه‌ای.
+
+هر درخواست مجازشده، چه اطلاعات ورودی معتبر باشند و چه نامعتبر، سهمیه مصرف می‌کند. درخواست مسدودشده هیچ شمارنده‌ای را افزایش نمی‌دهد.
+
+بررسی محدودیت‌ها و به‌روزرسانی شمارنده‌ها در یک Redis Lua Script واحد و به‌صورت اتمیک انجام می‌شود. اگر چند محدودیت نقض شوند، `Retry-After` بر اساس بیشترین TTL باقی‌مانده محاسبه می‌شود. در صورت قطع Redis، درخواست با HTTP 503 رد می‌شود و عبور از محدودیت‌ها HTTP 429 برمی‌گرداند.
+
+### ۱.۳. چرخه عمر نشست میز
+
+مرورگر برای درخواست‌هایی که به نشست فعال میز نیاز دارند، توکن نشست را در هدر `X-Table-Session` ارسال می‌کند.
+
+ویژگی‌های نشست میز:
+
+- پس از شناسایی موفق میز، به‌صورت ناشناس ایجاد می‌شود.
+- مدت اعتبار محدودی دارد.
+- پس از احراز هویت موفق با OTP، می‌تواند به مشتری احراز هویت‌شده متصل شود.
+- امکان انقضا یا ابطال آن وجود دارد.
+- به‌تنهایی هویت مشتری یا مجوز ثبت سفارش ایجاد نمی‌کند.
+
+پس از تأیید موفق OTP، مشتری احراز هویت‌شده به نشست فعال میز متصل می‌شود. غیرفعال‌کردن میز، نشست‌های فعال آن را باطل می‌کند؛ اما سفارش‌های تاریخی حفظ می‌شوند.
 
 ## ۲. درخواست و تأیید OTP
 
@@ -78,7 +127,7 @@ sequenceDiagram
     Note over CA,Redis: Any Redis failure must stop the workflow with HTTP 503. No PostgreSQL fallback is allowed.
 ```
 
-#### سیاست اجرایی Rate Limiting
+### سیاست اجرایی Rate Limiting
 
 - محدودیت درخواست برای هر شماره تلفن برابر با ۵ درخواست در هر پنجره ۱۵ دقیقه‌ای است.
 - محدودیت درخواست برای هر IP برابر با ۵۰ درخواست در هر پنجره ۱۵ دقیقه‌ای است.
@@ -191,7 +240,7 @@ sequenceDiagram
     Payments->>Orders: Payment SUCCESS; move Order to QUEUED
 ```
 
-**Invariant:** تا زمانی که نتیجه پرداخت به‌صورت معتبر در Backend تأیید و ثبت نشده باشد، سفارش نباید در Kitchen Queue ظاهر شود.
+**قانون قطعی:** تا زمانی که نتیجه پرداخت به‌صورت معتبر در Backend تأیید و ثبت نشده باشد، سفارش نباید در Kitchen Queue ظاهر شود.
 
 ## ۴. آماده‌سازی و نمایش به مشتری
 
