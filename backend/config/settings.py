@@ -74,6 +74,7 @@ INSTALLED_APPS = [
     "apps.identity.apps.IdentityConfig",
     "apps.customer_auth.apps.CustomerAuthConfig",
     "apps.catalog.apps.CatalogConfig",
+    "apps.tables.apps.TablesConfig",
 
 ]
 
@@ -328,3 +329,29 @@ SIMPLE_JWT = {
     "USER_ID_CLAIM": "user_id",
 
 }
+
+
+
+# ==================================================
+# TABLE CONFIGURATION
+# ==================================================
+
+TABLE_SESSION_TTL_SECONDS = int(
+    os.getenv("TABLE_SESSION_TTL_SECONDS", "14400")
+)
+
+TABLE_ACCESS_MAX_ATTEMPTS = int(
+    os.getenv("TABLE_ACCESS_MAX_ATTEMPTS", "5")
+)
+
+TABLE_ACCESS_TABLE_RATE_LIMIT = int(
+    os.getenv("TABLE_ACCESS_TABLE_RATE_LIMIT", "50")
+)
+
+TABLE_ACCESS_IP_RATE_LIMIT = int(
+    os.getenv("TABLE_ACCESS_IP_RATE_LIMIT", "50")
+)
+
+TABLE_ACCESS_RATE_LIMIT_WINDOW_SECONDS = int(
+    os.getenv("TABLE_ACCESS_RATE_LIMIT_WINDOW_SECONDS", "900")
+)
