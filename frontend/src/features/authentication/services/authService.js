@@ -1,0 +1,141 @@
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ||
+  'http://127.0.0.1:8000/api/v1'
+).replace(/\/+$/, '')
+
+let accessToken = null
+
+function normalizeDigits(value) {
+  return value
+    .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776))
+    .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632))
+}
+
+export function normalizePhoneNumber(value) {
+  let phone = normalizeDigits(value).trim().replace(/[\s()-]/g, '')
+
+  if (/^09\d{9}$/.test(phone)) {
+    phone = `+98${phone.slice(1)}`
+  } else if (/^989\d{9}$/.test(phone)) {
+    phone = `+${phone}`
+  }
+
+  if (!/^\+[1-9]\d{1,14}$/.test(phone)) {
+    throw new Error('شماره موبایل معتبر نیست.')
+  }
+
+  return phone
+}
+
+async function getCsrfToken() {
+  const response = await fetch(`${API_BASE_URL}/customer-auth/csrf/`, {
+    credentials: 'include',
+  })
+
+  if (!response.ok) {
+    throw new Error('دریافت CSRF Token ناموفق بود.')
+  }
+
+  const data = await response.json()
+  return data.csrfToken
+}
+
+async function postAuth(path, body) {
+  const csrfToken = await getCsrfToken()
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': csrfToken,
+    },
+    body: JSON.stringify(body),
+  })
+
+  const data = await response.json().catch(() => ({}))
+
+  if (!response.ok) {
+    if (response.status === 429) {
+      throw new Error(
+        `محدودیت درخواست فعال است. ${response.headers.get('Retry-After') || ''} ثانیه دیگر تلاش کن.`,
+      )
+    }
+
+    if (response.status === 503) {
+      throw new Error('سرویس احراز هویت موقتاً در دسترس نیست.')
+    }
+
+    throw new Error(
+      response.status === 400
+        ? 'اطلاعات واردشده نامعتبر است یا کد OTP منقضی شده.'
+        : data.detail || 'عملیات ناموفق بود.',
+    )
+  }
+
+  return data
+}
+
+export async function requestOtp(phone) {
+  const phoneNumber = normalizePhoneNumber(phone)
+
+  await postAuth('/customer-auth/otp/request/', {
+    phone_number: phoneNumber,
+  })
+
+  return phoneNumber
+}
+
+export async function verifyOtp(phone, otp) {
+  const phoneNumber = normalizePhoneNumber(phone)
+  const code = normalizeDigits(otp).trim()
+
+  if (!/^\d{6}$/.test(code)) {
+    throw new Error('کد تأیید باید شش رقم باشد.')
+  }
+
+  const data = await postAuth('/customer-auth/otp/verify/', {
+    phone_number: phoneNumber,
+    otp: code,
+  })
+
+  if (!data.access) {
+    throw new Error('Access Token دریافت نشد.')
+  }
+
+  accessToken = data.access
+  return accessToken
+}
+
+export function getAccessToken() {
+  return accessToken
+}
+
+export async function attachCustomerToTableSession() {
+  const { getTableSessionToken } = await import(
+    '../../customer/services/tableService.js'
+  )
+
+  const tableToken = getTableSessionToken()
+
+  if (!tableToken || !accessToken) {
+    throw new Error('اطلاعات احراز هویت یا نشست میز موجود نیست.')
+  }
+
+  const response = await fetch(
+    `${API_BASE_URL}/tables/sessions/current/attach-customer/`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'X-Table-Session': tableToken,
+      },
+    },
+  )
+
+  if (!response.ok) {
+    throw new Error('اتصال مشتری به نشست میز ناموفق بود.')
+  }
+
+  return response.json()
+}

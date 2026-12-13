@@ -2,25 +2,25 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ArrowRight, Utensils } from 'lucide-react'
 
+import {
+  normalizeDigits,
+  verifyManualTable,
+} from '../services/tableService.js'
+
 export default function TableIdentificationPage() {
   const navigate = useNavigate()
 
   const [tableNumber, setTableNumber] = useState('')
   const [accessCode, setAccessCode] = useState('')
   const [error, setError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  function normalizeDigits(value) {
-    return value
-      .replace(/[۰-۹]/g, (digit) =>
-        String(digit.charCodeAt(0) - 1776),
-      )
-      .replace(/[٠-٩]/g, (digit) =>
-        String(digit.charCodeAt(0) - 1632),
-      )
-  }
-
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
+
+    if (isSubmitting) {
+      return
+    }
 
     const normalizedTableNumber = normalizeDigits(tableNumber).trim()
     const normalizedAccessCode = normalizeDigits(accessCode).trim()
@@ -30,25 +30,26 @@ export default function TableIdentificationPage() {
       return
     }
 
-    if (!/^\d{4,6}$/.test(normalizedAccessCode)) {
-      setError('کد دسترسی باید بین ۴ تا ۶ رقم باشد.')
+    if (!/^\d{6}$/.test(normalizedAccessCode)) {
+      setError('کد دسترسی باید دقیقاً ۶ رقم باشد.')
       return
     }
 
     setError('')
+    setIsSubmitting(true)
 
-    // Temporary frontend draft. The backend must verify this information.
-    sessionStorage.setItem(
-      'qr-restaurant-table-draft',
-      JSON.stringify({
-        tableNumber: normalizedTableNumber,
-        accessCode: normalizedAccessCode,
-        source: 'manual',
-        status: 'pending_verification',
-      }),
-    )
+    try {
+      await verifyManualTable(
+        normalizedTableNumber,
+        normalizedAccessCode,
+      )
 
-    navigate('/login?next=/checkout')
+      navigate('/login?next=%2Fcheckout', { replace: true })
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -82,9 +83,8 @@ export default function TableIdentificationPage() {
             autoComplete="off"
             placeholder="مثلاً ۱۲"
             value={tableNumber}
-            onChange={(event) =>
-              setTableNumber(event.target.value)
-            }
+            onChange={(event) => setTableNumber(event.target.value)}
+            disabled={isSubmitting}
           />
         </div>
 
@@ -99,11 +99,10 @@ export default function TableIdentificationPage() {
             inputMode="numeric"
             autoComplete="off"
             maxLength={6}
-            placeholder="کد درج‌شده روی میز"
+            placeholder="کد شش‌رقمی درج‌شده روی میز"
             value={accessCode}
-            onChange={(event) =>
-              setAccessCode(event.target.value)
-            }
+            onChange={(event) => setAccessCode(event.target.value)}
+            disabled={isSubmitting}
           />
 
           <small>
@@ -112,7 +111,10 @@ export default function TableIdentificationPage() {
         </div>
 
         {error && (
-          <p className="table-identification-form__error">
+          <p
+            className="table-identification-form__error"
+            role="alert"
+          >
             {error}
           </p>
         )}
@@ -120,8 +122,9 @@ export default function TableIdentificationPage() {
         <button
           type="submit"
           className="table-identification-form__submit"
+          disabled={isSubmitting}
         >
-          تأیید میز و ادامه
+          {isSubmitting ? 'در حال بررسی میز...' : 'تأیید میز و ادامه'}
         </button>
       </form>
     </section>

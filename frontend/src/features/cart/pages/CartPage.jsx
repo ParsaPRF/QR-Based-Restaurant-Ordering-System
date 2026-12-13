@@ -5,6 +5,7 @@ import Button from '../../../shared/components/ui/Button.jsx'
 
 import { formatPrice } from '../../../shared/utils/formatPrice.js'
 import { useCart } from '../context/useCart.js'
+import { getTableSessionToken } from '../../customer/services/tableService.js'
 
 function getConfiguredUnitPrice(item) {
   return (
@@ -173,7 +174,7 @@ export default function CartPage() {
           <strong>{formatPrice(grandTotal)}</strong>
         </div>
 
-        <Link to="/table" className="cart-summary__checkout">
+        <Link to={getTableSessionToken() ? "/login?next=%2Fcheckout" : "/table"} className="cart-summary__checkout">
           ادامه و شناسایی میز
         </Link>
       </div>
