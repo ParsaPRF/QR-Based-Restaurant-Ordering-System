@@ -227,6 +227,7 @@ CORS_ALLOWED_ORIGINS = [
 CORS_ALLOW_HEADERS = [
     *default_headers,
     "x-table-session",
+    "idempotency-key",
 ]
 
 CSRF_TRUSTED_ORIGINS = [
@@ -372,3 +373,36 @@ FRONTEND_BASE_URL = os.getenv(
 
 CORS_ALLOW_CREDENTIALS = True
 CORS_EXPOSE_HEADERS = ["Retry-After"]
+
+# ==================================================
+# ZARINPAL PAYMENT GATEWAY
+# ==================================================
+
+ZARINPAL_SANDBOX = os.getenv(
+    'ZARINPAL_SANDBOX',
+    os.getenv('SANDBOX', 'True'),
+).strip().lower() in {'true', '1', 'yes', 'on'}
+
+ZARINPAL_MERCHANT_ID = os.getenv(
+    'ZARINPAL_MERCHANT_ID',
+    os.getenv('MERCHANT', ''),
+).strip()
+
+ZARINPAL_TIMEOUT_SECONDS = int(os.getenv('ZARINPAL_TIMEOUT_SECONDS', '15'))
+
+_default_zarinpal_api = (
+    'https://sandbox.zarinpal.com'
+    if ZARINPAL_SANDBOX
+    else 'https://api.zarinpal.com'
+)
+_default_zarinpal_startpay = (
+    'https://sandbox.zarinpal.com/pg/StartPay'
+    if ZARINPAL_SANDBOX
+    else 'https://www.zarinpal.com/pg/StartPay'
+)
+ZARINPAL_API_BASE_URL = (
+    os.getenv('ZARINPAL_API_BASE_URL', '').strip() or _default_zarinpal_api
+).rstrip('/')
+ZARINPAL_STARTPAY_BASE_URL = (
+    os.getenv('ZARINPAL_STARTPAY_BASE_URL', '').strip() or _default_zarinpal_startpay
+).rstrip('/')

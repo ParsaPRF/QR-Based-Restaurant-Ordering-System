@@ -229,3 +229,12 @@ node_modules/
 
 # Uploaded media files
 /backend/media/
+# Local Docker environment
+.env.docker
+# Temporary assistant patch artifacts
+/apply-docker-patch.ps1
+/.patch-backups/
+/qr-restaurant-mvp-patch*/
+/qr-restaurant-*-lint-fix*/
+/qr-restaurant-mvp-patch*.zip
+/qr-restaurant-*-lint-fix*.zip

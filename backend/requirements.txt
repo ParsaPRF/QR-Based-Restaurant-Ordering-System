@@ -27,3 +27,6 @@ django-extensions==4.1
 
 # Image Processing
 Pillow==13.0.0
+
+# Production WSGI server for the Docker demo
+gunicorn==27.0.1

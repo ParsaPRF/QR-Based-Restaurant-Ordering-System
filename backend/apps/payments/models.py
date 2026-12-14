@@ -99,6 +99,13 @@ class PaymentAttempt(models.Model):
 
     provider = models.CharField(max_length=64)
 
+    provider_authority = models.CharField(
+        max_length=128,
+        unique=True,
+        null=True,
+        blank=True,
+        default=None,
+    )
     provider_reference = models.CharField(
         max_length=128,
         null=True,

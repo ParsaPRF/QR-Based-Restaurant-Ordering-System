@@ -19,6 +19,7 @@ class OrderItemInline(admin.TabularInline):
     extra = 0
     readonly_fields = (
         "food_name_snapshot",
+        "status",
         "unit_price_snapshot",
         "quantity",
         "line_total",
@@ -47,6 +48,7 @@ class OrderAdmin(admin.ModelAdmin):
         "customer",
         "table",
         "table_session",
+        "status",
         "subtotal",
         "total",
         "currency",
@@ -64,6 +66,8 @@ class OrderItemAdmin(admin.ModelAdmin):
         "quantity",
         "unit_price_snapshot",
         "line_total",
+        "status",
     )
     list_select_related = ("order", "menu_item")
+    readonly_fields = ("status",)
     inlines = [OrderItemAddonInline]
