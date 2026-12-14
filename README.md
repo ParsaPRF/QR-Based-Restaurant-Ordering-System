@@ -1,241 +1,355 @@
 # QR-Based Restaurant Ordering System
 
-A QR-based ordering and order-management system for restaurants. Customers scan a table QR code, browse the menu, authenticate with their mobile number, place an order, and complete payment before the order is released to the kitchen.
+A full-stack restaurant ordering and management application. Customers can browse the public menu, identify their table through a QR code or table number, verify their mobile number, build a cart, and pay online. Staff can manage kitchen preparation, while administrators manage the restaurant catalog, tables, orders, and operating settings.
 
-> **Project status:** The core identity, customer authentication, catalog, tables, orders, and restaurant settings modules are implemented. This patch adds ZarinPal sandbox checkout, customer order history, and a staff kitchen queue. Database migrations and a real sandbox acceptance run are still required; this is not production-ready.
-
-[فارسی](README.fa.md)
+> **Project status:** The MVP application and a local Docker Compose demo environment are implemented. The payment integration supports ZarinPal Sandbox. A successful payment test requires valid Sandbox credentials. This project is intended for local demonstration and development; it is **not production-ready**.
 
 ---
 
 ## Table of Contents
 
-- [Project Overview](#project-overview)
-- [Goals](#goals)
-- [MVP Scope](#mvp-scope)
-- [Main User Flows](#main-user-flows)
-- [Architecture](#architecture)
+- [Features](#features)
 - [Technology Stack](#technology-stack)
-- [Repository Structure](#repository-structure)
+- [Run Locally with Docker Compose](#run-locally-with-docker-compose)
+- [Demo Configuration](#demo-configuration)
+- [Useful Docker Commands](#useful-docker-commands)
+- [Running Tests](#running-tests)
+- [Project Structure](#project-structure)
 - [Documentation](#documentation)
-- [Key Domain Rules](#key-domain-rules)
-- [Development Status](#development-status)
-- [Getting Started](#getting-started)
-- [Contribution and Git Workflow](#contribution-and-git-workflow)
+- [Important Business Rules](#important-business-rules)
+- [Security Notes](#security-notes)
+- [License](#license)
 
-## Project Overview
+## Features
 
-The system is designed for dine-in restaurants that want customers to order directly from their tables without requiring a waiter to enter the order. Each table has a permanent QR code. Scanning the code opens the restaurant menu and identifies the table associated with the session.
+### Customer experience
 
-Customers can browse the menu without signing in. A verified mobile number is required to place an order. The system maintains a customer account so that customers can access their order history.
-
-The central business constraint is that **a customer’s payment must be verified by the backend before the order becomes visible to the kitchen**.
-
-## Goals
-
-- Make the restaurant menu accessible through a table-specific QR code.
-- Allow customers to create and pay for orders from their own devices.
-- Keep payment verification on the backend and prevent unpaid orders from entering the kitchen workflow.
-- Let kitchen staff manage preparation progress at the order-item level.
-- Give managers control over the menu, tables, orders, and restaurant operating settings.
-- Keep the initial system simple enough to deliver as a modular monolith.
-
-## MVP Scope
-
-### Included in the MVP
-
-- Permanent QR code for each restaurant table.
-- Public menu browsing and food details.
-- Customer authentication through mobile OTP, with a persistent customer account.
-- Cart management, including optional add-ons and quantities of add-ons.
+- Public menu browsing without requiring authentication.
+- Table identification through QR code or manual table number.
+- Mobile-number authentication using one-time passwords (OTP).
+- Cart management with optional add-ons and add-on quantities.
 - Server-side price and availability validation during checkout.
-- Independent orders: a new checkout creates a new order rather than appending to an existing one.
-- Online payment with backend-side payment verification.
-- Kitchen visibility only after successful payment verification.
-- Per-item preparation status and customer-facing order tracking.
-- Manager functions for categories, foods, prices, availability, tables, QR codes, orders, and restaurant settings.
-- Customer cancellation requests reviewed by authorized staff; refund handling is a separate process.
-- One common opening-hours window and a setting to enable or pause new orders.
-- Customer order history.
+- Online checkout with backend-side payment verification.
+- Customer order history and order details.
+- Order-item status tracking.
 
-### Out of scope for the MVP
+### Restaurant operations
 
-- Home delivery.
-- Table reservations.
-- Loyalty and points programs.
-- Waiter ordering application or waiter panel.
-- Inventory, supplier, and procurement management.
-- Real-time WebSocket updates and sound alerts; the initial status-tracking approach is REST-based polling.
-- Partial refunds.
+- Category, menu item, add-on, and price management.
+- Restaurant table and QR-code management.
+- Restaurant opening-hours and order-intake settings.
+- Kitchen order queue for authorized staff.
+- Preparation status management for each order item.
+- Django Admin for management tasks.
 
-## Main User Flows
+### Payment and security
 
-### Customer
-
-1. Scan the QR code attached to a table.
-2. Browse the menu and view food details.
-3. Add food and optional add-ons to the cart.
-4. Verify a mobile number using an OTP when ordering.
-5. Submit checkout; the backend recalculates prices and validates availability.
-6. Complete payment through the payment provider.
-7. The backend verifies the payment and releases the order to the kitchen.
-8. Track each order item until it is ready for collection.
-9. View previous orders and request cancellation where applicable.
-
-### Kitchen staff
-
-1. Sign in to the staff interface.
-2. View orders that have passed payment verification.
-3. Review item quantities and customer instructions.
-4. Update preparation status for each order item.
-
-### Manager
-
-1. Manage categories, foods, prices, and availability.
-2. Manage restaurant tables and their QR codes.
-3. Review orders and cancellation requests.
-4. Configure common operating hours and enable or pause new orders.
-
-## Architecture
-
-The planned architecture is a **Modular Monolith**. The frontend and backend are separate applications; the backend is organized into modules with clear ownership of domain data and business rules.
-
-```mermaid
-flowchart LR
-    Customer[Customer Browser] --> Frontend[React + Vite]
-    Staff[Staff Browser] --> Frontend
-    Frontend -->|REST / JSON over HTTPS| API[Django REST Framework]
-    API --> DB[(PostgreSQL)]
-    API --> SMS[SMS Provider]
-    API --> Payment[Payment Provider]
-```
-
-The backend modules are planned around these responsibilities:
-
-- **Customer Access:** customer accounts and OTP challenges.
-- **Staff Access:** staff users, roles, and permissions.
-- **Catalog:** categories, foods, add-ons, and food/add-on availability and pricing.
-- **Tables:** restaurant tables and QR identifiers.
-- **Restaurant Settings:** operating hours and order-intake controls.
-- **Orders:** orders, order items, item statuses, cancellation requests, and status history.
-- **Payments:** payments, payment attempts, and refunds.
-- **Notifications:** SMS notifications and delivery attempts.
-
-Checkout is an application workflow that coordinates the relevant modules. It is not planned as a separate domain module in the MVP.
+- ZarinPal payment gateway integration with Sandbox support.
+- Orders are released to the kitchen only after successful backend payment verification.
+- OTP rate limiting backed by Redis.
+- JWT-based customer authentication with refresh-cookie and CSRF protection.
+- Payment amounts are recalculated by the backend; client-submitted totals are not trusted.
 
 ## Technology Stack
 
-| Area | Selected technology / approach |
+| Area | Technology |
 |---|---|
-| Frontend | React + Vite |
-| Backend | Python, Django, Django REST Framework |
-| Database | PostgreSQL |
-| API | REST, JSON, HTTPS |
-| Frontend server-state management | TanStack Query (planned) |
-| Architecture | Modular Monolith |
-| Development environment | Docker Compose (planned) |
-| Customer authentication | Mobile OTP with a persistent customer account |
-| Payment integration | Provider adapter; provider selection and provider-specific details remain open |
-| Order status updates | REST polling for the MVP |
-| Internal money unit | Toman |
+| Frontend | React 19, Vite 8 |
+| Backend | Python 3.13, Django 5.2, Django REST Framework |
+| Database | PostgreSQL 17 |
+| Cache and temporary data | Redis 8 |
+| Web server | Nginx |
+| Payment gateway | ZarinPal (Sandbox / Production configuration) |
+| Containerization | Docker and Docker Compose |
 
-### Money and payment conventions
+## Run Locally with Docker Compose
 
-- All monetary values inside the application and database use **Toman** as the reference unit.
-- Monetary values use decimal/integer-safe representations; floating-point types must not be used for money.
-- API monetary values are represented as decimal strings and identify their unit explicitly (for example, `"currency": "TOMAN"`).
-- The backend calculates the payable total; client-submitted totals are never trusted.
-- Conversion to another provider unit, such as Rial when required, belongs inside the payment-provider adapter.
-- The payment provider has not yet been selected. Its request, callback, signature, verification, and refund details must be implemented against that provider’s official documentation.
+Docker Compose is the recommended way to run the complete demo. The frontend, backend, PostgreSQL, and Redis services are started together. You do not need to install Python, Node.js, PostgreSQL, or Redis directly on your host machine.
 
-## Repository Structure
+### Prerequisites
+
+Install the following tools:
+
+- [Git](https://git-scm.com/)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) on Windows or macOS, or Docker Engine with the Docker Compose v2 plugin on Linux.
+
+Make sure Docker is running and that the `docker compose` command is available.
+
+### 1. Clone the repository
+
+Run these commands in a terminal:
+
+```bash
+git clone https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System.git
+cd QR-Based-Restaurant-Ordering-System
+```
+
+### 2. Create the Docker environment file
+
+Copy the example configuration:
+
+```bash
+cp .env.docker.example .env.docker
+```
+
+On Windows PowerShell, this also works:
+
+```powershell
+Copy-Item .env.docker.example .env.docker
+```
+
+Open `.env.docker` and replace the placeholder values for these variables with unique, strong secrets:
+
+- `DJANGO_SECRET_KEY`
+- `JWT_SIGNING_KEY`
+- `OTP_DIGEST_SECRET`
+- `OTP_IDENTIFIER_SECRET`
+- `DB_PASSWORD`
+
+You can generate five random values with Python:
+
+```bash
+python -c "import secrets; [print(secrets.token_urlsafe(48)) for _ in range(5)]"
+```
+
+Use the generated values for the variables in the order listed above. Alternatively, generate them with a trusted password manager.
+
+Keep the following demo settings:
+
+```dotenv
+SMS_PROVIDER=console
+ZARINPAL_SANDBOX=True
+```
+
+For payment testing, set `ZARINPAL_MERCHANT_ID` to a valid merchant ID from your ZarinPal Sandbox account. The example file leaves this value empty. Without a valid Sandbox merchant ID, the application can start and the menu can be explored, but payment initiation will not work.
+
+Do not commit `.env.docker` or share its secret values.
+
+### 3. Validate the Compose configuration
+
+From the repository root:
+
+```bash
+docker compose --env-file .env.docker -f infra/docker/compose.yaml config
+```
+
+If the configuration is valid, start the services:
+
+```bash
+docker compose --env-file .env.docker -f infra/docker/compose.yaml up -d --build
+```
+
+On the first run, Docker may need to download the base images and build the frontend and backend images.
+
+The backend container automatically runs Django database migrations and collects static files before starting Gunicorn.
+
+Check the service status:
+
+```bash
+docker compose --env-file .env.docker -f infra/docker/compose.yaml ps
+```
+
+Wait until the database, Redis, and backend health checks are successful. The frontend depends on the backend health check.
+
+### 4. Load demo data
+
+After the backend is healthy, run the demo-data command:
+
+```bash
+docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py seed_demo_data
+```
+
+The command can be run again safely. It creates or updates the demo categories, add-ons, menu items, table records, and restaurant settings.
+
+The demo data includes:
+
+- Tables numbered **1 through 8**.
+- Table access code **`123456`** for the seeded tables.
+- Order intake enabled.
+- A restaurant operating-hours configuration for the demo.
+
+The seed command does not create sample customer accounts, fake orders, or fake payments. Food images are not seeded; upload images through Django Admin.
+
+### 5. Create an administrator account
+
+Create a Django superuser:
+
+```bash
+docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py createsuperuser
+```
+
+Follow the prompts in the terminal. Use this account to access Django Admin and manage the demo data. A superuser has staff access; for a separate kitchen account, create or select a user and enable its `is_staff` flag in Django Admin.
+
+### 6. Open the application
+
+With the default configuration, the application is available at:
+
+| Service | Address |
+|---|---|
+| Customer frontend | [http://localhost:8080](http://localhost:8080) |
+| Django Admin | [http://localhost:8080/admin/](http://localhost:8080/admin/) |
+| REST API base path | `http://localhost:8080/api/v1/` |
+| Kitchen orders | `http://localhost:8080/staff/orders` |
+| Staff login | `http://localhost:8080/staff/login` |
+| PostgreSQL from the host | `127.0.0.1:5434` |
+
+The application port can be changed through `APP_PORT` in `.env.docker`. If you change it, use the new port when opening the frontend and Django Admin. Also update `FRONTEND_BASE_URL`, `CORS_ALLOWED_ORIGINS`, and `CSRF_TRUSTED_ORIGINS` in `.env.docker` to match the new origin.
+
+### 7. Test OTP login
+
+The demo configuration uses:
+
+```dotenv
+SMS_PROVIDER=console
+```
+
+This provider does not send real SMS messages. When an OTP is requested, the code is written to the backend logs. In another terminal, run:
+
+```bash
+docker compose --env-file .env.docker -f infra/docker/compose.yaml logs -f backend
+```
+
+Request an OTP in the application and read the generated code from the backend output. Use that code in the login flow. Press `Ctrl+C` to stop following the logs; this does not stop the containers.
+
+The table access code `123456` is separate from the customer login OTP.
+
+### 8. Test the payment flow
+
+To test checkout through ZarinPal:
+
+1. Set `ZARINPAL_SANDBOX=True` in `.env.docker`.
+2. Configure a valid `ZARINPAL_MERCHANT_ID` from your Sandbox account.
+3. Make sure the restaurant is accepting orders and the current time is within its configured opening hours.
+4. Open the customer frontend, identify a table, sign in with OTP, add an available menu item to the cart, and proceed to checkout.
+5. Complete or cancel the Sandbox payment and check the resulting order state.
+
+The backend verifies the payment with the provider. A browser redirect by itself is not treated as proof of payment. An order must not enter the kitchen queue unless the backend verification succeeds.
+
+## Demo Configuration
+
+The most relevant variables in `.env.docker` are:
+
+| Variable | Purpose | Demo value |
+|---|---|---|
+| `APP_PORT` | Host port for the frontend | `8080` |
+| `DOCKER_DB_PORT` | Host port for PostgreSQL | `5434` |
+| `SMS_PROVIDER` | OTP delivery provider | `console` |
+| `ZARINPAL_SANDBOX` | Enables ZarinPal Sandbox mode | `True` |
+| `ZARINPAL_MERCHANT_ID` | Sandbox merchant identifier | Your Sandbox merchant ID |
+| `REDIS_URL` | Redis connection used by the backend | `redis://redis:6379/0` |
+
+The full list of settings and their defaults is available in [`.env.docker.example`](.env.docker.example).
+
+## Useful Docker Commands
+
+Run all commands from the repository root.
+
+**Show service status:**
+
+```bash
+docker compose --env-file .env.docker -f infra/docker/compose.yaml ps
+```
+
+**Follow backend logs (including console OTP output):**
+
+```bash
+docker compose --env-file .env.docker -f infra/docker/compose.yaml logs -f backend
+```
+
+**Follow all service logs:**
+
+```bash
+docker compose --env-file .env.docker -f infra/docker/compose.yaml logs -f
+```
+
+**Stop the containers but keep database data and uploaded media:**
+
+```bash
+docker compose --env-file .env.docker -f infra/docker/compose.yaml down
+```
+
+**Rebuild and start the application after code changes:**
+
+```bash
+docker compose --env-file .env.docker -f infra/docker/compose.yaml up -d --build
+```
+
+**Delete containers and volumes:**
+
+```bash
+docker compose --env-file .env.docker -f infra/docker/compose.yaml down -v
+```
+
+> **Warning:** `down -v` permanently removes the demo PostgreSQL data and uploaded media stored in Docker volumes. Do not use it unless you intentionally want a clean reset.
+
+## Running Tests
+
+Run the Django test suite inside the backend container:
+
+```bash
+docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py test
+```
+
+For frontend checks on a host with Node.js 22 installed:
+
+```bash
+cd frontend
+npm ci
+npm run lint
+npm run build
+```
+
+## Project Structure
 
 ```text
 .
-├── backend/       # Django / DRF application (implementation area)
-├── frontend/      # React application (implementation area)
-├── infra/         # Local infrastructure and deployment-related files
-├── scripts/       # Development and maintenance scripts
-├── tests/         # Automated tests
-├── docs/          # Project, requirements, architecture, modeling, and operations docs
-├── README.md      # Main English project page
-└── README.fa.md   # Persian project page
+├── backend/              # Django and Django REST Framework application
+│   ├── apps/             # Business modules
+│   ├── config/            # Django project configuration
+│   ├── Dockerfile
+│   └── manage.py
+├── frontend/             # React and Vite application
+│   ├── src/
+│   ├── Dockerfile
+│   └── nginx.conf
+├── infra/
+│   └── docker/
+│       └── compose.yaml  # Local demo services
+├── docs/                 # Requirements, architecture, modeling, and runbooks
+├── .env.docker.example   # Example Docker demo configuration
+├── README.md
+└── README.fa.md
 ```
-
-The documentation is maintained in Persian and English. For most documents, the language suffix is used:
-
-- `*.fa.md` — Persian.
-- `*.en.md` — English.
 
 ## Documentation
 
-Start with these documents:
+The repository includes detailed project and technical documentation in `docs/`. Useful starting points:
 
-| Topic | English | فارسی |
-|---|---|---|
-| Project overview | [Overview](docs/01-project/overview.en.md) | [معرفی پروژه](docs/01-project/overview.fa.md) |
-| MVP scope | [Scope and MVP](docs/01-project/scope-and-mvp.en.md) | [محدوده و MVP](docs/01-project/scope-and-mvp.fa.md) |
-| Functional requirements | [Functional Requirements](docs/02-requirements/functional-requirements.en.md) | [نیازمندی‌های کارکردی](docs/02-requirements/functional-requirements.fa.md) |
-| Business rules | [Business Rules](docs/02-requirements/business-rules.en.md) | [قواعد کسب‌وکار](docs/02-requirements/business-rules.fa.md) |
-| Non-functional requirements | [Non-functional Requirements](docs/02-requirements/non-functional-requirements.en.md) | [نیازمندی‌های غیرکارکردی](docs/02-requirements/non-functional-requirements.fa.md) |
-| Architecture | [Architecture Overview](docs/04-architecture/architecture-overview.en.md) | [نمای کلی معماری](docs/04-architecture/architecture-overview.fa.md) |
-| Domain model | [Domain Model](docs/05-modeling/domain-model.en.md) | [مدل دامنه](docs/05-modeling/domain-model.fa.md) |
-| ERD | [Entity Relationship Diagram](docs/05-modeling/erd.en.md) | [نمودار ERD](docs/05-modeling/erd.fa.md) |
-| API design | [API Outline](docs/06-system-design/api-outline.en.md) | [طرح اولیه API](docs/06-system-design/api-outline.fa.md) |
-| Money and gateway design | [Money and Gateway Design](docs/05-modeling/money-and-gateway-design.en.md) | [طراحی مبلغ و درگاه](docs/05-modeling/money-and-gateway-design.fa.md) |
-| Architecture decisions | [ADR index](docs/07-decisions/README.en.md) | [فهرست تصمیم‌ها](docs/07-decisions/README.fa.md) |
+- [Docker Demo Runbook (Persian)](docs/08-operations/docker-demo-runbook.fa.md)
+- [MVP Demo Runbook (Persian)](docs/08-operations/mvp-demo-runbook.fa.md)
+- [Docker Strategy (English)](docs/08-operations/docker-strategy.en.md)
+- [Git Workflow (English)](docs/08-operations/git-workflow.en.md)
+- [Documentation Index](docs/README.md)
 
-See the [documentation index](docs/README.md) for the full documentation structure.
+## Important Business Rules
 
-## Key Domain Rules
+- Browsing the menu is public; placing an order requires a verified customer mobile number.
+- A table QR code identifies the table associated with an order.
+- The backend recalculates prices and validates item availability during checkout.
+- Payment must be verified by the backend before an order is released to the kitchen.
+- Preparation status is tracked per `OrderItem`.
+- Food and add-on names and prices are snapshotted into order items to preserve historical order details.
+- All application money values use Toman; conversion to the payment provider's required unit is handled at the payment boundary.
+- Cancellation approval and refund completion are separate operations.
 
-- A table QR code identifies the table; menu browsing is public.
-- A verified mobile number is required to place an order.
-- A customer can have multiple independent orders.
-- Every order has one payment record; payment retries are recorded as separate payment attempts.
-- Payment success must be verified on the backend before an order is released to the kitchen.
-- Preparation status belongs to each `OrderItem`, not only to the whole order.
-- Food and add-on names and prices are snapshotted into order items so later catalog changes do not rewrite historical orders.
-- All add-ons are optional in the current MVP design; an add-on can be selected with a quantity greater than one.
-- Cancellation approval and refund completion are separate processes.
-- `READY` means the items are ready for collection; it does not by itself mean they have been handed over.
-- New orders are accepted only while the restaurant is within its configured operating hours and order intake is enabled.
+## Security Notes
 
-## Development Status
-
-| Area | Status |
-|---|---|
-| Project scope and MVP definition | Documented |
-| Functional and non-functional requirements | Documented; subject to implementation feedback |
-| Architecture and module decomposition | Documented |
-| Domain model, class design, and ERD | Initial design documented; final validation continues before migrations |
-| Money unit and payment boundary | Toman selected; provider-specific integration remains open |
-| Backend implementation | Not yet completed |
-| Frontend implementation | Not yet completed |
-| Automated test suite | Not yet completed |
-| Deployment configuration | Planned; not yet completed |
-
-## Getting Started
-
-The repository is currently at the system-design / implementation-start stage. A complete application setup command is not published yet because the Django project, React application, database configuration, and local container definitions are still being implemented.
-
-Before running the application, review the project requirements and architecture documents linked above. Setup instructions will be added here when the initial backend and frontend foundations are runnable.
-
-## Contribution and Git Workflow
-
-The project uses feature-oriented branches. The documentation branch and feature branches are kept separate so that design changes and implementation work can be reviewed independently.
-
-Suggested branch prefixes:
-
-- `docs/` — documentation and design changes.
-- `feature/` — new functionality.
-- `fix/` — bug fixes.
-- `refactor/` — code restructuring without intended behavior changes.
-- `test/` — test-related work.
-- `chore/` — maintenance and tooling.
-
-See the [Git workflow guide](docs/08-operations/git-workflow.en.md) before creating or merging project branches.
+- The Docker Compose configuration is intended for local demo use over HTTP, not for direct public deployment.
+- The demo environment uses `DJANGO_DEBUG=True`; do not expose it to the public internet.
+- Use unique secrets and a strong database password. Never commit `.env.docker`.
+- Production deployment requires HTTPS, production-safe cookie settings, `DJANGO_DEBUG=False`, trusted host/origin configuration, and a public payment callback URL.
+- Configure production SMS and payment credentials separately; never reuse demo credentials.
 
 ## License
 
-See the [`LICENSE`](LICENSE) file in the repository root.
+See the [LICENSE](LICENSE) file.
