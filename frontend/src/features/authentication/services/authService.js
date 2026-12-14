@@ -4,6 +4,7 @@ const API_BASE_URL = (
 ).replace(/\/+$/, '')
 
 let accessToken = null
+let refreshPromise = null
 
 function normalizeDigits(value) {
   return value
@@ -33,7 +34,9 @@ async function getCsrfToken() {
   })
 
   if (!response.ok) {
-    throw new Error('دریافت CSRF Token ناموفق بود.')
+    const error = new Error('دریافت CSRF Token ناموفق بود.')
+    error.status = response.status
+    throw error
   }
 
   const data = await response.json()
@@ -56,21 +59,17 @@ async function postAuth(path, body) {
   const data = await response.json().catch(() => ({}))
 
   if (!response.ok) {
+    let message = data.detail || 'عملیات ناموفق بود.'
     if (response.status === 429) {
-      throw new Error(
-        `محدودیت درخواست فعال است. ${response.headers.get('Retry-After') || ''} ثانیه دیگر تلاش کن.`,
-      )
+      message = `محدودیت درخواست فعال است. ${response.headers.get('Retry-After') || ''} ثانیه دیگر تلاش کن.`
+    } else if (response.status === 503) {
+      message = 'سرویس احراز هویت موقتاً در دسترس نیست.'
+    } else if (response.status === 400) {
+      message = 'اطلاعات واردشده نامعتبر است یا کد OTP منقضی شده.'
     }
-
-    if (response.status === 503) {
-      throw new Error('سرویس احراز هویت موقتاً در دسترس نیست.')
-    }
-
-    throw new Error(
-      response.status === 400
-        ? 'اطلاعات واردشده نامعتبر است یا کد OTP منقضی شده.'
-        : data.detail || 'عملیات ناموفق بود.',
-    )
+    const error = new Error(message)
+    error.status = response.status
+    throw error
   }
 
   return data
@@ -78,11 +77,7 @@ async function postAuth(path, body) {
 
 export async function requestOtp(phone) {
   const phoneNumber = normalizePhoneNumber(phone)
-
-  await postAuth('/customer-auth/otp/request/', {
-    phone_number: phoneNumber,
-  })
-
+  await postAuth('/customer-auth/otp/request/', { phone_number: phoneNumber })
   return phoneNumber
 }
 
@@ -111,13 +106,37 @@ export function getAccessToken() {
   return accessToken
 }
 
+export async function refreshAccessToken() {
+  if (refreshPromise) {
+    return refreshPromise
+  }
+
+  refreshPromise = (async () => {
+    const data = await postAuth('/customer-auth/token/refresh/', {})
+    if (!data.access) {
+      const error = new Error('نشست ورود منقضی شده است. دوباره وارد شو.')
+      error.status = 401
+      throw error
+    }
+    accessToken = data.access
+    return accessToken
+  })().finally(() => {
+    refreshPromise = null
+  })
+
+  return refreshPromise
+}
+
+export async function ensureAccessToken() {
+  return accessToken || refreshAccessToken()
+}
+
 export async function attachCustomerToTableSession() {
   const { getTableSessionToken } = await import(
     '../../customer/services/tableService.js'
   )
 
   const tableToken = getTableSessionToken()
-
   if (!tableToken || !accessToken) {
     throw new Error('اطلاعات احراز هویت یا نشست میز موجود نیست.')
   }

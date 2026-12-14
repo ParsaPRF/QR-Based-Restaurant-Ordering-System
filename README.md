@@ -2,7 +2,7 @@
 
 A QR-based ordering and order-management system for restaurants. Customers scan a table QR code, browse the menu, authenticate with their mobile number, place an order, and complete payment before the order is released to the kitchen.
 
-> **Project status:** Planning and system design are documented. Backend and frontend implementation have not yet been marked as complete. Features described below are the intended MVP scope unless explicitly stated otherwise.
+> **Project status:** The core identity, customer authentication, catalog, tables, orders, and restaurant settings modules are implemented. This patch adds ZarinPal sandbox checkout, customer order history, and a staff kitchen queue. Database migrations and a real sandbox acceptance run are still required; this is not production-ready.
 
 [فارسی](README.fa.md)
 

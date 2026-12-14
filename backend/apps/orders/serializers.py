@@ -12,41 +12,30 @@ class CheckoutAddonInputSerializer(serializers.Serializer):
 class CheckoutItemInputSerializer(serializers.Serializer):
     menu_item_id = serializers.IntegerField(min_value=1)
     quantity = serializers.IntegerField(min_value=1)
-    addons = CheckoutAddonInputSerializer(
-        many=True,
-        required=False,
-        allow_empty=True,
-    )
+    addons = CheckoutAddonInputSerializer(many=True, required=False, allow_empty=True)
 
     def validate_addons(self, addons):
-        addon_ids = [addon["addon_id"] for addon in addons]
+        addon_ids = [addon['addon_id'] for addon in addons]
         if len(addon_ids) != len(set(addon_ids)):
             raise serializers.ValidationError(
-                "An add-on can appear only once in an item configuration."
+                'An add-on can appear only once in an item configuration.'
             )
         return addons
 
 
 class CheckoutInputSerializer(serializers.Serializer):
-    items = CheckoutItemInputSerializer(
-        many=True,
-        allow_empty=False,
-    )
-    customer_note = serializers.CharField(
-        required=False,
-        allow_blank=True,
-        max_length=2000,
-    )
+    items = CheckoutItemInputSerializer(many=True, allow_empty=False)
+    customer_note = serializers.CharField(required=False, allow_blank=True, max_length=2000)
 
 
 class OrderItemAddonSerializer(serializers.ModelSerializer):
     class Meta:
         model = OrderItemAddon
         fields = (
-            "addon_name_snapshot",
-            "unit_price_snapshot",
-            "quantity",
-            "line_total",
+            'addon_name_snapshot',
+            'unit_price_snapshot',
+            'quantity',
+            'line_total',
         )
 
 
@@ -56,45 +45,46 @@ class OrderItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = OrderItem
         fields = (
-            "id",
-            "menu_item",
-            "food_name_snapshot",
-            "unit_price_snapshot",
-            "quantity",
-            "line_total",
-            "special_instructions",
-            "addons",
+            'id',
+            'menu_item',
+            'food_name_snapshot',
+            'unit_price_snapshot',
+            'quantity',
+            'line_total',
+            'special_instructions',
+            'status',
+            'addons',
         )
 
 
 class OrderSerializer(serializers.ModelSerializer):
-    table_number = serializers.CharField(
-        source="table.table_number",
-        read_only=True,
-    )
+    table_number = serializers.CharField(source='table.table_number', read_only=True)
     items = OrderItemSerializer(many=True, read_only=True)
+    payment_id = serializers.UUIDField(source='payment.id', read_only=True)
+    payment_status = serializers.CharField(source='payment.status', read_only=True)
 
     class Meta:
         model = Order
         fields = (
-            "id",
-            "table_number",
-            "status",
-            "subtotal",
-            "total",
-            "currency",
-            "customer_note",
-            "created_at",
-            "items",
+            'id',
+            'table_number',
+            'status',
+            'subtotal',
+            'total',
+            'currency',
+            'customer_note',
+            'created_at',
+            'items',
+            'payment_id',
+            'payment_status',
         )
 
 
 class PaymentSummarySerializer(serializers.ModelSerializer):
     class Meta:
         model = Payment
-        fields = (
-            "id",
-            "status",
-            "amount",
-            "currency",
-        )
+        fields = ('id', 'status', 'amount', 'currency')
+
+
+class KitchenItemStatusSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=OrderItem.Status.choices)
