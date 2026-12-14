@@ -6,6 +6,7 @@ Django settings for the QR Restaurant Ordering System.
 import os
 from pathlib import Path
 
+from corsheaders.defaults import default_headers
 from dotenv import load_dotenv
 from datetime import timedelta
 
@@ -74,6 +75,7 @@ INSTALLED_APPS = [
     "apps.identity.apps.IdentityConfig",
     "apps.customer_auth.apps.CustomerAuthConfig",
     "apps.catalog.apps.CatalogConfig",
+    "apps.tables.apps.TablesConfig",
 
 ]
 
@@ -219,6 +221,11 @@ CORS_ALLOWED_ORIGINS = [
     if origin.strip()
 ]
 
+CORS_ALLOW_HEADERS = [
+    *default_headers,
+    "x-table-session",
+]
+
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
@@ -328,3 +335,37 @@ SIMPLE_JWT = {
     "USER_ID_CLAIM": "user_id",
 
 }
+
+
+
+# ==================================================
+# TABLE CONFIGURATION
+# ==================================================
+
+TABLE_SESSION_TTL_SECONDS = int(
+    os.getenv("TABLE_SESSION_TTL_SECONDS", "14400")
+)
+
+TABLE_ACCESS_MAX_ATTEMPTS = int(
+    os.getenv("TABLE_ACCESS_MAX_ATTEMPTS", "5")
+)
+
+TABLE_ACCESS_TABLE_RATE_LIMIT = int(
+    os.getenv("TABLE_ACCESS_TABLE_RATE_LIMIT", "50")
+)
+
+TABLE_ACCESS_IP_RATE_LIMIT = int(
+    os.getenv("TABLE_ACCESS_IP_RATE_LIMIT", "50")
+)
+
+TABLE_ACCESS_RATE_LIMIT_WINDOW_SECONDS = int(
+    os.getenv("TABLE_ACCESS_RATE_LIMIT_WINDOW_SECONDS", "900")
+)
+
+FRONTEND_BASE_URL = os.getenv(
+    "FRONTEND_BASE_URL",
+    "http://localhost:5173",
+)
+
+CORS_ALLOW_CREDENTIALS = True
+CORS_EXPOSE_HEADERS = ["Retry-After"]

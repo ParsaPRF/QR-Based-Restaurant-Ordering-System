@@ -1,52 +1,86 @@
 # طراحی کلاس‌های Tables و Restaurant Settings
 
-## ۱. RestaurantTable
+این سند بین مدل‌های پیاده‌سازی‌شده در ماژول Tables و مفهوم تنظیمات رستوران که هنوز در برنامه توسعه قرار دارد، تفاوت قائل می‌شود.
 
-**فیلدهای مفهومی پیشنهادی**
-- `id: UUID`
-- `name` یا `table_number: string` — شناسه قابل نمایش مانند شماره میز
-- `qr_token: string` — توکن تصادفی و یکتا؛ محتوای QR بهتر است صرفاً PK قابل حدس نباشد
+## ۱. `RestaurantTable` — پیاده‌سازی‌شده
+
+**فیلدها**
+- `id: UUID` — کلید اصلی.
+- `table_number: string` — شناسه قابل‌نمایش و یکتای میز.
+- `qr_token_digest: string | null` — Digest یکتای توکن QR فعلی؛ مقدار خام توکن ذخیره نمی‌شود.
+- `access_code_hash: string` — خروجی Password Hasher برای کد دسترسی دستی شش‌رقمی.
 - `is_active: boolean`
-- `created_at`, `updated_at`
 - `deactivated_at: datetime | null`
+- `created_at: datetime`
+- `updated_at: datetime`
 
 **رفتارها**
-- `generate_qr_payload()`
-- `resolve_by_token(token)` در Service/Manager
-- `activate()` / `deactivate()`
-- `rotate_qr_token()` فقط در صورت فرایند مدیریتی آگاهانه
+- `rotate_qr_token()` توکن تصادفی و غیرقابل‌حدس جدید تولید می‌کند، فقط Digest آن را ذخیره می‌کند و مقدار خام را یک‌بار به فراخواننده برمی‌گرداند.
+- `matches_qr_token(token)` توکن ورودی را با Digest ذخیره‌شده مقایسه می‌کند.
+- `set_access_code(code)` قالب شش‌رقمی را اعتبارسنجی و نسخه Hash‌شده آن را ذخیره می‌کند.
+- `check_access_code(code)` کد ورودی را با Hash ذخیره‌شده بررسی می‌کند.
+- `activate()` میز را دوباره فعال می‌کند.
+- `deactivate()` میز را غیرفعال کرده و نشست‌های فعال آن را باطل می‌کند.
 
 **قواعد**
-- QR ثابت است و با تغییر منو یا سفارش عوض نمی‌شود.
-- توکن QR باید Unique و غیرقابل حدس باشد.
-- غیرفعال‌کردن میز مانع Checkout جدید می‌شود؛ Orderهای قدیمی حذف یا بی‌ارتباط نمی‌شوند.
-- چاپ QR می‌تواند از URL عمومی همراه توکن استفاده کند؛ URL نهایی پس از تنظیم Domain مشخص می‌شود.
+- توکن QR باید غیرقابل‌حدس باشد و فقط به‌صورت Digest ذخیره شود.
+- با چرخاندن (Rotate) توکن QR، توکن قبلی نامعتبر می‌شود.
+- کد دسترسی دستی دقیقاً شش رقم دارد و هرگز به‌صورت متن خام ذخیره نمی‌شود.
+- میز غیرفعال نمی‌تواند نشست جدید ایجاد کند یا سفارش جدید بپذیرد.
+- غیرفعال‌کردن میز، نشست‌های فعال آن را باطل می‌کند؛ سوابق تاریخی حفظ می‌شوند.
+- به دلیل استفاده از `PROTECT` در رابطه نشست و میز، میزی که نشست به آن ارجاع می‌دهد قابل حذف نیست.
 
-## ۲. RestaurantSettings
+## ۲. `TableSession` — پیاده‌سازی‌شده
 
-در MVP یک رکورد منطقی تنظیمات رستوران در نظر گرفته می‌شود.
+**فیلدها**
+- `id: UUID` — کلید اصلی.
+- `table: FK(RestaurantTable)` — اجباری؛ حذف میز محافظت می‌شود.
+- `customer: FK(User) | null` — مشتری احراز هویت‌شده و اختیاری؛ با حذف کاربر، این ارجاع `NULL` می‌شود.
+- `token_digest: string` — Digest یکتای توکن نشست.
+- `status: ACTIVE | EXPIRED | REVOKED`
+- `created_at: datetime`
+- `last_activity_at: datetime`
+- `expires_at: datetime`
+- `revoked_at: datetime | null`
 
-**فیلدهای مفهومی پیشنهادی**
-- `id`
+**رفتارها**
+- `generate_token()` توکن نشست را تولید می‌کند و فقط Digest آن را ذخیره می‌کند.
+- `is_valid()` فعال‌بودن نشست و منقضی‌نشدن آن را بررسی می‌کند.
+- `can_place_orders()` اعتبار نشست و فعال‌بودن میز مربوطه را بررسی می‌کند.
+- `revoke()` نشست را باطل کرده و زمان ابطال را ثبت می‌کند.
+
+**قواعد**
+- نشست فقط پس از شناسایی موفق میز از طریق QR یا ورود دستی ایجاد می‌شود.
+- توکن خام نشست به Client برگردانده می‌شود؛ فقط Digest آن در دیتابیس نگهداری می‌شود.
+- Client برای Endpointهایی که به میز نیاز دارند، توکن را در هدر `X-Table-Session` ارسال می‌کند.
+- نشست در ابتدا به‌صورت ناشناس ایجاد می‌شود. پس از احراز هویت با OTP، مشتری به آن متصل می‌شود.
+- نشست متصل‌شده به یک مشتری نباید به مشتری دیگری منتقل شود.
+- معتبر بودن نشست میز به‌تنهایی برای ثبت سفارش کافی نیست؛ مشتری باید احراز هویت شده و به همان نشست متصل باشد.
+- غیرفعال‌کردن میز، نشست‌های فعال آن را باطل می‌کند.
+- نشست منقضی‌شده باید منقضی تلقی شود و امکان استفاده از آن برای Checkout وجود ندارد.
+
+**Indexها**
+- ترکیب Table + Status + Expiry.
+- ترکیب Customer + Status.
+
+## ۳. `RestaurantSettings` — در برنامه توسعه
+
+در MVP قرار است یک رکورد منطقی برای تنظیمات رستوران وجود داشته باشد. این بخش برای طراحی آینده ثبت شده و نباید به‌عنوان مدل پیاده‌سازی‌شده در ماژول Tables در نظر گرفته شود.
+
+**فیلدهای پیشنهادی**
 - `opening_time: time`
 - `closing_time: time`
 - `orders_enabled: boolean`
 - `timezone: string`
 - `updated_at: datetime`
-- `updated_by: FK(StaffUser) | null`
 
-**رفتارها**
-- `update_business_hours(opening_time, closing_time)`
-- `enable_orders()`
-- `disable_orders()`
+**رفتارهای پیشنهادی**
 - `is_within_business_hours(now)`
 - `can_accept_new_order(now)`
 
-**قاعده کلیدی**
+**قاعده**
 
-`can_accept_new_order(now)` زمانی True است که `orders_enabled` روشن باشد و زمان محلی رستوران داخل بازه کاری قرار بگیرد.
-
-**ساعت عبوری از نیمه‌شب:** هنوز تصمیم نشده است که `closing_time` کوچک‌تر از `opening_time` مجاز باشد و معنای آن بازه تا روز بعد باشد یا خیر. تا زمان تصمیم، پیاده‌سازی نباید این رفتار را ناخواسته فرض کند.
+پذیرش سفارش جدید فقط زمانی مجاز است که دریافت سفارش فعال باشد و زمان جاری، پس از تبدیل به Timezone تنظیم‌شده رستوران، در بازه ساعات کاری قرار بگیرد.
 
 ## نمودار کلاس
 
@@ -55,34 +89,40 @@ classDiagram
     class RestaurantTable {
       UUID id
       string table_number
-      string qr_token
+      string qr_token_digest
+      string access_code_hash
       bool is_active
       datetime deactivated_at
-      generate_qr_payload()
+      rotate_qr_token()
+      matches_qr_token(token)
+      set_access_code(code)
+      check_access_code(code)
       activate()
       deactivate()
-      rotate_qr_token()
     }
-    class RestaurantSettings {
-      int id
-      time opening_time
-      time closing_time
-      bool orders_enabled
-      string timezone
-      datetime updated_at
-      update_business_hours()
-      enable_orders()
-      disable_orders()
-      is_within_business_hours()
-      can_accept_new_order()
+
+    class TableSession {
+      UUID id
+      string token_digest
+      string status
+      datetime created_at
+      datetime last_activity_at
+      datetime expires_at
+      datetime revoked_at
+      generate_token()
+      is_valid()
+      can_place_orders()
+      revoke()
     }
-    class StaffUser
-    StaffUser "0..1" --> "0..*" RestaurantSettings : updated_by
-    RestaurantTable "1" --> "0..*" Order : used by
+
+    class User
+    RestaurantTable "1" --> "0..*" TableSession : owns
+    User "0..1" --> "0..*" TableSession : attached customer
 ```
 
 ## تصمیم‌های باز
 
-- سیاست ساعت شبانه و روز تعطیل.
-- امکان چند شعبه/چند رستوران در آینده؛ فعلاً Scope تک‌رستوران است.
-- آیا مدیر می‌تواند QR را Rotate کند و در این حالت QR قبلی چه زمانی نامعتبر شود.
+- امکان عبور ساعات کاری از نیمه‌شب و نحوه مدیریت روزهای تعطیل.
+- زمان و سطح دسترسی مجاز برای Rotate کردن QR از طریق پنل مدیریت.
+- پشتیبانی از چند رستوران خارج از محدوده MVP فعلی است؛ نسخه فعلی تک‌رستورانی است.
+- مدل و API مدیریت تنظیمات رستوران جزو کارهای آینده است.
