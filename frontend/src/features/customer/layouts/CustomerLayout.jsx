@@ -1,17 +1,101 @@
-import { Link, Outlet } from 'react-router'
+import {
+  House,
+  Leaf,
+  ReceiptText,
+  Search,
+  ShoppingBag,
+  Utensils,
+} from 'lucide-react'
+import { Link, useLocation, Outlet } from 'react-router'
+
+import { useCart } from '../../cart/context/useCart.js'
 
 export default function CustomerLayout() {
+  const { itemCount } = useCart()
+  const { pathname, hash } = useLocation()
+
+  const isHomeActive = pathname === '/' && !hash
+  const isMenuActive = pathname === '/' && hash === '#menuSection'
+  const isCartActive = pathname === '/cart'
+  const isOrdersActive = pathname.startsWith('/orders')
+
   return (
-    <div className="customer-layout">
-      <header className="customer-header">
-        <Link to="/" className="customer-brand">رستوران QR</Link>
-        <nav className="customer-nav" aria-label="ناوبری مشتری">
-          <Link to="/">منو</Link>
-          <Link to="/cart">سبد خرید</Link>
-          <Link to="/orders">سفارش‌ها</Link>
-        </nav>
+    <div className="customer-layout vegan-device">
+      <header className="customer-header vegan-topbar">
+        <Link to="/" className="customer-brand vegan-brand">
+          <span className="vegan-brand__mark" aria-hidden="true">
+            <Leaf size={22} strokeWidth={1.8} />
+          </span>
+
+          <span className="vegan-brand__copy">
+            <strong>سبزینه</strong>
+            <small>GREEN TABLE · VEGAN BISTRO</small>
+          </span>
+        </Link>
+
+        <div className="vegan-top-actions">
+          <Link
+            to="/#menu-search"
+            className="vegan-icon-button"
+            aria-label="جست‌وجو در منو"
+          >
+            <Search size={19} />
+          </Link>
+
+          <Link
+            to="/cart"
+            className="vegan-icon-button vegan-icon-button--cart"
+            aria-label={`سبد خرید، ${itemCount} قلم`}
+          >
+            <ShoppingBag size={19} />
+            {itemCount > 0 && (
+              <span className="vegan-cart-count">{itemCount}</span>
+            )}
+          </Link>
+        </div>
       </header>
-      <main className="customer-main"><Outlet /></main>
+
+      <main className="customer-main vegan-main">
+        <Outlet />
+      </main>
+
+      <nav className="vegan-bottom-nav" aria-label="ناوبری اصلی">
+        <Link
+          to="/"
+          className={`vegan-nav-item ${isHomeActive ? 'is-active' : ''}`}
+          aria-current={isHomeActive ? 'page' : undefined}
+        >
+          <House size={20} />
+          <span>خانه</span>
+        </Link>
+
+        <Link
+          to="/#menuSection"
+          className={`vegan-nav-item ${isMenuActive ? 'is-active' : ''}`}
+          aria-current={isMenuActive ? 'page' : undefined}
+        >
+          <Utensils size={20} />
+          <span>منو</span>
+        </Link>
+
+        <Link
+          to="/cart"
+          className={`vegan-nav-item ${isCartActive ? 'is-active' : ''}`}
+          aria-current={isCartActive ? 'page' : undefined}
+        >
+          <ShoppingBag size={20} />
+          <span>سبد خرید</span>
+        </Link>
+
+        <Link
+          to="/orders"
+          className={`vegan-nav-item ${isOrdersActive ? 'is-active' : ''}`}
+          aria-current={isOrdersActive ? 'page' : undefined}
+        >
+          <ReceiptText size={20} />
+          <span>سفارش‌ها</span>
+        </Link>
+      </nav>
     </div>
   )
 }
