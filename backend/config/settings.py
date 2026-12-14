@@ -76,6 +76,9 @@ INSTALLED_APPS = [
     "apps.customer_auth.apps.CustomerAuthConfig",
     "apps.catalog.apps.CatalogConfig",
     "apps.tables.apps.TablesConfig",
+    "apps.restaurant_settings.apps.RestaurantSettingsConfig",
+    "apps.orders.apps.OrdersConfig",
+    "apps.payments.apps.PaymentsConfig",
 
 ]
 
