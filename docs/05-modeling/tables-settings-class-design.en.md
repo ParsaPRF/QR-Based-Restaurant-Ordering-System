@@ -63,24 +63,24 @@ This document distinguishes implemented Tables models from the restaurant-settin
 - Table + status + expiry.
 - Customer + status.
 
-## 3. `RestaurantSettings` — Planned
+## 3. `RestaurantSettings` — Implemented
 
-The MVP is intended to use one logical restaurant-settings record. This concept is documented for the future settings implementation and must not be interpreted as an implemented Tables model.
+The MVP stores one logical restaurant-settings record in the standalone `restaurant_settings` app.
 
-**Proposed fields**
+**Fields**
 - `opening_time: time`
 - `closing_time: time`
 - `orders_enabled: boolean`
 - `timezone: string`
 - `updated_at: datetime`
 
-**Proposed behaviors**
+**Behaviors**
 - `is_within_business_hours(now)`
-- `can_accept_new_order(now)`
+- `can_accept_new_orders(now)`
 
 **Rule**
 
-New orders may be accepted only when order intake is enabled and the current time, converted to the configured restaurant timezone, is within the configured business-hours window.
+A new order is accepted only when `orders_enabled = true` and the restaurant-local time is in the half-open interval `[opening_time, closing_time)`. Opening time must be earlier than closing time. Overnight schedules, weekly schedules, and holidays are not supported in the MVP. Settings are managed through Django Admin.
 
 ## Class Diagram
 
@@ -125,4 +125,4 @@ classDiagram
 - Whether business hours may cross midnight and how holidays should be handled.
 - When and by whom QR rotation may be performed through the management interface.
 - Multi-restaurant support is outside the current single-restaurant MVP scope.
-- The settings-management model and API remain future work.
+- A public API for reading restaurant settings is outside the MVP; the public menu and order history remain available while order intake is disabled.

@@ -18,6 +18,10 @@ urlpatterns = [
     "api/v1/tables/",
     include("apps.tables.urls"),
     ),
+    path(
+        "api/v1/orders/",
+        include("apps.orders.urls"),
+    ),
     
 ]
 
