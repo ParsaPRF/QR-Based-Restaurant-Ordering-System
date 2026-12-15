@@ -2,157 +2,78 @@
 
 ## ۱. هدف
 
-Docker در MVP برای ایجاد محیط توسعه قابل تکرار، مدیریت سرویس‌های زیرساختی و ساده‌سازی راه‌اندازی پروژه استفاده می‌شود.
+Docker Compose محیط محلی و قابل تکرار MVP را برای معماری Modular Monolith فراهم می‌کند. این فایل پایگاه داده، Redis موقت، Backend جنگو و Frontend ساخته‌شده React را اجرا می‌کند. پیکربندی فعلی برای توسعه و Demo است و مشخصات استقرار Production محسوب نمی‌شود.
 
-هدف فعلی، ایجاد زیرساخت ساده و قابل نگهداری برای یک Modular Monolith است؛ نه ساخت محیط پیچیده Production یا معماری Microservices.
+## ۲. ساختار فعلی Compose
 
-## ۲. وضعیت فعلی و ساختار هدف
+فایل فعال Compose برابر `infra/docker/compose.yaml` است و چهار سرویس تعریف می‌کند:
 
-### وضعیت فعلی
+| سرویس | Image / Build | مسئولیت | نحوه دسترسی شبکه |
+|---|---|---|---|
+| `db` | `postgres:17.12-alpine` | پایگاه داده پایدار PostgreSQL | Port میزبان به‌صورت پیش‌فرض `127.0.0.1:5434` و Port داخل Container برابر `5432` |
+| `redis` | `redis:8.6.10-alpine` | وضعیت موقت OTP و شمارنده‌های Rate Limit | فقط شبکه داخلی Compose؛ بدون انتشار Port روی میزبان |
+| `backend` | `backend/Dockerfile` با Image به نام `qr-restaurant-backend:local` | اجرای Django، DRF، پنل Admin، API، Migration و جمع‌آوری Static | Port `8000` در شبکه Compose در دسترس است و روی میزبان منتشر نمی‌شود |
+| `frontend` | `frontend/Dockerfile` با Image به نام `qr-restaurant-frontend:local` | Build برنامه React و ارائه آن با Nginx | Port میزبان به‌صورت پیش‌فرض `127.0.0.1:8080` به Port `80` داخل Container متصل است |
 
-فایل Compose فعلی:
+Backend تا سالم‌شدن PostgreSQL و Redis منتظر می‌ماند. Frontend نیز تا موفق‌شدن Health Check مربوط به Backend راه‌اندازی نمی‌شود. در این Compose، Redis مستقیماً روی میزبان Port منتشر نمی‌کند.
 
-`infra/docker/compose.yaml`
+## ۳. داده‌های پایدار و موقت
 
-در حال حاضر این فایل فقط سرویس PostgreSQL را تعریف می‌کند.
+در Compose سه Volume نام‌گذاری‌شده وجود دارد:
 
-| بخش | وضعیت فعلی |
-|---|---|
-| PostgreSQL | در Docker Compose تعریف شده و در حال اجرا است |
-| Redis | در ADR-0008 انتخاب شده، اما هنوز به Compose اضافه نشده است |
-| Django Backend | در محیط مجازی Python روی سیستم میزبان اجرا می‌شود |
-| React Frontend | هنوز به‌عنوان سرویس Docker در Compose تعریف نشده است |
-| Celery | انتخاب نشده و فعلاً نیازی به آن تثبیت نشده است |
+- `postgres_data` داده‌های PostgreSQL را به‌صورت پایدار نگهداری می‌کند.
+- `media_data` فایل‌های Media آپلودشده را نگهداری می‌کند و Frontend آن را فقط به‌صورت Read-only دریافت می‌کند.
+- `static_data` فایل‌های Static جمع‌آوری‌شده Django را نگهداری می‌کند و Frontend آن را فقط به‌صورت Read-only دریافت می‌کند.
 
-### ساختار هدف زیرساخت
+Redis عمداً با غیرفعال‌بودن RDB Snapshot و AOF اجرا می‌شود. کاربرد آن نگهداری موقت Challengeهای احراز هویت و وضعیت Rate Limiting است، نه اطلاعات دائمی کسب‌وکار. Restart یا ساخت مجدد Redis می‌تواند Challengeهای فعال OTP را از بین ببرد و شمارنده‌های موقت Rate Limit را Reset کند.
 
-برای تکمیل نیازهای MVP، سرویس‌های زیر در نظر گرفته می‌شوند:
+## ۴. محیط اجرا و پیکربندی شبکه
 
-| سرویس | مسئولیت | وضعیت |
-|---|---|---|
-| `db` | نگهداری پایدار داده‌ها در PostgreSQL | راه‌اندازی شده |
-| `redis` | وضعیت موقت OTP و Rate Limiting | انتخاب شده؛ نیازمند پیاده‌سازی در Compose |
-| `backend` | اجرای Django و DRF | فعلاً خارج از Compose اجرا می‌شود |
-| `frontend` | اجرای React و Vite | فعلاً خارج از Compose اجرا می‌شود |
-| `celery-worker` | اجرای Background Jobها | مشروط به نیاز آینده |
-| `celery-beat` | اجرای Jobهای زمان‌بندی‌شده | مشروط به نیاز آینده |
+- متغیرهای محیطی Backend از فایل `.env.docker` به Container منتقل می‌شوند.
+- مقداردهی متغیرهای Compose از Environment خود Shell یا فایل `.env` مربوط به Compose نیز انجام می‌شود. به‌طور مشخص، `FRONTEND_BASE_URL` به Backend منتقل می‌شود و مقدار پیش‌فرض آن `http://localhost:8080` است.
+- متغیر `APP_PORT` Port میزبان Frontend را تعیین می‌کند؛ `DOCKER_DB_PORT` نیز Port میزبان PostgreSQL را مشخص می‌کند.
+- هر دو Port منتشرشده در حالت پیش‌فرض به `127.0.0.1` متصل‌اند و فقط از همان میزبان قابل دسترسی هستند.
+- URL قرارگرفته در QR میز باید از دستگاه مشتری قابل دسترسی باشد. برای اسکن با گوشی، `FRONTEND_BASE_URL` را روی آدرس LAN یا عمومی قابل دسترسی تنظیم کنید و Binding مربوط به Port Frontend را از حالت Loopback به رابط شبکه مناسب و محدودشده تغییر دهید. Firewall میزبان را نیز تنظیم کنید. اگر URL شامل `localhost` باشد، بازکردن آن در گوشی به خود گوشی اشاره می‌کند.
+- پس از تغییر Base URL، QR جدید تولید کنید تا URL رمزگذاری‌شده داخل تصویر با آدرس جدید هماهنگ شود.
 
-در مرحله فعلی، اضافه‌کردن Redis به Compose اولویت دارد. Dockerize کردن Backend و Frontend می‌تواند در مرحله جداگانه انجام شود و برای استفاده از Redis در محیط توسعه فعلی الزامی نیست.
+فایل‌های `.env` و `.env.docker` و Credentialهای واقعی نباید Commit شوند. فایل‌های نمونه فقط باید Placeholder داشته باشند. در این پیکربندی Demo، PostgreSQL، Redis یا Django Admin را مستقیماً روی اینترنت عمومی منتشر نکنید.
 
-## ۳. راهبرد PostgreSQL
+## ۵. بازسازی Imageهای برنامه
 
-PostgreSQL پایگاه داده اصلی و پایدار سیستم است.
+Dockerfile مربوط به Backend، پوشه `backend/` را داخل Image کپی می‌کند و وابستگی‌ها را از `backend/requirements.txt` نصب می‌کند. سرویس Backend در Compose، Source پروژه را به‌صورت Bind Mount دریافت نمی‌کند. بنابراین هرگونه تغییر در کد Backend، Templateهای Admin یا وابستگی‌ها به Rebuild کردن Image و ایجاد مجدد Container نیاز دارد؛ Restart کردن Container قدیمی کافی نیست.
 
-اصول اجرایی:
+برای Rebuild کردن Backend، از ریشه مخزن اجرا کنید:
 
-- داده‌های PostgreSQL باید در Docker Volume پایدار نگهداری شوند.
-- حذف یا بازسازی Container نباید باعث حذف ناخواسته داده‌های پایگاه داده شود.
-- برای سرویس Database باید Health Check تعریف شود.
-- اتصال میزبان به PostgreSQL در محیط توسعه از طریق Port Mapping محدود به `127.0.0.1` انجام می‌شود.
-- Migrationها باید به شکل کنترل‌شده اجرا شوند.
-- Backup و Restore در محیط Production باید به‌صورت مستقل طراحی شوند.
-
-## ۴. راهبرد Redis
-
-Redis برای دو کاربرد مشخص در MVP انتخاب شده است:
-
-۱. نگهداری موقت اطلاعات Challenge مربوط به OTP.
-
-۲. اجرای Rate Limiting بر اساس شماره تلفن و IP.
-
-### اصول نگهداری داده
-
-- Redis پایگاه داده اصلی سیستم نیست.
-- اطلاعات دائمی کسب‌وکار در Redis نگهداری نمی‌شوند.
-- مقدار خام OTP در Redis ذخیره نمی‌شود؛ Digest مبتنی بر HMAC-SHA256 نگهداری می‌شود.
-- TTL برای انقضای خودکار Challenge استفاده می‌شود.
-- عملیات بررسی و مصرف OTP باید به شکل اتمیک انجام شوند.
-- Redis برای نگهداری `OTPChallenge` به‌عنوان مدل ORM در PostgreSQL جایگزین نمی‌شود.
-
-### دسترسی شبکه
-
-- در محیط توسعه فعلی، Backend روی سیستم میزبان اجرا می‌شود؛ بنابراین Redis باید از طریق یک Port Mapping محلی و محدود به `127.0.0.1` در دسترس Backend قرار گیرد.
-- Port مربوط به Redis نباید روی تمام Interfaceهای میزبان یا اینترنت عمومی منتشر شود.
-- در صورت انتقال Backend به Docker، ارتباط Backend با Redis باید از طریق نام سرویس `redis` و شبکه داخلی Compose انجام شود.
-- تنظیمات دسترسی و احراز هویت Redis باید پیش از استفاده در محیط Production مشخص شوند.
-
-### چرخه عمر و دسترس‌پذیری
-
-- در MVP، اطلاعات OTP ماهیت موقت دارند و به‌صورت منبع دائمی داده در نظر گرفته نمی‌شوند.
-- با Restart شدن Redis، Challengeهای فعال ممکن است از بین بروند و مشتری باید کد جدید درخواست کند.
-- شمارنده‌های موقت Rate Limiting نیز ممکن است با Restart از بین بروند؛ این رفتار باید در طراحی محدودیت‌های امنیتی و عملیات Production در نظر گرفته شود.
-- اگر Redis در دسترس نباشد، احراز هویت OTP باید با خطای کنترل‌شده متوقف شود.
-- PostgreSQL نباید به‌عنوان Fallback برای وضعیت موقت OTP استفاده شود.
-
-## ۵. راهبرد Celery و Background Jobs
-
-استفاده از Redis برای OTP به معنی انتخاب Redis به‌عنوان Message Broker برای Celery نیست.
-
-در حال حاضر:
-
-- Celery به‌عنوان زیرساخت الزامی MVP انتخاب نشده است.
-- `celery-worker` و `celery-beat` فقط در صورت اثبات نیاز به اجرای Background Jobهای واقعی اضافه می‌شوند.
-- انتخاب Broker برای Celery نیازمند تصمیم معماری مستقل است.
-- ارسال فعلی پیامک از طریق Notifications نباید بدون نیاز واقعی به معماری صف پیچیده تبدیل شود.
-
-## ۶. اصول پیکربندی و امنیت
-
-- Secretها در فایل `.env` محلی یا Secret Manager نگهداری می‌شوند.
-- فایل `.env` نباید وارد Git شود.
-- فایل `.env.example` فقط شامل نام متغیرها و مقادیر نمونه غیرمحرمانه است.
-- نسخه Imageهای Docker باید در زمان پیاده‌سازی مشخص و Pin شود.
-- برای سرویس‌های زیرساختی Health Check تعریف شود.
-- سرویس‌های غیرعمومی نباید Port خود را روی اینترنت منتشر کنند.
-- تنظیمات Development و Production باید از یکدیگر تفکیک شوند.
-- Migrationها باید به‌صورت کنترل‌شده اجرا شوند.
-- Secret مربوط به HMAC برای OTP باید مستقل از Redis و خارج از Git نگهداری شود.
-
-## ۷. متغیرهای محیطی نمونه
-
-نام متغیرهای زیر با قرارداد فعلی پروژه هماهنگ است. مقادیر نمونه باید با تنظیمات محیط محلی جایگزین شوند.
-
-```dotenv
-APP_ENV=development
-
-DJANGO_SECRET_KEY=replace-with-a-random-secret-key
-DJANGO_DEBUG=True
-DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
-DJANGO_TIME_ZONE=UTC
-DJANGO_USE_TZ=True
-
-DB_NAME=restaurant_qr
-DB_USER=restaurant_app
-DB_PASSWORD=replace-with-a-local-database-password
-DB_HOST=127.0.0.1
-DB_PORT=5432
-
-# Activate when the Redis service is implemented.
-REDIS_URL=redis://127.0.0.1:6379/0
-
-# Future SMS provider configuration
-# SMS_PROVIDER=
-# SMS_API_KEY=
-# SMS_SENDER_ID=
-
-# Future payment provider configuration
-# PAYMENT_PROVIDER=
-# PAYMENT_MERCHANT_ID=
-# PAYMENT_API_KEY=
-# PAYMENT_CALLBACK_URL=
+```powershell
+docker compose -f infra/docker/compose.yaml up -d --build backend
 ```
 
-`REDIS_URL` در این بخش تنظیم پیشنهادی برای اتصال Backend اجراشده روی سیستم میزبان به Redis محلی است. هنگام انتقال Backend به Docker، آدرس اتصال باید با نام سرویس Redis در شبکه داخلی Compose تنظیم شود.
+Frontend نیز داخل Image ساخته می‌شود. پس از تغییر کد یا تنظیمات Build آن، Image مربوط به Frontend را Rebuild کنید:
 
-مقادیر واقعی Secretها نباید در مستندات یا فایل `.env.example` قرار بگیرند.
+```powershell
+docker compose -f infra/docker/compose.yaml up -d --build frontend
+```
 
-## ۸. موارد باقی‌مانده برای پیاده‌سازی
+فرمان شروع Backend ابتدا Migrationها را اجرا و Staticها را جمع‌آوری می‌کند و سپس Gunicorn را اجرا می‌کند. بعد از Rebuild، Logها و Health Status سرویس را بررسی کنید.
 
-- اضافه‌کردن سرویس Redis به `infra/docker/compose.yaml`.
-- تعیین نسخه مشخص Image مربوط به Redis.
-- تعریف Health Check و تنظیمات دسترسی Redis.
-- نهایی‌کردن Port Mapping محلی متناسب با محیط توسعه.
-- فعال‌کردن `REDIS_URL` در تنظیمات Backend.
-- Pin کردن نسخه وابستگی‌های Python و Docker Imageها.
-- بررسی نیاز به Dockerfile برای Backend و Frontend.
-- طراحی Backup و Restore برای PostgreSQL در Production.
-- تعیین راهبرد پایش، دسترس‌پذیری و امنیت Redis در Production.
+## ۶. قواعد Redis و OTP
+
+Redis برای وضعیت موقت Challengeهای OTP و Rate Limiting استفاده می‌شود. جریان OTP از داده موقت با عمر محدود، بررسی مبتنی بر Digest، Cooldown و عملیات اتمیک محدودسازی نرخ استفاده می‌کند. مقدار خام OTP و توکن خام QR یا TableSession نباید در Logها یا ذخیره‌سازی دائمی قرار بگیرد.
+
+اگر Redis در دسترس نباشد، جریان OTP با خطای کنترل‌شده متوقف می‌شود؛ PostgreSQL جایگزین وضعیت موقت OTP نیست. Redis در حال حاضر به‌عنوان Celery Broker انتخاب نشده است. سرویس‌های `celery-worker` و `celery-beat` نیز در Compose فعلی وجود ندارند و بدون اثبات نیاز واقعی Background Job و ثبت تصمیم معماری مستقل نباید اضافه شوند.
+
+## ۷. دستورهای عملیاتی
+
+این دستورها را از ریشه مخزن اجرا کنید:
+
+```powershell
+docker compose -f infra/docker/compose.yaml ps
+docker compose -f infra/docker/compose.yaml logs --tail=100 backend
+docker compose -f infra/docker/compose.yaml logs --tail=100 frontend
+```
+
+برای تولید، دانلود و Rotate کردن QR و بررسی دسترسی از دستگاه مشتری، [راهنمای عملیات QR میز](table-qr-admin-runbook.fa.md) را دنبال کنید.
+
+## ۸. مرز Production
+
+Compose فعلی برای توسعه محلی و Demo در نظر گرفته شده است. محیط Production به بررسی مستقل معماری شبکه، TLS، مدیریت Secretها، Backup/Restore پایگاه داده، کنترل دسترسی و پایش Redis، تنظیمات امنیتی برنامه و فرایند Deploy/Rollback نیاز دارد.

@@ -1,5 +1,15 @@
 # System Workflows
 
+<!-- BEGIN: table-qr-admin-workflow-en -->
+## 0. QR Code Generation and Rotation in Django Admin
+
+An authorized administrator opens the Restaurant Tables changelist, selects exactly one table, and runs `Rotate QR token for one selected table`. Django Admin creates a new unpredictable token, builds the customer URL as `FRONTEND_BASE_URL/q/<token>`, and renders a PNG QR code. The result page displays the table number and URL and provides a `Download QR Code (PNG)` link.
+
+Only the token digest is persisted. The raw token is present in the generated URL and QR image and is not recoverable from the database. Running the action again rotates the token and invalidates the previous QR immediately; print a replacement and update the physical table copy.
+
+The frontend base URL must be reachable from the customer's device. A default URL containing `localhost` is suitable only when the browser is running on the same machine as the application. For phone scanning, configure an appropriate LAN or public application URL and make sure the frontend is reachable through that address before generating the QR image.
+<!-- END: table-qr-admin-workflow-en -->
+
 ## 1. Table Identification and Session Creation
 
 Customers can browse the public menu without identifying a table. A valid table session is required before placing an order. Customers can establish table context by scanning a QR code or by manually entering the table number and its access code.

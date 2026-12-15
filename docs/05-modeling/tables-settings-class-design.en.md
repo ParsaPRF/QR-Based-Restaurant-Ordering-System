@@ -30,6 +30,16 @@ This document distinguishes implemented Tables models from the restaurant-settin
 - Deactivation revokes active sessions; historical records are preserved.
 - A table referenced by sessions cannot be deleted because the session-to-table relation uses `PROTECT`.
 
+<!-- BEGIN: table-qr-admin-model-en -->
+## QR Code Administration — Implemented
+
+The Django Admin action `Rotate QR token for one selected table` is available on the Restaurant Tables changelist. Exactly one table must be selected. The action creates a new QR token, renders a PNG preview, and displays the customer URL.
+
+The URL is built as `FRONTEND_BASE_URL/q/<token>`. The raw token is generated with `secrets.token_urlsafe(32)`; `RestaurantTable.rotate_qr_token()` stores only its SHA-256 digest in `qr_token_digest` and returns the raw value once. Token matching uses constant-time comparison. Rotating the token replaces the stored digest and immediately invalidates the previously printed QR code.
+
+The result page provides `Download QR Code (PNG)` and `Back to Tables` links. Configure `FRONTEND_BASE_URL` to a URL reachable by customer devices before generating printable codes; `localhost` refers to the device opening the link, not to the restaurant server from another phone.
+<!-- END: table-qr-admin-model-en -->
+
 ## 2. `TableSession` — Implemented
 
 **Fields**
@@ -123,6 +133,6 @@ classDiagram
 ## Open Decisions
 
 - Whether business hours may cross midnight and how holidays should be handled.
-- When and by whom QR rotation may be performed through the management interface.
+- QR rotation is performed through the documented Django Admin action and requires exactly one selected table.
 - Multi-restaurant support is outside the current single-restaurant MVP scope.
 - A public API for reading restaurant settings is outside the MVP; the public menu and order history remain available while order intake is disabled.

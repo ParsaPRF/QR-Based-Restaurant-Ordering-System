@@ -187,6 +187,12 @@ Start with these documents:
 
 See the [documentation index](docs/README.md) for the full documentation structure.
 
+<!-- BEGIN: table-qr-admin-readme-en -->
+## Table QR Administration
+
+Table QR codes are generated and rotated from Django Admin. The action requires exactly one selected table and returns a PNG preview with a download link. Rotation invalidates the previous QR token. Follow the [Table QR Admin Runbook](08-operations/table-qr-admin-runbook.en.md) before printing or replacing table codes.
+<!-- END: table-qr-admin-readme-en -->
+
 ## Key Domain Rules
 
 - A table QR code identifies the table; menu browsing is public.
