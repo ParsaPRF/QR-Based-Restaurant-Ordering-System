@@ -1,7 +1,11 @@
 import {
+  CakeSlice,
+  Carrot,
   Coffee,
+  Leaf,
   Pizza,
   Salad,
+  Soup,
   Utensils,
 } from 'lucide-react'
 
@@ -10,11 +14,15 @@ const categoryIcons = {
   coffee: Coffee,
   pizza: Pizza,
   salad: Salad,
+  leaf: Leaf,
+  carrot: Carrot,
+  soup: Soup,
+  dessert: CakeSlice,
 }
 
 export default function CategoryIcon({
   iconKey,
-  size = 18,
+  size = 17,
 }) {
   const Icon = categoryIcons[iconKey] || Utensils
 

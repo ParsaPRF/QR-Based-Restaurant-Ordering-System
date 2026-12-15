@@ -1,0 +1,658 @@
+@import "tailwindcss";
+
+@theme {
+  --color-vegan-forest: #244a38;
+  --color-vegan-forest-dark: #193628;
+  --color-vegan-sage: #829477;
+  --color-vegan-cream: #f6f3eb;
+  --color-vegan-paper: #fffdf8;
+  --color-vegan-spice: #d7a24a;
+  --color-vegan-terra: #c97555;
+}
+
+:root {
+  --color-primary: #244a38;
+  --color-primary-hover: #193628;
+  --color-background: #f6f3eb;
+  --color-surface: #fffdf8;
+  --color-text: #26352b;
+  --color-text-muted: #81877d;
+  --color-border: #e9e5da;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --content-width: 430px;
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+}
+
+body {
+  background: #e9e7df;
+  color: #26352b;
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+}
+
+a {
+  color: inherit;
+}
+
+a:hover {
+  text-decoration: none;
+}
+
+.customer-layout.vegan-device {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 430px);
+  min-height: 100vh;
+  margin-inline: auto;
+  padding-bottom: 82px;
+  overflow: hidden;
+  color: #26352b;
+  background: #f6f3eb;
+  border: 0;
+  box-shadow: 0 0 50px rgba(34, 57, 41, 0.08);
+}
+
+.customer-header.vegan-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex: 0 0 70px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 70px;
+  padding: 12px 19px;
+  background: rgba(246, 243, 235, 0.96);
+  border-bottom: 1px solid rgba(36, 74, 56, 0.06);
+  backdrop-filter: blur(12px);
+}
+
+.vegan-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: #193628;
+  text-decoration: none;
+}
+
+.vegan-brand__mark {
+  display: grid;
+  flex: 0 0 40px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: white;
+  background: #244a38;
+  border-radius: 14px;
+  box-shadow: 0 6px 14px rgba(36, 74, 56, 0.18);
+}
+
+.vegan-brand__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.3;
+}
+
+.vegan-brand__copy strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.vegan-brand__copy small {
+  color: #81877d;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 1.1px;
+  direction: ltr;
+  text-align: right;
+}
+
+.vegan-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.vegan-icon-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: #244a38;
+  background: #fffdf8;
+  border: 1px solid #e9e5da;
+  border-radius: 14px;
+}
+
+.vegan-icon-button:active {
+  transform: scale(0.96);
+}
+
+.vegan-cart-count {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 4px;
+  color: white;
+  background: #c97555;
+  border: 2px solid #f6f3eb;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.customer-main.vegan-main {
+  flex: 1;
+  width: 100%;
+  padding: 18px 18px 24px;
+}
+
+.vegan-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 11px;
+  color: #829477;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.vegan-eyebrow::before {
+  width: 22px;
+  height: 1px;
+  background: #829477;
+  content: "";
+}
+
+.vegan-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 300px;
+  margin-top: 10px;
+  padding: 22px 19px;
+  overflow: hidden;
+  isolation: isolate;
+  color: white;
+  background-image:
+    linear-gradient(
+      270deg,
+      rgba(20, 45, 32, 0.94) 0%,
+      rgba(20, 45, 32, 0.7) 46%,
+      rgba(20, 45, 32, 0.08) 100%
+    ),
+    url("https://images.unsplash.com/photo-1512621776951-a57141eefd?auto=format&fit=crop&w=1100&q=85");
+  background-position: center;
+  background-size: cover;
+  border-radius: 25px;
+  box-shadow: 0 12px 32px rgba(34, 57, 41, 0.09);
+}
+
+.vegan-hero::after {
+  position: absolute;
+  z-index: -1;
+  background: linear-gradient(0deg, rgba(12, 35, 23, 0.34), transparent 58%);
+  content: "";
+  inset: 0;
+}
+
+.vegan-hero__tag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 7px 10px;
+  color: white;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 30px;
+  backdrop-filter: blur(8px);
+  font-size: 10px;
+}
+
+.vegan-hero__copy {
+  max-width: 245px;
+  margin-top: 28px;
+}
+
+.vegan-hero__copy > span {
+  color: #e9d8a9;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.vegan-hero__copy h1 {
+  margin: 7px 0 8px;
+  color: white;
+  font-size: 29px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.vegan-hero__copy p {
+  max-width: 230px;
+  margin: 0 0 16px;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 11px;
+  line-height: 2;
+}
+
+.vegan-hero__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 0 15px;
+  color: #193628;
+  background: #f4e4b7;
+  border: 0;
+  border-radius: 13px;
+  font-size: 11px;
+  font-weight: 800;
+  transition: transform 160ms ease, background 160ms ease;
+}
+
+.vegan-hero__button:active {
+  transform: scale(0.97);
+}
+
+.vegan-perks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 15px 0 25px;
+}
+
+.vegan-perk {
+  @apply flex flex-col items-center justify-center gap-1;
+  min-height: 70px;
+  padding: 9px 5px;
+  color: #829477;
+  background: rgba(255, 253, 248, 0.76);
+  border: 1px solid #e9e5da;
+  border-radius: 15px;
+}
+
+.vegan-perk span {
+  color: #81877d;
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.vegan-menu-section {
+  scroll-margin-top: 88px;
+}
+
+.vegan-section-heading {
+  @apply flex items-end justify-between gap-3;
+  margin-bottom: 13px;
+}
+
+.vegan-section-heading h2 {
+  margin: 0;
+  color: #193628;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.vegan-section-heading p {
+  margin: 3px 0 0;
+  color: #81877d;
+  font-size: 10px;
+}
+
+.vegan-section-heading__caption {
+  padding-bottom: 3px;
+  color: #829477;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.menu-search.vegan-search {
+  @apply flex items-center gap-2;
+  max-width: none;
+  height: 46px;
+  padding: 0 13px;
+  margin-bottom: 14px;
+  color: #829477;
+  background: #fffdf8;
+  border: 1px solid #e9e5da;
+  border-radius: 14px;
+}
+
+.menu-search.vegan-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  color: #26352b;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  font-size: 11px;
+}
+
+.menu-search.vegan-search input::placeholder {
+  color: #a4a69e;
+}
+
+.menu-search.vegan-search:focus-within {
+  border-color: #829477;
+  box-shadow: 0 0 0 3px rgba(130, 148, 119, 0.12);
+}
+
+.menu-category-filter {
+  gap: 8px;
+  padding: 1px 0 11px;
+  margin-bottom: 5px;
+  scrollbar-width: none;
+}
+
+.menu-category-filter::-webkit-scrollbar {
+  display: none;
+}
+
+.menu-category-button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  gap: 7px;
+  padding: 7px 13px;
+  color: #737d70;
+  background: rgba(255, 253, 248, 0.82);
+  border: 1px solid #e9e5da;
+  border-radius: 30px;
+  font-size: 10px;
+  font-weight: 600;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.menu-category-button.is-active {
+  color: white;
+  background: #244a38;
+  border-color: #244a38;
+  box-shadow: 0 5px 12px rgba(36, 74, 56, 0.16);
+}
+
+.menu-category-button svg {
+  flex: 0 0 auto;
+}
+
+.menu-items.vegan-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.menu-item-card.vegan-food-card {
+  min-width: 0;
+  overflow: hidden;
+  background: #fffdf8;
+  border: 1px solid rgba(36, 74, 56, 0.07);
+  border-radius: 18px;
+  box-shadow: 0 5px 17px rgba(34, 57, 41, 0.035);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.vegan-food-card:active {
+  transform: translateY(1px);
+}
+
+.menu-item-card__image.vegan-food-card__image {
+  position: relative;
+  display: block;
+  height: 132px;
+  aspect-ratio: auto;
+  overflow: hidden;
+  background: #e5e6da;
+}
+
+.vegan-food-card__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 350ms ease;
+}
+
+.vegan-food-card:active .vegan-food-card__image img {
+  transform: scale(1.04);
+}
+
+.vegan-food-card__tag {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  color: #244a38;
+  background: rgba(255, 253, 248, 0.93);
+  border-radius: 20px;
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.vegan-food-card__unavailable {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  padding: 4px 8px;
+  color: white;
+  background: rgba(120, 45, 35, 0.86);
+  border-radius: 20px;
+  font-size: 8px;
+}
+
+.vegan-image-fallback {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  color: #829477;
+  background: #e5e6da;
+}
+
+.vegan-image-fallback span {
+  font-size: 9px;
+}
+
+.menu-item-card__content.vegan-food-card__content {
+  padding: 10px 10px 11px;
+}
+
+.vegan-food-card__content h2 {
+  margin: 0 0 4px;
+  overflow: hidden;
+  color: #193628;
+  font-size: 12px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vegan-food-card__content p {
+  display: -webkit-box;
+  min-height: 31px;
+  margin: 0;
+  overflow: hidden;
+  color: #81877d;
+  font-size: 9px;
+  line-height: 1.8;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.menu-item-card__footer.vegan-food-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  margin-top: 9px;
+}
+
+.vegan-food-card__price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: #244a38;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.vegan-food-card__price small {
+  color: #81877d;
+  font-size: 8px;
+  font-weight: 500;
+}
+
+.vegan-food-card__details {
+  display: grid;
+  flex: 0 0 31px;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  padding: 0;
+  color: white;
+  background: #244a38;
+  border: 0;
+  border-radius: 11px;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.vegan-food-card__details:hover {
+  color: white;
+  background: #193628;
+}
+
+.vegan-food-card__details:active {
+  transform: scale(0.94);
+}
+
+.vegan-food-card__details[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.vegan-food-card.is-unavailable {
+  opacity: 0.72;
+}
+
+.vegan-menu-message {
+  grid-column: 1 / -1;
+  padding: 24px 12px;
+  color: #81877d;
+  text-align: center;
+  font-size: 11px;
+}
+
+.vegan-footer-note {
+  @apply flex items-center justify-center gap-2;
+  padding: 22px 0 4px;
+  margin: 0;
+  color: #9b9d92;
+  font-size: 9px;
+}
+
+.vegan-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(100%, 430px);
+  padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+  background: rgba(255, 253, 248, 0.96);
+  border-top: 1px solid #e9e5da;
+  backdrop-filter: blur(14px);
+  transform: translateX(-50%);
+}
+
+.vegan-nav-item {
+  @apply flex flex-col items-center justify-center gap-1;
+  min-height: 43px;
+  color: #9a9d92;
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.vegan-nav-item.is-active {
+  color: #244a38;
+  font-weight: 800;
+}
+
+.vegan-nav-item svg {
+  width: 19px;
+  height: 19px;
+}
+
+@media (min-width: 600px) {
+  body {
+    padding-block: 22px;
+  }
+
+  .customer-layout.vegan-device {
+    min-height: calc(100vh - 44px);
+    border-radius: 30px;
+  }
+
+  .customer-header.vegan-topbar {
+    border-radius: 30px 30px 0 0;
+  }
+
+  .vegan-bottom-nav {
+    bottom: 22px;
+    border-radius: 0 0 30px 30px;
+  }
+}
+
+@media (max-width: 360px) {
+  .customer-main.vegan-main {
+    padding-inline: 13px;
+  }
+
+  .vegan-hero {
+    min-height: 280px;
+  }
+
+  .vegan-hero__copy h1 {
+    font-size: 25px;
+  }
+
+  .menu-item-card__image.vegan-food-card__image {
+    height: 116px;
+  }
+
+  .menu-item-card__content.vegan-food-card__content {
+    padding: 9px;
+  }
+
+  .vegan-food-card__price {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

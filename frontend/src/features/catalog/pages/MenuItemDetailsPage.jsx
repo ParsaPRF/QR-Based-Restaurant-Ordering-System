@@ -34,7 +34,6 @@ export default function MenuItemDetailsPage() {
 
 function MenuItemDetailsContent({ itemId, editLineId }) {
   const navigate = useNavigate()
-
   const { items, addItem, updateItem } = useCart()
 
   const editingLine = editLineId
@@ -49,7 +48,6 @@ function MenuItemDetailsContent({ itemId, editLineId }) {
   const [quantity, setQuantity] = useState(
     () => editingLine?.quantity ?? 1,
   )
-
   const [addonQuantities, setAddonQuantities] = useState(
     () =>
       Object.fromEntries(
@@ -59,7 +57,6 @@ function MenuItemDetailsContent({ itemId, editLineId }) {
         ]),
       ),
   )
-
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
 
@@ -68,19 +65,13 @@ function MenuItemDetailsContent({ itemId, editLineId }) {
 
     getMenuItemById(itemId)
       .then((data) => {
-        if (!cancelled) {
-          setItem(data)
-        }
+        if (!cancelled) setItem(data)
       })
       .catch(() => {
-        if (!cancelled) {
-          setError(true)
-        }
+        if (!cancelled) setError(true)
       })
       .finally(() => {
-        if (!cancelled) {
-          setLoading(false)
-        }
+        if (!cancelled) setLoading(false)
       })
 
     return () => {
@@ -106,16 +97,10 @@ function MenuItemDetailsContent({ itemId, editLineId }) {
     )
   }
 
-  if (loading) {
-    return <p>در حال دریافت اطلاعات غذا...</p>
-  }
+  if (loading) return <p>در حال دریافت اطلاعات غذا...</p>
 
   if (error) {
-    return (
-      <p role="alert">
-        دریافت اطلاعات غذا با خطا مواجه شد.
-      </p>
-    )
+    return <p role="alert">دریافت اطلاعات غذا با خطا مواجه شد.</p>
   }
 
   if (!item) {
@@ -141,18 +126,14 @@ function MenuItemDetailsContent({ itemId, editLineId }) {
     }))
 
   const addonsTotal = selectedAddons.reduce(
-    (total, addon) =>
-      total + addon.unitPrice * addon.quantity,
+    (total, addon) => total + addon.unitPrice * addon.quantity,
     0,
   )
-
   const unitTotal = item.price + addonsTotal
   const finalTotal = unitTotal * quantity
 
   function handleSubmit() {
-    if (!item.isAvailable) {
-      return
-    }
+    if (!item.isAvailable) return
 
     const selectedItem = {
       menuItemId: item.id,
@@ -173,89 +154,89 @@ function MenuItemDetailsContent({ itemId, editLineId }) {
   }
 
   return (
-    <section className="menu-item-details">
-      <PageHeader
-        title={item.name}
-        description={item.description}
-      />
+    <section className="menu-item-details vegan-details-page">
+      <div className="vegan-details-scroll">
+        <PageHeader
+          title={item.name}
+          description={item.description}
+        />
 
-      <div className="menu-item-details__image">
-        {item.imageUrl ? (
-          <img src={item.imageUrl} alt={item.name} />
-        ) : (
-          <div className="menu-item-image-fallback">
-            <ImageOff size={40} />
-            <span>تصویر غذا موجود نیست</span>
+        <div className="menu-item-details__image vegan-details__image">
+          {item.imageUrl ? (
+            <img src={item.imageUrl} alt={item.name} />
+          ) : (
+            <div className="menu-item-image-fallback vegan-image-fallback">
+              <ImageOff size={40} />
+              <span>تصویر غذا موجود نیست</span>
+            </div>
+          )}
+        </div>
+
+        <div className="menu-item-details__base-price vegan-details__base-price">
+          <span>قیمت پایه هر پرس</span>
+          <strong>{formatPrice(item.price)}</strong>
+        </div>
+
+        <div className="menu-item-details__addons vegan-details__addons">
+          <h2>افزودنی‌های اختیاری</h2>
+          <p>تعداد انتخابی هر افزودنی برای هر پرس محاسبه می‌شود.</p>
+
+          {item.addons?.length > 0 ? (
+            item.addons.map((addon) => (
+              <AddonQuantityControl
+                key={addon.id}
+                addon={addon}
+                quantity={addonQuantities[addon.id] || 0}
+                onQuantityChange={(nextQuantity) =>
+                  changeAddonQuantity(addon.id, nextQuantity)
+                }
+              />
+            ))
+          ) : (
+            <p>برای این غذا افزودنی‌ای ثبت نشده است.</p>
+          )}
+        </div>
+
+        <div className="menu-item-details__quantity">
+          <strong>تعداد پرس</strong>
+          <div className="quantity-control">
+            <button
+              type="button"
+              aria-label="کاهش تعداد غذا"
+              disabled={quantity <= 1}
+              onClick={() => setQuantity((current) => current - 1)}
+            >
+              −
+            </button>
+            <output>{quantity.toLocaleString('fa-IR')}</output>
+            <button
+              type="button"
+              aria-label="افزایش تعداد غذا"
+              onClick={() => setQuantity((current) => current + 1)}
+            >
+              +
+            </button>
           </div>
-        )}
-      </div>
-
-      <div className="menu-item-details__base-price">
-        <span>قیمت پایه هر پرس</span>
-        <strong>{formatPrice(item.price)}</strong>
-      </div>
-
-      <div className="menu-item-details__addons">
-        <h2>افزودنی‌های اختیاری</h2>
-        <p>تعداد انتخابی هر افزودنی برای هر پرس محاسبه می‌شود.</p>
-
-        {item.addons?.length > 0 ? (
-          item.addons.map((addon) => (
-            <AddonQuantityControl
-              key={addon.id}
-              addon={addon}
-              quantity={addonQuantities[addon.id] || 0}
-              onQuantityChange={(nextQuantity) =>
-                changeAddonQuantity(addon.id, nextQuantity)
-              }
-            />
-          ))
-        ) : (
-          <p>برای این غذا افزودنی‌ای ثبت نشده است.</p>
-        )}
-      </div>
-
-      <div className="menu-item-details__quantity">
-        <strong>تعداد پرس</strong>
-
-        <div className="quantity-control">
-          <button
-            type="button"
-            aria-label="کاهش تعداد غذا"
-            disabled={quantity <= 1}
-            onClick={() => setQuantity((current) => current - 1)}
-          >
-            −
-          </button>
-
-          <output>{quantity}</output>
-
-          <button
-            type="button"
-            aria-label="افزایش تعداد غذا"
-            onClick={() => setQuantity((current) => current + 1)}
-          >
-            +
-          </button>
         </div>
       </div>
 
-      <div className="menu-item-details__total">
-        <span>مبلغ نهایی</span>
-        <strong>{formatPrice(finalTotal)}</strong>
-      </div>
-
-      <Button
-        className="menu-item-submit"
-        disabled={!item.isAvailable}
-        onClick={handleSubmit}
-      >
-        {!item.isAvailable
-          ? 'غذا ناموجود است'
-          : editLineId
-            ? 'ذخیره تغییرات'
-            : 'افزودن به سبد خرید'}
-      </Button>
+      <section className="vegan-details__purchase" aria-label="خلاصه خرید">
+        <div className="menu-item-details__total">
+          <span>مبلغ نهایی</span>
+          <strong>{formatPrice(finalTotal)}</strong>
+        </div>
+        <Button
+          className="menu-item-submit vegan-details__submit"
+          disabled={!item.isAvailable}
+          onClick={handleSubmit}
+        >
+          {!item.isAvailable
+            ? 'غذا ناموجود است'
+            : editLineId
+              ? 'ذخیره تغییرات'
+              : 'افزودن به سبد خرید'}
+        </Button>
+      </section>
     </section>
   )
 }

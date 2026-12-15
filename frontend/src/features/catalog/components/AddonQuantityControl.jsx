@@ -12,10 +12,7 @@ export default function AddonQuantityControl({
       <div className="addon-quantity-control__info">
         <strong>{addon.name}</strong>
         <span>{formatPrice(addon.price)}</span>
-
-        {!addon.isAvailable && (
-          <small>ناموجود</small>
-        )}
+        {!addon.isAvailable && <small>ناموجود</small>}
       </div>
 
       <div className="quantity-control">
@@ -27,11 +24,9 @@ export default function AddonQuantityControl({
         >
           −
         </button>
-
         <output aria-live="polite">
-          {quantity}
+          {quantity.toLocaleString('fa-IR')}
         </output>
-
         <button
           type="button"
           aria-label={`افزایش ${addon.name}`}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ImageOff } from 'lucide-react'
+import { ArrowLeft, ImageOff, Leaf } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { formatPrice } from '../../../shared/utils/formatPrice.js'
@@ -13,11 +13,11 @@ export default function MenuItemCard({ item }) {
 
   return (
     <article
-      className={`menu-item-card ${
+      className={`menu-item-card vegan-food-card ${
         !item.isAvailable ? 'is-unavailable' : ''
       }`}
     >
-      <div className="menu-item-card__image">
+      <div className="menu-item-card__image vegan-food-card__image">
         {showImage ? (
           <img
             src={item.imageUrl}
@@ -27,34 +27,47 @@ export default function MenuItemCard({ item }) {
             onError={() => setFailedImageUrl(item.imageUrl)}
           />
         ) : (
-          <div className="menu-item-image-fallback">
-            <ImageOff size={30} />
+          <div className="menu-item-image-fallback vegan-image-fallback">
+            <ImageOff size={28} />
             <span>تصویر موجود نیست</span>
           </div>
         )}
+
+        <span className="vegan-food-card__tag">
+          <Leaf size={11} />
+          گیاهی
+        </span>
+
+        {!item.isAvailable && (
+          <span className="vegan-food-card__unavailable">
+            ناموجود
+          </span>
+        )}
       </div>
 
-      <div className="menu-item-card__content">
-        <h2>{item.name}</h2>
+      <div className="menu-item-card__content vegan-food-card__content">
+        <h2 title={item.name}>{item.name}</h2>
+        <p>{item.description || 'یک انتخاب خوشمزه و تازه از منوی سبزینه.'}</p>
 
-        <p>{item.description}</p>
+        <div className="menu-item-card__footer vegan-food-card__footer">
+          <strong className="vegan-food-card__price">
+            {formatPrice(item.price)}
+            <small>تومان</small>
+          </strong>
 
-        <div className="menu-item-card__footer">
-          <strong>{formatPrice(item.price)}</strong>
-
-          {!item.isAvailable && (
-            <span className="menu-item-unavailable">
-              ناموجود
-            </span>
-          )}
+          <Link
+            to={`/items/${item.id}`}
+            className="vegan-food-card__details"
+            aria-label={`مشاهده جزئیات ${item.name}`}
+            aria-disabled={!item.isAvailable}
+            tabIndex={item.isAvailable ? 0 : -1}
+            onClick={(event) => {
+              if (!item.isAvailable) event.preventDefault()
+            }}
+          >
+            <ArrowLeft size={17} />
+          </Link>
         </div>
-
-        <Link
-          to={`/items/${item.id}`}
-          className="menu-item-card__details"
-        >
-          مشاهده جزئیات
-        </Link>
       </div>
     </article>
   )

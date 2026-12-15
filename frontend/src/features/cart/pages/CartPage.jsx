@@ -35,7 +35,7 @@ export default function CartPage() {
 
   if (items.length === 0) {
     return (
-      <section className="cart-page cart-page--empty">
+      <section className="cart-page cart-page--empty vegan-cart-page vegan-cart-page--empty">
         <h1>سبد خرید</h1>
         <p>هنوز غذایی به سبد خرید اضافه نکرده‌ای.</p>
 
@@ -45,15 +45,15 @@ export default function CartPage() {
   }
 
   return (
-    <section className="cart-page">
-      <header className="cart-page__header">
+    <section className="cart-page vegan-cart-page">
+      <header className="cart-page__header vegan-cart-page__header">
         <div>
           <h1>سبد خرید</h1>
           <p>{itemCount} پرس غذا در سبد خرید</p>
         </div>
       </header>
 
-      <div className="cart-items">
+      <div className="cart-items vegan-cart-items">
         {items.map((item) => {
           const addons = item.addons ?? []
 
@@ -61,7 +61,7 @@ export default function CartPage() {
           const lineTotal = unitPrice * item.quantity
 
           return (
-            <article className="cart-item" key={item.lineId}>
+            <article className="cart-item vegan-cart-item" key={item.lineId}>
               <div className="cart-item__product">
                 <div className="cart-item__image">
                   {item.imageUrl ? (
@@ -168,18 +168,18 @@ export default function CartPage() {
         })}
       </div>
 
-      <div className="cart-summary">
+      <div className="cart-summary vegan-cart-summary">
         <div>
           <span>مبلغ کل سفارش</span>
           <strong>{formatPrice(grandTotal)}</strong>
         </div>
 
-        <Link to={getTableSessionToken() ? "/login?next=%2Fcheckout" : "/table"} className="cart-summary__checkout">
+        <Link to={getTableSessionToken() ? "/login?next=%2Fcheckout" : "/table"} className="cart-summary__checkout vegan-cart-summary__checkout">
           ادامه و شناسایی میز
         </Link>
       </div>
 
-      <div className="cart-page__actions">
+      <div className="cart-page__actions vegan-cart-page__actions">
         <Link to="/">ادامه انتخاب غذا</Link>
 
         <Button variant="ghost" onClick={clearCart}>
