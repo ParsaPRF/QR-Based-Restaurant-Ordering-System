@@ -14,13 +14,18 @@ export default function CustomerLayout() {
   const { itemCount } = useCart()
   const { pathname, hash } = useLocation()
 
+  const isDetailsPage = pathname.startsWith('/items/')
   const isHomeActive = pathname === '/' && !hash
   const isMenuActive = pathname === '/' && hash === '#menuSection'
   const isCartActive = pathname === '/cart'
   const isOrdersActive = pathname.startsWith('/orders')
 
   return (
-    <div className="customer-layout vegan-device">
+    <div
+      className={`customer-layout vegan-device ${
+        isDetailsPage ? 'vegan-device--details' : ''
+      }`}
+    >
       <header className="customer-header vegan-topbar">
         <Link to="/" className="customer-brand vegan-brand">
           <span className="vegan-brand__mark" aria-hidden="true">
@@ -55,11 +60,20 @@ export default function CustomerLayout() {
         </div>
       </header>
 
-      <main className="customer-main vegan-main">
+      <main
+        className={`customer-main vegan-main ${
+          isDetailsPage ? 'vegan-main--details' : ''
+        }`}
+      >
         <Outlet />
       </main>
 
-      <nav className="vegan-bottom-nav" aria-label="ناوبری اصلی">
+      <nav
+        className={`vegan-bottom-nav ${
+          isDetailsPage ? 'vegan-bottom-nav--flow' : ''
+        }`}
+        aria-label="ناوبری اصلی"
+      >
         <Link
           to="/"
           className={`vegan-nav-item ${isHomeActive ? 'is-active' : ''}`}
