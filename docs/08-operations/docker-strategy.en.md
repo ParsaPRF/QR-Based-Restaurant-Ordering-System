@@ -2,156 +2,78 @@
 
 ## 1. Goal
 
-Docker is used in the MVP to provide a reproducible development environment, manage infrastructure services, and simplify project startup.
+Docker Compose provides the repeatable local MVP environment for the modular monolith. It runs the database, temporary Redis storage, Django backend, and built React frontend. This is a development/demo setup, not a production deployment specification.
 
-The current goal is to establish simple and maintainable infrastructure for a Modular Monolith, not to introduce complex Production infrastructure or a Microservices architecture.
+## 2. Current Compose Topology
 
-## 2. Current State and Target Infrastructure
+The active Compose file is `infra/docker/compose.yaml`. It defines four services:
 
-### Current State
+| Service | Image / build | Responsibility | Network exposure |
+|---|---|---|---|
+| `db` | `postgres:17.12-alpine` | Persistent PostgreSQL database | Host port defaults to `127.0.0.1:5434`; container port `5432` |
+| `redis` | `redis:8.6.10-alpine` | Temporary OTP state and rate-limit counters | Internal Compose network only; no host port is published |
+| `backend` | `backend/Dockerfile`, image `qr-restaurant-backend:local` | Django, DRF, admin, API, migrations, and static collection | Port `8000` is exposed to the Compose network; no host port is published |
+| `frontend` | `frontend/Dockerfile`, image `qr-restaurant-frontend:local` | Production build of the React app served by Nginx | Host port defaults to `127.0.0.1:8080`, mapped to container port `80` |
 
-The current Compose file is:
+The backend waits for healthy PostgreSQL and Redis services. The frontend waits for the backend health check. Redis is not exposed directly to the host in this Compose configuration.
 
-`infra/docker/compose.yaml`
+## 3. Persistent and Temporary Data
 
-At present, this file defines only the PostgreSQL service.
+The Compose file declares three named volumes:
 
-| Component | Current status |
-|---|---|
-| PostgreSQL | Defined in Docker Compose and running |
-| Redis | Selected in ADR-0008, but not yet added to Compose |
-| Django Backend | Runs in a Python virtual environment on the host machine |
-| React Frontend | Not yet defined as a Docker Compose service |
-| Celery | Not selected; no current requirement has been established |
+- `postgres_data` stores PostgreSQL data persistently.
+- `media_data` stores uploaded media and is shared with the frontend as read-only content.
+- `static_data` stores collected Django static files and is shared with the frontend as read-only content.
 
-### Target Infrastructure
+Redis is deliberately started with RDB snapshots and AOF disabled. It is used for temporary authentication challenges and rate-limit state, not as a durable business-data store. Restarting or recreating Redis can invalidate active OTP challenges and reset temporary rate-limit counters.
 
-The following services are considered for completing the MVP infrastructure:
+## 4. Environment and Network Configuration
 
-| Service | Responsibility | Status |
-|---|---|---|
-| `db` | Persistent PostgreSQL data storage | Running |
-| `redis` | Temporary OTP state and rate limiting | Selected; Compose implementation pending |
-| `backend` | Django and DRF execution | Currently runs outside Compose |
-| `frontend` | React and Vite execution | Currently runs outside Compose |
-| `celery-worker` | Background job execution | Conditional on future requirements |
-| `celery-beat` | Scheduled job execution | Conditional on future requirements |
+- The backend receives container environment variables from `.env.docker`.
+- Compose interpolation also uses the shell environment or the Compose `.env` file. In particular, `FRONTEND_BASE_URL` is mapped into the backend container and defaults to `http://localhost:8080`.
+- `APP_PORT` controls the frontend host port; `DOCKER_DB_PORT` controls the PostgreSQL host port.
+- By default, both published host ports are bound to `127.0.0.1`. This keeps them local to the host machine.
+- The frontend URL embedded in a table QR must be reachable from the customer's device. For phone scanning, set `FRONTEND_BASE_URL` to a reachable LAN/public address and change the frontend port binding from loopback to an appropriately restricted network interface. Configure the host firewall as well. A value containing `localhost` will point to the phone itself when opened on a phone.
+- After changing the base URL, generate a new QR code so its encoded URL matches the new address.
 
-At this stage, adding Redis to Compose is the priority. Dockerizing the Backend and Frontend may be handled separately and is not required for Redis integration in the current development environment.
+Never commit `.env`, `.env.docker`, or real credentials. Example environment files must contain placeholders only. Do not expose PostgreSQL, Redis, or Django Admin directly to the public internet as part of this demo configuration.
 
-## 3. PostgreSQL Strategy
+## 5. Rebuilding Application Images
 
-PostgreSQL is the system's primary persistent database.
+The backend Dockerfile copies `backend/` into the image and installs packages from `backend/requirements.txt`. The Compose service does not bind-mount the backend source tree. Therefore, backend source changes, admin templates, or dependency changes require an image rebuild and container recreation; restarting the old container is not sufficient.
 
-Operational principles:
+From the repository root, rebuild the backend with:
 
-- PostgreSQL data must be stored in a persistent Docker volume.
-- Removing or recreating a container must not accidentally delete database data.
-- A health check must be defined for the database service.
-- Host access to PostgreSQL in development must use port mapping restricted to `127.0.0.1`.
-- Migrations must be executed in a controlled manner.
-- Production backup and restore procedures must be designed separately.
-
-## 4. Redis Strategy
-
-Redis is selected for two specific MVP responsibilities:
-
-1. Temporary storage of OTP challenge state.
-2. Rate limiting by phone number and IP address.
-
-### Data Storage Principles
-
-- Redis is not the system's primary database.
-- Persistent business data must not be stored in Redis.
-- Raw OTP values must not be stored in Redis; an HMAC-SHA256-based digest is stored instead.
-- TTL is used for automatic challenge expiration.
-- OTP verification and consumption operations must be atomic.
-- Redis does not replace PostgreSQL ORM models for persistent `OTPChallenge` records because no such model is introduced in the current design.
-
-### Network Access
-
-- In the current development setup, the Backend runs on the host machine; therefore, Redis must be accessible through a local port mapping restricted to `127.0.0.1`.
-- The Redis port must not be published on all host interfaces or the public internet.
-- If the Backend is moved into Docker, it should connect to Redis through the `redis` service name on the internal Compose network.
-- Redis access-control and authentication settings must be defined before Production use.
-
-### Lifecycle and Availability
-
-- In the MVP, OTP data is temporary and is not treated as a permanent data source.
-- Restarting Redis may invalidate active challenges, requiring the customer to request a new code.
-- Temporary rate-limit counters may also be lost after a Redis restart; this behavior must be considered when designing security limits and Production operations.
-- If Redis is unavailable, OTP authentication must stop with a controlled error.
-- PostgreSQL must not be used as a fallback for temporary OTP state.
-
-## 5. Celery and Background Job Strategy
-
-Using Redis for OTP does not imply selecting Redis as the Celery message broker.
-
-At present:
-
-- Celery is not selected as mandatory MVP infrastructure.
-- `celery-worker` and `celery-beat` should only be introduced when actual background-job requirements are demonstrated.
-- Selecting a Celery broker requires a separate architectural decision.
-- SMS delivery through Notifications should not be turned into a complex queue-based architecture without a demonstrated need.
-
-## 6. Configuration and Security Principles
-
-- Secrets must be stored in a local `.env` file or a Secret Manager.
-- `.env` must never be committed to Git.
-- `.env.example` must contain variable names and non-sensitive example values only.
-- Docker image versions must be specified and pinned during implementation.
-- Health checks must be defined for infrastructure services.
-- Non-public services must not expose their ports to the public internet.
-- Development and Production configurations must be separated.
-- Migrations must be executed in a controlled manner.
-- The OTP HMAC secret must be independent of Redis and must not be committed to Git.
-
-## 7. Example Environment Variables
-
-The following variable names follow the current project configuration contract. Example values must be replaced with the appropriate local environment settings.
-
-```dotenv
-APP_ENV=development
-
-DJANGO_SECRET_KEY=replace-with-a-random-secret-key
-DJANGO_DEBUG=True
-DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
-DJANGO_TIME_ZONE=UTC
-DJANGO_USE_TZ=True
-
-DB_NAME=restaurant_qr
-DB_USER=restaurant_app
-DB_PASSWORD=replace-with-a-local-database-password
-DB_HOST=127.0.0.1
-DB_PORT=5432
-
-# Activate when the Redis service is implemented.
-REDIS_URL=redis://127.0.0.1:6379/0
-
-# Future SMS provider configuration
-# SMS_PROVIDER=
-# SMS_API_KEY=
-# SMS_SENDER_ID=
-
-# Future payment provider configuration
-# PAYMENT_PROVIDER=
-# PAYMENT_MERCHANT_ID=
-# PAYMENT_API_KEY=
-# PAYMENT_CALLBACK_URL=
+```powershell
+docker compose -f infra/docker/compose.yaml up -d --build backend
 ```
 
-`REDIS_URL` represents the proposed connection configuration for a Backend running on the host machine and connecting to local Redis. When the Backend is moved into Docker, the connection address must use the Redis service name on the internal Compose network.
+The frontend is also built into its Docker image. Rebuild it after frontend source or build-configuration changes:
 
-Actual secret values must never be included in documentation or `.env.example`.
+```powershell
+docker compose -f infra/docker/compose.yaml up -d --build frontend
+```
 
-## 8. Remaining Implementation Tasks
+The backend container startup command runs migrations and collects static files before starting Gunicorn. Review logs and health status after rebuilding.
 
-- Add the Redis service to `infra/docker/compose.yaml`.
-- Select and pin a Redis image version.
-- Define Redis health checks and access-control settings.
-- Finalize local port mapping according to the development environment.
-- Activate `REDIS_URL` in the Backend configuration.
-- Pin Python dependency and Docker image versions.
-- Evaluate whether Dockerfiles are needed for the Backend and Frontend.
-- Design Production PostgreSQL backup and restore procedures.
-- Define Production Redis monitoring, availability, and security strategies.
+## 6. Redis and OTP Rules
+
+Redis supports temporary OTP challenge state and rate limiting. The OTP workflow uses short-lived challenge data, digest-based verification, cooldowns, and atomic rate-limit operations. Raw OTP values and raw table QR/session tokens must not be written to logs or persistent storage.
+
+If Redis is unavailable, the OTP workflow fails closed with a controlled service error; PostgreSQL is not a fallback for temporary OTP state. Redis is not selected as a Celery broker. Celery worker and beat services are not part of the current Compose setup and must not be added without a demonstrated background-job requirement and a separate design decision.
+
+## 7. Operational Commands
+
+Run these commands from the repository root:
+
+```powershell
+docker compose -f infra/docker/compose.yaml ps
+docker compose -f infra/docker/compose.yaml logs --tail=100 backend
+docker compose -f infra/docker/compose.yaml logs --tail=100 frontend
+```
+
+Use the [Table QR Admin Runbook](table-qr-admin-runbook.en.md) for QR generation, download, rotation, and customer-device connectivity checks.
+
+## 8. Production Boundary
+
+The current Compose file is intended for local development and demonstration. Production still requires a separately reviewed network topology, TLS termination, secret management, database backup/restore, Redis access controls and monitoring, application security settings, and deployment/rollback procedures.
