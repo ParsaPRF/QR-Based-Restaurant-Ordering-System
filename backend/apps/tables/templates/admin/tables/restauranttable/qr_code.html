@@ -1,0 +1,41 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div id="content-main">
+    <h1>QR Code for Table {{ table.table_number }}</h1>
+
+    <div class="module" style="text-align: center; padding: 24px;">
+        <img
+            src="{{ qr_data_uri }}"
+            alt="QR Code for table {{ table.table_number }}"
+            style="width: 280px; max-width: 100%; height: auto;"
+        >
+
+        <p style="margin-top: 20px;">
+            <strong>Table:</strong> {{ table.table_number }}
+        </p>
+
+        <p>
+            <strong>Customer URL:</strong><br>
+            <code>{{ qr_url }}</code>
+        </p>
+
+        <p style="margin-top: 24px;">
+            <a
+                href="{{ qr_data_uri }}"
+                download="table-{{ table.table_number }}-qr.png"
+                class="button"
+            >
+                Download QR Code (PNG)
+            </a>
+
+            <a
+                href="{% url 'admin:tables_restauranttable_changelist' %}"
+                class="button"
+            >
+                Back to Tables
+            </a>
+        </p>
+    </div>
+</div>
+{% endblock %}

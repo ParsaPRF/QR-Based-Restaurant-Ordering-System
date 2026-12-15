@@ -1,3 +1,11 @@
+import base64
+from io import BytesIO
+
+import qrcode
+
+from django import forms
+from django.shortcuts import render
+
 from django import forms
 from django.conf import settings
 from django.contrib import admin, messages
@@ -76,7 +84,7 @@ class RestaurantTableAdmin(admin.ModelAdmin):
         if queryset.count() != 1:
             self.message_user(
                 request,
-                "Select exactly one table to rotate its QR token.",
+                "Select exactly one table to generate its QR code.",
                 level=messages.ERROR,
             )
             return
@@ -92,15 +100,39 @@ class RestaurantTableAdmin(admin.ModelAdmin):
 
         qr_url = f"{frontend_base_url}/q/{raw_token}"
 
-        self.message_user(
-            request,
-            (
-                f"New QR URL for table {table.table_number}: {qr_url} "
-                "Copy it now. The raw token will not be shown again."
-            ),
-            level=messages.WARNING,
+        qr = qrcode.QRCode(
+            version=None,
+            error_correction=qrcode.constants.ERROR_CORRECT_M,
+            box_size=10,
+            border=4,
+        )
+        qr.add_data(qr_url)
+        qr.make(fit=True)
+
+        image = qr.make_image(
+            fill_color="black",
+            back_color="white",
         )
 
+        buffer = BytesIO()
+        image.save(buffer, format="PNG")
+
+        qr_data_uri = (
+            "data:image/png;base64,"
+            + base64.b64encode(buffer.getvalue()).decode("ascii")
+        )
+
+        return render(
+            request,
+            "admin/tables/restauranttable/qr_code.html",
+            {
+                "title": f"QR Code - Table {table.table_number}",
+                "table": table,
+                "qr_url": qr_url,
+                "qr_data_uri": qr_data_uri,
+            },
+        )
+       
     @admin.action(description="Deactivate selected tables")
     def deactivate_tables(self, request, queryset):
         count = 0
