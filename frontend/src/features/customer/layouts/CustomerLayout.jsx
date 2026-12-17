@@ -12,7 +12,6 @@ import { useCart } from '../../cart/context/useCart.js'
 export default function CustomerLayout() {
   const { itemCount } = useCart()
   const { pathname, hash } = useLocation()
-
   const isDetailsPage = pathname.startsWith('/items/')
   const isHomeActive = pathname === '/' && !hash
   const isMenuActive = pathname === '/' && hash === '#menuSection'
@@ -35,7 +34,6 @@ export default function CustomerLayout() {
             width="48"
             height="40"
           />
-
           <span className="vegan-brand__copy">
             <strong>GAIA ROOTS</strong>
             <small>GOOD FOOD. DEEPER ROOTS.</small>
@@ -44,13 +42,19 @@ export default function CustomerLayout() {
 
         <div className="vegan-top-actions">
           <Link
+            to="/about"
+            className="customer-about-link"
+            aria-label="درباره ما"
+          >
+            درباره ما
+          </Link>
+          <Link
             to="/#menu-search"
             className="vegan-icon-button"
             aria-label="جست‌وجو در منو"
           >
             <Search size={19} />
           </Link>
-
           <Link
             to="/cart"
             className="vegan-icon-button vegan-icon-button--cart"
@@ -63,7 +67,6 @@ export default function CustomerLayout() {
           </Link>
         </div>
       </header>
-
       <main
         className={`customer-main vegan-main ${
           isDetailsPage ? 'vegan-main--details' : ''
@@ -71,7 +74,6 @@ export default function CustomerLayout() {
       >
         <Outlet />
       </main>
-
       <nav
         className={`vegan-bottom-nav ${
           isDetailsPage ? 'vegan-bottom-nav--flow' : ''
@@ -86,7 +88,6 @@ export default function CustomerLayout() {
           <House size={20} />
           <span>خانه</span>
         </Link>
-
         <Link
           to="/#menuSection"
           className={`vegan-nav-item ${isMenuActive ? 'is-active' : ''}`}
@@ -95,7 +96,6 @@ export default function CustomerLayout() {
           <Utensils size={20} />
           <span>منو</span>
         </Link>
-
         <Link
           to="/cart"
           className={`vegan-nav-item ${isCartActive ? 'is-active' : ''}`}
@@ -104,7 +104,6 @@ export default function CustomerLayout() {
           <ShoppingBag size={20} />
           <span>سبد خرید</span>
         </Link>
-
         <Link
           to="/orders"
           className={`vegan-nav-item ${isOrdersActive ? 'is-active' : ''}`}

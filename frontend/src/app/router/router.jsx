@@ -6,9 +6,9 @@ import NotFoundPage from '../pages/NotFoundPage.jsx'
 import CustomerLayout from '../../features/customer/layouts/CustomerLayout.jsx'
 import StaffLayout from '../../features/staff/layouts/StaffLayout.jsx'
 import ManagementLayout from '../../features/management/layouts/ManagementLayout.jsx'
-
 import MenuItemDetailsPage from '../../features/catalog/pages/MenuItemDetailsPage.jsx'
 import MenuPage from '../../features/catalog/pages/MenuPage.jsx'
+import AboutUsPage from '../../features/restaurant/pages/AboutUsPage.jsx'
 import LoginPage from '../../features/authentication/pages/LoginPage.jsx'
 import QrEntryPage from '../../features/customer/pages/QrEntryPage.jsx'
 import TableIdentificationPage from '../../features/customer/pages/TableIdentificationPage.jsx'
@@ -34,6 +34,7 @@ export const router = createBrowserRouter([
         Component: CustomerLayout,
         children: [
           { index: true, Component: MenuPage },
+          { path: 'about', Component: AboutUsPage },
           { path: 'menu', element: <Navigate to="/" replace /> },
           { path: 'items/:itemId', Component: MenuItemDetailsPage },
           { path: 'cart', Component: CartPage },
