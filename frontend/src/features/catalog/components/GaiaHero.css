@@ -1,0 +1,199 @@
+
+.gaia-hero {
+  position: relative;
+  margin: 4px 0 48px;
+  padding: 20px 12px 0;
+  overflow: visible;
+  background: #f6f3eb;
+  border: 1px solid #e9e5da;
+  border-radius: 24px;
+}
+
+.gaia-hero__intro {
+  padding: 5px 8px 0;
+  text-align: center;
+}
+
+.gaia-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  color: #829477;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  direction: ltr;
+}
+
+.gaia-hero__intro h1 {
+  margin: 9px 0 4px;
+  color: #193628;
+  font-size: clamp(22px, 6vw, 30px);
+  font-weight: 900;
+  line-height: 1.5;
+}
+
+.gaia-hero__intro p {
+  margin: 0;
+  color: #81877d;
+  font-size: 10px;
+  letter-spacing: 1.8px;
+  direction: ltr;
+}
+
+.gaia-hero__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 225px;
+  margin: 8px 0 0;
+  isolation: isolate;
+}
+
+.gaia-hero__glow {
+  position: absolute;
+  z-index: -1;
+  width: min(78%, 310px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(130, 148, 119, 0.27) 0%, rgba(130, 148, 119, 0.12) 48%, transparent 72%);
+  pointer-events: none;
+}
+
+.gaia-hero__stage::after {
+  position: absolute;
+  z-index: -1;
+  bottom: 8px;
+  width: min(86%, 340px);
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(25, 54, 40, 0.16), transparent 70%);
+  filter: blur(7px);
+  content: "";
+  pointer-events: none;
+}
+
+.gaia-hero__mask-wrap {
+  display: grid;
+  place-items: center;
+  width: min(100%, 365px);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.gaia-hero__mask {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 285px;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 18px rgba(25, 54, 40, 0.19));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Floating benefit cards */
+.gaia-hero__benefits {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: calc(100% - 16px);
+  margin: 0 auto -28px;
+  padding: 0;
+  color: #26352b;
+  background: transparent;
+}
+
+.gaia-hero__benefits > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 82px;
+  padding: 10px 5px;
+  color: #26352b;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
+  background: #fffdf8;
+  border: 1px solid #e9e5da;
+  border-radius: 16px;
+  box-shadow: 0 9px 22px rgba(25, 54, 40, 0.10);
+}
+
+.gaia-hero__benefits svg {
+  flex-shrink: 0;
+  color: #829477;
+}
+
+@media (min-width: 600px) {
+  .gaia-hero {
+    padding-inline: 22px;
+    margin-bottom: 52px;
+  }
+
+  .gaia-hero__stage {
+    min-height: 280px;
+  }
+
+  .gaia-hero__mask-wrap {
+    width: min(100%, 420px);
+  }
+
+  .gaia-hero__mask {
+    max-height: 330px;
+  }
+
+  .gaia-hero__intro h1 {
+    font-size: 32px;
+  }
+
+  .gaia-hero__benefits {
+    width: min(100% - 32px, 650px);
+    gap: 16px;
+    margin-bottom: -30px;
+  }
+
+  .gaia-hero__benefits > div {
+    min-height: 96px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 360px) {
+  .gaia-hero {
+    padding-inline: 8px;
+  }
+
+  .gaia-hero__stage {
+    min-height: 205px;
+  }
+
+  .gaia-hero__mask {
+    max-height: 250px;
+  }
+
+  .gaia-hero__intro h1 {
+    font-size: 21px;
+  }
+
+  .gaia-hero__benefits {
+    gap: 6px;
+    width: calc(100% - 4px);
+  }
+
+  .gaia-hero__benefits > div {
+    min-height: 76px;
+    padding-inline: 3px;
+    font-size: 8px;
+  }
+
+  .gaia-hero__benefits svg {
+    width: 15px;
+    height: 15px;
+  }
+}

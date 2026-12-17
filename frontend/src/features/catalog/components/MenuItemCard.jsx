@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, ImageOff, Leaf } from 'lucide-react'
+import { ArrowLeft, ImageOff } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { formatPrice } from '../../../shared/utils/formatPrice.js'
@@ -33,11 +33,6 @@ export default function MenuItemCard({ item }) {
           </div>
         )}
 
-        <span className="vegan-food-card__tag">
-          <Leaf size={11} />
-          گیاهی
-        </span>
-
         {!item.isAvailable && (
           <span className="vegan-food-card__unavailable">
             ناموجود
@@ -47,7 +42,7 @@ export default function MenuItemCard({ item }) {
 
       <div className="menu-item-card__content vegan-food-card__content">
         <h2 title={item.name}>{item.name}</h2>
-        <p>{item.description || 'یک انتخاب خوشمزه و تازه از منوی سبزینه.'}</p>
+        <p>{item.description || 'یک انتخاب خوشمزه از منوی GAIA ROOTS.'}</p>
 
         <div className="menu-item-card__footer vegan-food-card__footer">
           <strong className="vegan-food-card__price">
