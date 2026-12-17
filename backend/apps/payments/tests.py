@@ -115,11 +115,12 @@ class ZarinpalPaymentAPITests(APITestCase):
         self.assertEqual(PaymentAttempt.objects.filter(payment=self.payment).count(), 1)
         mocked_request.assert_called_once()
 
+    @override_settings(ZARINPAL_MERCHANT_ID='')
     def test_customer_cannot_start_another_users_payment(self):
         self.client.force_authenticate(user=self.other_user)
         response = self.client.post(self.url, {}, format='json')
         self.assertEqual(response.status_code, 404)
-
+        
     @patch('apps.payments.views.verify_payment')
     def test_callback_verifies_and_releases_order_to_kitchen(self, mocked_verify):
         attempt = PaymentAttempt.objects.create(

@@ -42,6 +42,12 @@ class PaymentRequestView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, payment_id):
+        
+        payment_ref = get_object_or_404(
+                Payment.objects.filter(order__customer=request.user).only('order_id'),
+                pk=payment_id,
+        )
+
         if not settings.ZARINPAL_MERCHANT_ID:
             return Response(
                 {'detail': 'ZarinPal sandbox merchant ID is not configured.'},
@@ -49,10 +55,6 @@ class PaymentRequestView(APIView):
             )
 
         with transaction.atomic():
-            payment_ref = get_object_or_404(
-                Payment.objects.filter(order__customer=request.user).only('order_id'),
-                pk=payment_id,
-            )
             Order.objects.select_for_update().get(pk=payment_ref.order_id)
             payment = Payment.objects.select_for_update().get(pk=payment_id)
 
