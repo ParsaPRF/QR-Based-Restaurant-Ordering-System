@@ -1,30 +1,22 @@
 # Architecture Decision Records
 
-Each ADR records an architectural decision, including its context, status, selected approach, and consequences.
-
 | ADR | Decision | Status |
 |---|---|---|
-| 0001 | Modular Monolith for the backend | Accepted |
+| 0001 | Modular Monolith | Accepted |
 | 0002 | React + Django/DRF + PostgreSQL | Accepted |
-| 0003 | Successful payment before kitchen visibility | Accepted |
-| 0004 | Polling for order-status updates in the MVP | Proposed |
-| 0005 | Persistent Customer account with OTP | Accepted |
-| 0006 | Toman as the internal monetary unit and Payment Gateway Adapter | Accepted |
-| 0007 | Custom User Model | Accepted |
-| 0008 | Redis for OTP and Rate Limiting | Accepted |
+| 0003 | Payment verification before kitchen visibility | Accepted |
+| 0004 | Polling for MVP order status | Accepted / implemented |
+| 0005 | Persistent customer account with OTP | Accepted / implemented |
+| 0006 | Toman internal unit and gateway adapter | Accepted; ZarinPal adapter implemented |
+| 0007 | Custom Django User model | Accepted / implemented |
+| 0008 | Redis for OTP and rate limiting | Accepted / implemented |
 
-## Decision Relationships
+## Open decisions
 
-- ADR-0005 defines persistent customer accounts and OTP authentication.
-- ADR-0007 defines the shared user identity model in Django.
-- ADR-0008 defines temporary OTP storage and rate-limiting behavior.
-- PostgreSQL remains the source of truth for persistent data, while Redis stores temporary state.
+- Staff least-privilege roles/permissions and who may record handover.
+- Cancellation eligibility and Refund lifecycle/provider support.
+- Pending-payment expiry and unknown-payment reconciliation policy.
+- Production deployment, observability, backup/restore and retention.
+- Whether polling is sufficient at expected usage.
 
-## Open Decisions
-
-- Staff authentication method (Session or JWT).
-- Polling interval and backoff policy.
-- Background-job solution, if required.
-- Payment Gateway and SMS Provider selection.
-- Pending-payment expiration policy.
-- Business-hours behavior across midnight.
+Customer JWT/Refresh behavior and the ZarinPal Request/Verify adapter are implemented; they are not open provider/token-selection decisions. A real Sandbox transaction still requires external credentials and verification.

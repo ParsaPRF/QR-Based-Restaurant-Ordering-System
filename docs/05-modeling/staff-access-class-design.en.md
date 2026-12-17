@@ -1,87 +1,18 @@
-# Staff Access Class Design
+# Staff Access — Current State and Future Design
 
-This module manages the identity and permissions of internal restaurant users. Customer does not belong to this module; Customer Access owns customer accounts.
+## Current implementation
 
-## `StaffUser`
+There is no `staff_access` Django app, `StaffUser`, custom `Role`, or role-to-permission model. Staff accounts are rows in the shared `identity.User` table. Staff OTP login reuses Customer Auth. Kitchen APIs use Django REST Framework `IsAdminUser`, which checks `is_staff`.
 
-**Purpose:** Staff account and access-state information.
+`is_superuser` is broader Django administrative authority and should not be granted merely to provide kitchen access.
 
-**Proposed conceptual fields**
-- `id: UUID`
-- `username` or `email`: unique sign-in identifier; final choice TBD.
-- `password_hash`: only if password authentication is used; hashing must be handled by Django's secure mechanism.
-- `is_active: boolean`
-- `is_staff: boolean` if Django Admin is used
-- `last_login: datetime | null`
-- `created_at`, `updated_at`
+## Current limitations
 
-**Behaviors**
-- `authenticate(credentials)`
-- `deactivate()` / `activate()`
-- `has_permission(permission_code)`
+- Any `is_staff=True` user can access kitchen list/status/completion APIs.
+- No separate `KITCHEN_STAFF` and `MANAGER` roles are enforced by the application.
+- No dedicated permission checks for catalog, tables, restaurant settings, cancellation review, or refund.
+- Order/OrderItem status changes do not currently persist a separate `changed_by` audit-history model.
 
-In the actual implementation, prefer Django's User model and built-in authentication/permissions. Extend it with a custom domain model only when additional fields are genuinely required.
+## Future design direction
 
-## `Role`
-
-**Fields:** `id`, `name`, `code`, `description`, `is_active`.  
-**Behaviors:** `assign_to(staff_user)`, `revoke_from(staff_user)`, `grant_permission(permission)`, `revoke_permission(permission)`.
-
-Current operational roles:
-- `KITCHEN_STAFF`
-- `MANAGER`
-
-These roles represent operational needs. Do not create two separate modules merely because there are two roles.
-
-## `Permission`
-
-**Fields:** `id`, `code`, `name`, `description`.  
-Example permission codes: `orders.view_kitchen_queue`, `orders.change_item_status`, `catalog.manage`, `tables.manage`, `settings.manage`, `cancellations.review`.
-
-## Relationships
-
-- StaffUser has a many-to-many relationship with Role.
-- Role has a many-to-many relationship with Permission.
-- StaffUser may be recorded as `changed_by` in Order and OrderItem history records.
-
-```mermaid
-classDiagram
-    class StaffUser {
-      UUID id
-      string username
-      bool is_active
-      datetime last_login
-      authenticate()
-      activate()
-      deactivate()
-      has_permission()
-    }
-    class Role {
-      UUID id
-      string code
-      string name
-      bool is_active
-      assign_to()
-      grant_permission()
-    }
-    class Permission {
-      UUID id
-      string code
-      string name
-    }
-    StaffUser "*" -- "*" Role
-    Role "*" -- "*" Permission
-```
-
-## Open Decisions
-
-- Session or JWT authentication.
-- Staff sign-in identifier: Username, Email, or a combination.
-- Whether a Manager may also hold kitchen permissions.
-- Use Django Groups/Permissions directly or create a custom Role model.
-
-## Security Rules
-
-- Access control must be enforced on the backend.
-- Hiding a button in the frontend is not a substitute for a permission check.
-- Order-status and Refund changes must record the actor and timestamp.
+Prefer Django Groups/Permissions initially. Introduce a custom Role model only if permissions cannot be expressed cleanly with Django's authorization framework. Define least-privilege permission codes and actor audit records before opening management operations to staff accounts.

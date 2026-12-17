@@ -1,50 +1,48 @@
 # Git Workflow
 
-## Branches in the Project
+## Branch naming
 
-According to the state reported on 2026-12-04, these branches have been created:
-
-- `main`
-- `docs/system-design-baseline`
-- `feature/backend-foundation`
-- `feature/catalog`
-- `feature/customer-auth`
-- `feature/frontend-foundation`
-- `feature/orders`
-- `feature/payments`
-
-The existence of a branch does not mean that its feature has been implemented or completed. Branch status must be assessed from commits and pull requests.
-
-## Naming Convention
-
-- `feature/<name>` — new feature.
+- `feature/<name>` — new functionality.
 - `fix/<name>` — bug fix.
-- `refactor/<name>` — restructuring without changing expected behavior.
-- `test/<name>` — tests.
+- `refactor/<name>` — internal restructuring.
+- `test/<name>` — test-only changes.
 - `docs/<name>` — documentation.
-- `chore/<name>` — maintenance and configuration tasks.
+- `chore/<name>` — maintenance/configuration.
 
-## Suggested Commit Messages
+Do not keep a static list of branches in documentation; the live repository is authoritative.
 
-Use Conventional Commits:
+## Recommended workflow
+
+1. Start from an up-to-date `main` with a clean working tree.
+2. Create one focused branch per task.
+3. Keep unrelated code and documentation changes in separate commits when possible.
+4. Run relevant checks and tests.
+5. Update both Persian and English documentation where paired files exist.
+6. Review `git diff --check`, `git status`, and the final commit list.
+7. Push the branch, then merge to `main` using the repository's agreed review process.
+
+## Conventional Commits
 
 ```text
-feat(catalog): add food listing endpoint
-fix(orders): reject unpaid orders in kitchen queue
-docs(requirements): clarify cancellation rules
+feat(catalog): add menu item availability filter
+fix(auth): preserve customer session between orders
+docs(api): align documented endpoints with Django URLs
 test(payments): cover duplicate callback handling
-chore(backend): configure PostgreSQL environment
+chore(ci): add backend and frontend checks
 ```
 
-## Workflow
+## Closing GitHub issues
 
-1. Branch from an up-to-date base branch.
-2. Keep one clear goal in each branch.
-3. Commit small, reviewable changes.
-4. Run relevant tests.
-5. Update affected documentation.
-6. Merge the branch into its target after review.
+A commit or merge message can include a closing keyword, for example:
 
-## Note on the Reported Current State
+```text
+fix: preserve customer session - Closes #1
+```
 
-The documentation branch `docs/system-design-baseline` was reported as one commit ahead of `origin/main`. After replacing the empty files with this documentation set, the new changes must be committed. Before pushing, ensure that no secret file such as `.env` is staged.
+GitHub closes the referenced issue when the commit/merge containing that keyword reaches the repository's default branch. A keyword pushed only to a feature branch does not close it yet. Use a valid issue number in the same repository (or an explicitly qualified repository reference).
+
+## Safety
+
+- Never stage `.env`, `.env.docker`, credentials, OTP values or uploaded customer data.
+- Review `git diff --cached` before every commit.
+- Do not force-push shared branches unless explicitly coordinated.

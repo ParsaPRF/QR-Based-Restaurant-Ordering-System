@@ -1,158 +1,63 @@
-# Architecture Overview
+# Architecture Overview — Current Implementation
 
-## 1. Architecture Style
+## Architecture style
 
-The backend follows a **Modular Monolith** architecture.
+The backend is a **Modular Monolith**: one Django deployment with domain Django apps. React is a separate build, served by Nginx in the Docker demo. Modules are not independently deployed microservices.
 
-It consists of a single deployable Django application organized into modules with explicit responsibilities and data ownership.
+## Runtime components
 
-In the MVP, modules are not deployed as independent microservices. They run within a shared backend application.
-
-## 2. Main System Components
-
-| Component | Technology | Responsibility |
+| Component | Current technology | Responsibility / state |
 |---|---|---|
-| Frontend | React + Vite | Customer, kitchen, and management interfaces |
-| Backend | Django + DRF | APIs, business logic, and access control |
-| Identity | Django Application | Shared user identity management |
-| Database | PostgreSQL | Persistent and transactional data |
-| Temporary State Store | Redis | Temporary OTP state and rate limiting |
-| SMS Gateway | External Provider | SMS delivery |
-| Payment Gateway | External Provider | Payment and refund processing |
-| Infrastructure | Docker Compose | Local development services |
+| Customer/staff frontend | React 19 + Vite 8 | Customer menu, table, cart, checkout, order tracking, staff OTP and kitchen pages |
+| Reverse proxy/static server | Nginx | Serves React, proxies `/api/` and `/admin/`, exposes static/media volumes |
+| Backend | Python 3.13, Django 5.2, DRF | APIs, domain rules, auth, Checkout, payments |
+| Database | PostgreSQL 17 | Persistent users, catalog, table sessions, orders, payments |
+| Temporary store | Redis 8 | OTP challenge, cooldown and rate-limit counters |
+| SMS | Kavenegar adapter / Console demo | Called directly from Customer Auth; no separate Notifications Django app |
+| Payment | ZarinPal REST API v4 adapter | Payment request and server-side Verify |
 
-## 3. System Communication View
+## Django apps in the repository
 
-```mermaid
-flowchart LR
-    Browser[React + Vite] -->|HTTPS REST/JSON| API[Django + DRF]
+| App | State and ownership |
+|---|---|
+| `identity` | Implemented; custom `User` extends `AbstractUser`, owns phone and token version |
+| `customer_auth` | Implemented; OTP, SMS dispatch, Redis rate limiting, JWT issue/refresh/logout/revocation |
+| `catalog` | Implemented; Category, MenuItem, Addon, MenuItemAddon, public menu API |
+| `tables` | Implemented; RestaurantTable, TableSession, QR/manual validation and access rate limiting |
+| `restaurant_settings` | Implemented; singleton opening hours, timezone and order intake |
+| `orders` | Implemented; Order, OrderItem, OrderItemAddon, Checkout, customer history and kitchen operations |
+| `payments` | Implemented; Payment, PaymentAttempt and ZarinPal gateway request/Verify |
+| `staff_access` | No separate app/model; staff access currently uses shared User and Django `is_staff` |
+| `notifications` | No separate app/model; OTP delivery is a service within Customer Auth |
 
-    API --> DB[(PostgreSQL)]
-    API --> REDIS[(Redis)]
+## Main request flows
 
-    API -->|Payment Request / Verify| PAY[Payment Gateway]
+### Customer identity/session
 
-    API --> NOTIFY[Notifications]
-    NOTIFY --> SMS[SMS Gateway]
+1. Frontend fetches a CSRF token.
+2. OTP request/verification is protected by CSRF and Redis-based rate controls.
+3. Successful verification creates/retrieves `identity.User`, returns a short-lived Access JWT and sets a rotating HttpOnly Refresh cookie.
+4. Access JWT stays in frontend memory. Refresh cookie restores authentication after reload or Access expiry.
+5. Logout revokes the current Access JTI and corresponding refresh token; logout-all increments `token_version`.
 
-    IDENTITY[Identity] --> DB
-    AUTH[Customer Auth] --> REDIS
-    AUTH --> IDENTITY
-    AUTH --> NOTIFY
-```
+### Table context
 
-## 4. Logical Backend Boundaries
+QR or manual verification creates `TableSession`. The raw token is returned to the frontend and its digest is stored in PostgreSQL. The frontend stores it in `sessionStorage` and sends it in `X-Table-Session`. Successful OTP attaches the authenticated customer to that session.
 
-### Identity
+### Checkout/payment/kitchen
 
-Responsible for maintaining the shared identity of system users.
+Checkout validates customer, active table session, restaurant hours, menu availability and current prices. The backend creates an Order with price snapshots and one logical Payment inside a database transaction. Payment initiation then calls the ZarinPal adapter. Only successful server-side Verify moves the order to a kitchen-visible state. Kitchen endpoints require Django `is_staff` and only return paid orders.
 
-- User Model management
-- Phone number and identity information
-- Account activation state
-- Django Groups and Permissions support
+## Persistence boundaries
 
-### Customer Auth
+- PostgreSQL is the source of truth for persistent business data.
+- Redis is temporary state only; OTP challenges and rate-limit data may be lost on Redis restart.
+- Raw QR and table-session tokens are not stored; only digests are persisted.
+- The OTP challenge is not a Django ORM model.
 
-Responsible for customer authentication through phone numbers and OTP.
+## Known gaps
 
-- OTP requests and delivery
-- OTP generation and verification
-- Expiration and attempt management
-- Authentication rate limiting
-- Creating or retrieving a User after successful phone verification
-- Issuing authentication credentials
-
-Temporary OTP state and rate-limiting data are stored in Redis.
-
-### Staff Access
-
-Responsible for staff access and permissions.
-
-- Staff access management
-- Manager and Kitchen Staff roles
-- Operation permission checks
-
-The final staff authentication method will be defined during its dedicated design phase.
-
-### Catalog
-
-Owns current menu data, foods, prices, and add-ons.
-
-### Tables
-
-Owns restaurant tables and QR identifiers.
-
-### Restaurant Settings
-
-Manages business hours and new-order acceptance.
-
-### Orders
-
-Owns orders, order items, purchase snapshots, and preparation statuses.
-
-### Payments
-
-Owns payment transactions, payment attempts, and refunds.
-
-### Notifications
-
-Responsible for message delivery and delivery outcomes. It does not generate or verify OTP values.
-
-## 5. Storage Responsibilities
-
-### PostgreSQL — Persistent Storage
-
-PostgreSQL stores persistent system data:
-
-- User accounts and identity information
-- Catalog and menu data
-- Tables
-- Orders and OrderItems
-- Payments and Refunds
-- Notification records and delivery outcomes
-
-### Redis — Temporary State Storage
-
-Redis stores temporary authentication state and operational data:
-
-- OTP Challenges
-- OTP HMAC digests
-- Failed verification attempts
-- OTP expiration through TTL
-- Resend cooldowns
-- Rate-limiting counters based on phone number and IP address
-
-Redis is not the source of truth for persistent business data and does not replace PostgreSQL.
-
-`OTPChallenge` is not implemented as a persistent Django ORM model in PostgreSQL.
-
-## 6. Cross-Module Flows
-
-- After successful phone verification, Customer Auth uses Identity to create or retrieve the User.
-- Customer Auth stores temporary OTP state in Redis.
-- Customer Auth uses Notifications to deliver SMS messages.
-- Notifications manages delivery outcomes but does not determine OTP validity.
-- Catalog provides current food and add-on data to Orders.
-- Tables resolves the table identified by a QR code.
-- Restaurant Settings determines whether a new order may be accepted.
-- Orders manages orders and item preparation statuses.
-- Payments manages financial outcomes and refunds.
-
-## 7. Dependency Rules
-
-- Direct circular dependencies between modules are not allowed.
-- Modules communicate through explicit services and interfaces.
-- Each module owns its domain logic and data.
-- Redis is used only for temporary and operational state.
-- PostgreSQL remains the source of truth for persistent system data.
-- Authentication and validation logic run in the backend.
-- Only a successfully verified payment can make an order eligible for the kitchen queue.
-
-## 8. Open Architecture Decisions
-
-- Staff authentication method (Session or JWT).
-- Customer token strategy and refresh policy.
-- Background-job solution.
-- Polling interval and backoff policy.
-- Production deployment, backup, and high-availability strategy.
+- CancellationRequest, Refund, notification history, and detailed staff roles are not implemented.
+- Pending-payment expiration/cleanup is not implemented.
+- Customer-facing logout control and a full React management panel are absent.
+- Current Docker Compose is a local HTTP demo (`DJANGO_DEBUG=True`), not production topology.

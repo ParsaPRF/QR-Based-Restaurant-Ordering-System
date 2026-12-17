@@ -1,50 +1,48 @@
 # گردش‌کار Git
 
-## Branchهای موجود در پروژه
+## الگوی نام‌گذاری Branch
 
-طبق وضعیت گزارش‌شده در تاریخ 2026-12-04، این Branchها ایجاد شده‌اند:
+- `feature/<name>` — قابلیت جدید.
+- `fix/<name>` — رفع باگ.
+- `refactor/<name>` — بازآرایی داخلی.
+- `test/<name>` — تغییرات صرفاً تست.
+- `docs/<name>` — مستندات.
+- `chore/<name>` — نگهداشت و پیکربندی.
 
-- `main`
-- `docs/system-design-baseline`
-- `feature/backend-foundation`
-- `feature/catalog`
-- `feature/customer-auth`
-- `feature/frontend-foundation`
-- `feature/orders`
-- `feature/payments`
+فهرست ثابت Branchها را در مستندات نگه ندار؛ وضعیت زنده Repository مرجع است.
 
-وجود Branch به معنی پیاده‌سازی یا تکمیل قابلیت نیست؛ وضعیت هر Branch باید با Commitها و Pull Requestها سنجیده شود.
+## روال پیشنهادی
 
-## الگوی نام‌گذاری
+۱. از `main` به‌روز با Working Tree تمیز شروع کن.
+۲. برای هر کار یک Branch متمرکز بساز.
+۳. تا حد امکان تغییرات نامرتبط کد و مستندات را در Commitهای جدا ثبت کن.
+۴. بررسی‌ها و تست‌های مرتبط را اجرا کن.
+۵. در صورت وجود نسخه فارسی/انگلیسی جفت، هر دو را در همان تغییر هماهنگ کن.
+۶. `git diff --check`، `git status` و فهرست Commitهای نهایی را بازبینی کن.
+۷. Branch را Push کن و طبق فرآیند توافق‌شده Repository به `main` Merge کن.
 
-- `feature/<name>` — قابلیت جدید
-- `fix/<name>` — رفع اشکال
-- `refactor/<name>` — بازآرایی بدون تغییر رفتار مورد انتظار
-- `test/<name>` — تست
-- `docs/<name>` — مستندات
-- `chore/<name>` — کارهای نگهداشت و پیکربندی
-
-## پیام Commit پیشنهادی
-
-از Conventional Commits استفاده شود:
+## Conventional Commits
 
 ```text
-feat(catalog): add food listing endpoint
-fix(orders): reject unpaid orders in kitchen queue
-docs(requirements): clarify cancellation rules
+feat(catalog): add menu item availability filter
+fix(auth): preserve customer session between orders
+docs(api): align documented endpoints with Django URLs
 test(payments): cover duplicate callback handling
-chore(backend): configure PostgreSQL environment
+chore(ci): add backend and frontend checks
 ```
 
-## روال کار
+## بستن خودکار GitHub Issue
 
-1. از Branch پایه به‌روز منشعب شو.
-2. یک هدف مشخص در هر Branch نگه دار.
-3. تغییرات را کوچک و قابل مرور Commit کن.
-4. تست مرتبط را اجرا کن.
-5. مستندات متأثر را به‌روز کن.
-6. پس از Review، Branch را به Branch هدف Merge کن.
+در پیام Commit یا Merge می‌توان از Keyword بستن Issue استفاده کرد:
 
-## نکته درباره وضعیت فعلی
+```text
+fix: preserve customer session - Closes #1
+```
 
-Branch مستندات `docs/system-design-baseline` یک Commit جلوتر از `origin/main` گزارش شده است. پس از جایگزینی فایل‌های خالی با این نسخه، تغییرات جدید باید Commit شوند. پیش از Push، مطمئن شو هیچ فایل Secret مانند `.env` به Git اضافه نشده است.
+GitHub وقتی Commit/Merge دارای این Keyword به Branch پیش‌فرض مخزن برسد، Issue مربوط را می‌بندد. Push کردن چنین پیامی فقط روی Feature Branch به‌تنهایی Issue را نمی‌بندد. شماره Issue باید معتبر و متعلق به همان Repository باشد (یا Repository صریحاً مشخص شود).
+
+## نکات ایمنی
+
+- هرگز `.env`، `.env.docker`، Credential، OTP یا داده مشتری را Stage نکن.
+- قبل از هر Commit، `git diff --cached` را بررسی کن.
+- روی Branch مشترک بدون هماهنگی Force Push نکن.

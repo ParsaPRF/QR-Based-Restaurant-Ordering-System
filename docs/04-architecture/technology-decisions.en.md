@@ -1,120 +1,45 @@
-# Technology Decisions
+# Technology Decisions — Current Baseline
 
-## 1. Selected MVP Technology Stack
+| Concern | Current decision / implementation |
+|---|---|
+| Architecture | Modular Monolith, one Django deployment |
+| Frontend | React 19 + Vite 8 + React Router |
+| Backend | Python 3.13 + Django 5.2.20 + DRF 3.18.3 |
+| Database | PostgreSQL 17 |
+| Temporary state | Redis 8 for OTP challenges and rate limiting |
+| API | Versioned REST/JSON under `/api/v1/` |
+| Customer authentication | Phone OTP, custom User, JWT Access + HttpOnly Refresh cookie |
+| Token policy | Access 10 min, Refresh 7 days, rotation, blacklist, token-version checks, access JTI revocation |
+| CSRF | CSRF cookie/token for auth POST requests using credentials |
+| Staff access | Same phone OTP flow, then `is_staff` permission gate; detailed roles remain future work |
+| Order status | REST polling; current customer order and kitchen pages poll every 5 seconds |
+| SMS | Kavenegar Verify Lookup adapter; Docker demo defaults to Console provider |
+| Payment | ZarinPal REST API v4 adapter with Sandbox/Production URL configuration |
+| Infrastructure | Docker Compose with PostgreSQL, Redis, backend, and Nginx frontend |
 
-| Layer | Technology | Responsibility and Rationale |
-|---|---|---|
-| Frontend | React + Vite | Build responsive customer and staff web interfaces |
-| Backend | Django + Django REST Framework | API development, model management, and business logic |
-| Primary Database | PostgreSQL | Persistent relational and transactional data |
-| Temporary State Store | Redis | Temporary OTP state and rate limiting |
-| API | REST/JSON | Communication contract between frontend and backend |
-| Order Status Updates | Polling | Order status updates in the MVP |
-| Local Infrastructure | Docker Compose | Repeatable execution of development services |
+## OTP policy
 
-## 2. PostgreSQL and Redis Responsibilities
+- Six-digit cryptographically random OTP.
+- Challenge TTL: 120 seconds.
+- Single-use verification; maximum 5 attempts.
+- Resend cooldown: 60 seconds.
+- Phone limit: 5 requests per 15 minutes.
+- IP limit: 50 requests per 15 minutes.
+- Redis Lua scripts make verification and rate-limit operations atomic; Redis outage fails closed.
 
-### PostgreSQL
+## Monetary policy
 
-PostgreSQL is the primary database and source of truth for persistent system data.
+All internal values are whole Toman amounts stored/calculated with Decimal. ZarinPal adapter converts Toman to Rial at the provider boundary. Each Order has one logical Payment; retries create PaymentAttempt rows.
 
-The following data is stored in PostgreSQL:
+## Open decisions / future work
 
-- User accounts and identity information
-- Catalog and menu data
-- Tables and QR identifiers
-- Orders and order items
-- Payment transactions and refunds
-- Notification records and delivery outcomes
+- Cancellation and refund lifecycle, provider refund API, and audit history.
+- Expiry/reconciliation policy for pending/unknown payments.
+- Staff roles and least-privilege permission model.
+- Background jobs (only if an actual scheduled/async need is introduced).
+- Production observability, backups, retention, deployment, and security settings.
+- Whether polling remains sufficient at expected usage.
 
-### Redis
+## Explicit non-decisions
 
-Redis is selected as the Temporary State Store for short-lived data and fast operational operations.
-
-Its responsibilities include:
-
-- Temporary OTP Challenge storage
-- OTP HMAC digest storage
-- Failed verification-attempt tracking
-- Automatic expiration through TTL
-- OTP resend cooldown management
-- Rate limiting based on phone number and IP address
-
-Redis does not replace PostgreSQL and is not used to store persistent business data.
-
-### Rationale for Storage Separation
-
-OTP data has a short lifetime and does not need to be retained as persistent operational records after expiration.
-
-Redis supports automatic expiration, fast access, and atomic operations.
-
-PostgreSQL, in contrast, is responsible for persistent data and relational data integrity.
-
-## 3. Authentication Technologies
-
-### Identity
-
-The primary user model is implemented as a custom Django User Model based on `AbstractUser`.
-
-The phone number is the primary user identifier and is required, unique, and stored in E.164 format.
-
-### Customer Auth
-
-Customer authentication uses phone-number-based OTP verification.
-
-Current OTP policy:
-
-- Code length: 6 digits
-- Validity period: 120 seconds
-- Resend cooldown: 60 seconds
-- Maximum attempts per challenge: 5
-- Delivery method: SMS
-
-Temporary OTP state is stored in Redis. After successful verification, the phone verification timestamp is persisted in PostgreSQL.
-
-### Token Strategy
-
-Customer token issuance and refresh policies, as well as staff authentication, remain separate architectural decisions.
-
-JWT selection, refresh behavior, token revocation, and frontend token storage must not be finalized without security evaluation.
-
-## 4. Suggested Technologies and Open Decisions
-
-- `TanStack Query` for server-state management in React.
-- `Celery` for background jobs, only when a demonstrated need exists.
-- `Celery Beat` for scheduled jobs, if required.
-- `WebSocket` if Polling becomes insufficient for future requirements.
-- An OpenAPI tool for API contract documentation.
-- SMS Provider and Payment Gateway selection based on official documentation and sandbox capabilities.
-
-Using Redis for OTP does not imply selecting it as the Celery message broker. That use case requires a separate architectural decision.
-
-## 5. Why Microservices Were Not Selected
-
-Within the MVP scope, operational complexity and independent deployment requirements do not justify splitting modules into separate services.
-
-Each domain therefore maintains its own module boundaries and responsibilities while running within a shared Modular Monolith backend.
-
-Redis is a shared infrastructure service and does not turn Customer Auth into an independently deployed microservice.
-
-## 6. Operational and Security Considerations
-
-- Python, Django, DRF, PostgreSQL, and Redis versions must be specified and pinned in dependency and infrastructure files.
-- Django secrets, HMAC keys, and service credentials must never be committed to Git.
-- Redis must only be accessible from trusted networks.
-- If Redis is unavailable, OTP authentication must fail with a controlled error; it must not fall back to PostgreSQL.
-- PostgreSQL data must be stored in a persistent volume.
-- OTP expiration must be enforced using trusted server time and Redis TTL.
-- Payment callbacks and financial operations must be validated on the backend and handled idempotently.
-- SMS and payment providers must be evaluated using their official documentation, sandbox, verification, callback, and operational constraints.
-- Production backup, high availability, monitoring, and security configurations require separate design.
-
-## 7. Related ADRs
-
-- ADR-0001: Modular Monolith
-- ADR-0002: React + Django/DRF + PostgreSQL
-- ADR-0003: Successful Payment Before Kitchen Visibility
-- ADR-0005: Persistent Customer Account with OTP
-- ADR-0006: Toman as Internal Monetary Unit and Payment Gateway Adapter
-- ADR-0007: Custom User Model
-- ADR-0008: Redis for OTP and Rate Limiting
+Redis use for OTP does not imply a Celery broker decision. JWT/refresh behavior for customers is already implemented and is not an open decision. ZarinPal request/Verify code exists; real account/Sandbox execution is an external verification task, not provider selection work.

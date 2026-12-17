@@ -1,42 +1,60 @@
-# چرخه عمر و انتقال وضعیت‌ها (Status Lifecycle)
+# چرخه عمر وضعیت‌ها — Runtime و طراحی آینده
 
-این سند چرخه‌های پیشنهادی را از هم جدا می‌کند تا یک Status عمومی همه مفاهیم را مخلوط نکند. نام و انتقال‌های نهایی باید پیش از پیاده‌سازی سرویس‌های وضعیت تثبیت شوند.
+این سند وضعیت‌های موجود در مدل‌های Django را از وضعیت‌های مفهومی و آینده جدا می‌کند.
 
-## ۱. Payment
+## ۱. Order
+
+مقادیر فعلی `Order.Status`:
+
+```text
+PENDING_PAYMENT
+QUEUED
+IN_PREPARATION
+READY
+COMPLETED
+CANCELLATION_REQUESTED   # فقط مقدار Enum؛ جریان لغو وجود ندارد
+CANCELLED                # فقط مقدار Enum؛ جریان لغو وجود ندارد
+EXPIRED                  # فقط مقدار Enum؛ انقضای خودکار وجود ندارد
+```
+
+انتقال‌هایی که API فعلی اجرا می‌کند:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> PENDING
-    PENDING --> SUCCESS: provider verified success
-    PENDING --> FAILED: verified failure
-    PENDING --> CANCELLED: provider/customer cancellation confirmed
-    PENDING --> UNKNOWN: timeout or indeterminate result
-    UNKNOWN --> SUCCESS: later reconciliation
-    UNKNOWN --> FAILED: later reconciliation
+    [*] --> PENDING_PAYMENT
+    PENDING_PAYMENT --> QUEUED: Verify موفق پرداخت زرین‌پال
+    QUEUED --> IN_PREPARATION: شروع حداقل یک آیتم
+    IN_PREPARATION --> READY: آماده‌شدن تمام آیتم‌ها
+    QUEUED --> READY: همه آیتم‌ها از ابتدا READY هستند
+    READY --> COMPLETED: تکمیل توسط Staff
 ```
 
-`PaymentAttempt` وضعیت هر تلاش را جداگانه ثبت می‌کند. اگر یک Attempt ناموفق شود ولی Retry هنوز مجاز باشد، Payment می‌تواند در `PENDING` باقی بماند؛ `Payment.FAILED` زمانی ثبت می‌شود که چرخه پرداخت به‌طور قطعی بسته شود.
+موفقیت مالی در `Payment.status` ذخیره می‌شود، نه در وضعیت جداگانه `PAID` برای Order. Query آشپزخانه موفق‌بودن Payment را نیز بررسی می‌کند.
 
-`UNKNOWN` موفقیت نیست و نباید Order را وارد آشپزخانه کند. پس از نتیجه قطعی Provider، وضعیت با یک عملیات idempotent به‌روزرسانی می‌شود.
+## ۲. OrderItem — پیاده‌سازی فعلی
 
-## ۲. OrderItem — وضعیت آماده‌سازی
+وضعیت‌های موجود: `QUEUED`، `IN_PREPARATION` و `READY`.
 
 ```mermaid
 stateDiagram-v2
     [*] --> QUEUED
-    QUEUED --> PREPARING
-    PREPARING --> READY
-    READY --> COMPLETED
-    QUEUED --> CANCELLED
-    PREPARING --> CANCELLED: only if cancellation policy allows
+    QUEUED --> IN_PREPARATION
+    IN_PREPARATION --> READY
 ```
 
-- تغییر وضعیت باید Actor مجاز و زمان را ثبت کند.
-- انتقال مستقیم و نامعتبر رد شود.
-- `COMPLETED` به تحویل واقعی اشاره دارد؛ نقش مجاز آن هنوز TBD است.
-- در صورت وجود سیاست اصلاح/بازگشت وضعیت، آن را صریحاً تعریف کنید؛ به‌صورت ضمنی هر انتقالی را مجاز نکنید.
+`COMPLETED` وضعیت سطح Order است، نه OrderItem. API فعلی انتقال دلخواه به عقب یا لغو یک آیتم را ارائه نمی‌کند.
 
-## ۳. CancellationRequest
+## ۳. Payment و PaymentAttempt
+
+`Payment.Status`: `PENDING`، `SUCCESS`، `FAILED`، `CANCELLED` و `UNKNOWN`.
+
+`PaymentAttempt.Status`: `INITIATED`، `REDIRECTED`، `VERIFYING`، `SUCCESS`، `FAILED` و `UNKNOWN`.
+
+Callback زرین‌پال Verify سمت سرور را آغاز می‌کند. `UNKNOWN` به معنی موفقیت نیست؛ API فعلی برای نتیجه نامعلوم حل‌نشده، Retry کور را مسدود می‌کند. رسیدگی به Callback برای Payment از قبل موفق‌شده Idempotent است.
+
+## ۴. Cancellation و Refund — صرفاً طراحی
+
+مدل‌های Django به نام `CancellationRequest` و `Refund` در نسخه فعلی وجود ندارند. چرخه مفهومی آینده به شکل زیر است:
 
 ```mermaid
 stateDiagram-v2
@@ -45,10 +63,6 @@ stateDiagram-v2
     PENDING --> REJECTED
 ```
 
-درخواست لغو پس از تصمیم نباید بدون Audit به وضعیت دیگری تغییر کند. درخواست مجدد یا چند درخواست برای یک Order نیازمند Policy است.
-
-## ۴. Refund
-
 ```mermaid
 stateDiagram-v2
     [*] --> PENDING
@@ -56,38 +70,16 @@ stateDiagram-v2
     SUBMITTED --> SUCCESS
     SUBMITTED --> FAILED
     SUBMITTED --> UNKNOWN
-    UNKNOWN --> SUCCESS: reconciliation
-    UNKNOWN --> FAILED: reconciliation
+    UNKNOWN --> SUCCESS
+    UNKNOWN --> FAILED
 ```
 
-Approved بودن CancellationRequest معادل SUCCESS بودن Refund نیست.
+تا زمانی که مدل، مجوز، Idempotency، ارتباط Provider و تست پیاده‌سازی نشده‌اند، API لغو یا Refund را موجود معرفی نکن.
 
-## ۵. Notification
+## ۵. انقضای پرداخت معلق
 
-چرخه عمومی پیشنهادی:
+مقدار `Order.Status.EXPIRED` وجود دارد، اما Scheduler/Worker برای انقضای خودکار و آزادسازی منابع پیدا نشد. مدت انقضا و رفتار تطبیق تراکنش هنوز TBD هستند.
 
-`PENDING → SENDING → ACCEPTED → DELIVERED`
+## ۶. نکته دسترسی
 
-یا در مسیر خطا:
-
-`SENDING → FAILED / UNKNOWN`
-
-- `ACCEPTED`: Provider درخواست را پذیرفته است.
-- `DELIVERED`: تأیید تحویل پیام دریافت شده است.
-- `UNKNOWN`: نتیجه Provider روشن نیست.
-- retry باید بر اساس نوع خطا و قابلیت Provider باشد.
-
-## ۶. Order
-
-وضعیت Order نباید Payment و Preparation را در یک فیلد نامفهوم ادغام کند. پیشنهاد:
-
-- Payment status در `Payment` نگهداری شود.
-- Preparation status عمدتاً از OrderItemها قابل محاسبه باشد.
-- Cancellation status در `CancellationRequest` باشد.
-- اگر Order برای Query و گزارش نیاز به `status` تجمیعی دارد، قواعد مشتق‌سازی/به‌روزرسانی آن باید دقیق و تست شود.
-
-**نام‌های پیشنهادی Order:** `PENDING_PAYMENT`, `QUEUED`, `IN_PREPARATION`, `READY`, `COMPLETED`, `CANCELLATION_REQUESTED`, `CANCELLED`, `EXPIRED`. وضعیت `PAID` در Order وجود ندارد؛ پرداخت موفق در `Payment.status` ثبت می‌شود. جزئیات نهایی انتقال وضعیت‌ها باید پیش از پیاده‌سازی تصویب شوند.
-
-## ۷. نکته تراکنشی
-
-پرداخت ممکن است موفق شود ولی دریافت پاسخ در مرورگر/Backend با تأخیر یا خطا مواجه شود. منبع حقیقت نتیجه پرداخت، Verify/تطبیق Provider است؛ نه وضعیت UI. رویدادهای وضعیت باید با زمان و Actor/Source قابل Audit باشند.
+APIهای وضعیت آشپزخانه و تکمیل سفارش از `IsAdminUser` جنگو (`is_staff`) استفاده می‌کنند. نقش‌های تفکیک‌شده Kitchen/Manager و ثبت Actor در History برای آینده‌اند.

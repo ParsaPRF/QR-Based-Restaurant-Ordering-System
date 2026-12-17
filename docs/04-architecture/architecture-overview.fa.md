@@ -1,156 +1,63 @@
-# نمای کلی معماری (Architecture Overview)
+# نمای کلی معماری — پیاده‌سازی فعلی
 
-## ۱. سبک معماری
+## سبک معماری
 
-Backend از سبک **Modular Monolith** استفاده می‌کند. در این معماری، یک برنامه Django قابل استقرار، از چند ماژول با مسئولیت‌ها و مالکیت داده مشخص تشکیل شده است.
+Backend به‌صورت **Modular Monolith** و در قالب یک برنامه Django با چند Django App دامنه‌ای اجرا می‌شود. Frontend یک برنامه React مستقل است که در Docker Demo توسط Nginx ارائه می‌شود. ماژول‌ها Microservice مستقل نیستند.
 
-در MVP ماژول‌ها به‌صورت Microserviceهای مستقل مستقر نمی‌شوند و در یک Backend مشترک اجرا خواهند شد.
+## اجزای Runtime
 
-## ۲. اجزای اصلی سیستم
-
-| مؤلفه | فناوری | مسئولیت |
+| مؤلفه | فناوری فعلی | مسئولیت / وضعیت |
 |---|---|---|
-| Frontend | React + Vite | رابط مشتری، آشپزخانه و مدیریت |
-| Backend | Django + DRF | API، منطق کسب‌وکار و کنترل دسترسی |
-| Identity | Django Application | نگهداری هویت مشترک کاربران |
-| Database | PostgreSQL | نگهداری دائمی اطلاعات و داده‌های تراکنشی |
-| Temporary State Store | Redis | نگهداری موقت OTP و Rate Limiting |
-| SMS Gateway | External Provider | ارسال پیامک |
-| Payment Gateway | External Provider | پردازش پرداخت و Refund |
-| Infrastructure | Docker Compose | اجرای سرویس‌های محیط توسعه |
+| رابط مشتری و کارکنان | React 19 + Vite 8 | منو، میز، Cart، Checkout، پیگیری سفارش، ورود OTP کارکنان و آشپزخانه |
+| Reverse Proxy و Static Server | Nginx | ارائه React، Proxy مسیرهای `/api/` و `/admin/` و دسترسی به Volumeهای Static/Media |
+| Backend | Python 3.13، Django 5.2، DRF | API، قواعد دامنه، احراز هویت، Checkout و پرداخت |
+| Database | PostgreSQL 17 | کاربران، Catalog، نشست میز، سفارش و پرداخت دائمی |
+| Temporary Store | Redis 8 | OTP Challenge، Cooldown و شمارنده‌های Rate Limit |
+| SMS | آداپتور Kavenegar / Demo از نوع Console | مستقیماً از Customer Auth فراخوانی می‌شود؛ Django App مستقل Notifications وجود ندارد |
+| Payment | آداپتور ZarinPal REST API v4 | درخواست پرداخت و Verify سمت سرور |
 
-## ۳. نمای ارتباطی سیستم
+## Django Appهای موجود در مخزن
 
-```mermaid
-flowchart LR
-    Browser[React + Vite] -->|HTTPS REST/JSON| API[Django + DRF]
+| App | وضعیت و مالکیت |
+|---|---|
+| `identity` | پیاده‌سازی شده؛ مدل سفارشی `User` مبتنی بر `AbstractUser` و مالک شماره موبایل/Token Version |
+| `customer_auth` | پیاده‌سازی شده؛ OTP، ارسال SMS، Rate Limit در Redis، صدور/تمدید/خروج و ابطال JWT |
+| `catalog` | پیاده‌سازی شده؛ Category، MenuItem، Addon، MenuItemAddon و API منوی عمومی |
+| `tables` | پیاده‌سازی شده؛ RestaurantTable، TableSession، QR/ورود دستی و Rate Limit دسترسی میز |
+| `restaurant_settings` | پیاده‌سازی شده؛ تنظیمات تک‌نمونه، ساعت کاری، منطقه زمانی و پذیرش سفارش |
+| `orders` | پیاده‌سازی شده؛ Order، OrderItem، OrderItemAddon، Checkout، تاریخچه مشتری و عملیات آشپزخانه |
+| `payments` | پیاده‌سازی شده؛ Payment، PaymentAttempt و درخواست/Verify درگاه زرین‌پال |
+| `staff_access` | App/Model مستقل وجود ندارد؛ دسترسی فعلی کارکنان از User مشترک و `is_staff` استفاده می‌کند |
+| `notifications` | App/Model مستقل وجود ندارد؛ ارسال OTP در قالب Service داخل Customer Auth انجام می‌شود |
 
-    API --> DB[(PostgreSQL)]
-    API --> REDIS[(Redis)]
+## جریان‌های اصلی درخواست
 
-    API -->|Payment Request / Verify| PAY[Payment Gateway]
+### هویت و نشست مشتری
 
-    API --> NOTIFY[Notifications]
-    NOTIFY --> SMS[SMS Gateway]
+۱. Frontend ابتدا CSRF Token می‌گیرد.
+۲. درخواست/تأیید OTP تحت CSRF و Rate Limit مبتنی بر Redis است.
+۳. پس از تأیید موفق، `identity.User` ایجاد یا بازیابی می‌شود؛ Access JWT کوتاه‌عمر در Response و Refresh Cookie چرخشی از نوع HttpOnly تنظیم می‌شود.
+۴. Access JWT فقط در حافظه Frontend می‌ماند؛ Refresh Cookie پس از Reload یا انقضای Access برای بازیابی نشست استفاده می‌شود.
+۵. Logout، JTI توکن فعلی و Refresh متناظر را باطل می‌کند؛ Logout-all مقدار `token_version` را افزایش می‌دهد.
 
-    IDENTITY[Identity] --> DB
-    AUTH[Customer Auth] --> REDIS
-    AUTH --> IDENTITY
-    AUTH --> NOTIFY
-```
+### زمینه میز
 
-## ۴. مرزهای منطقی Backend
+تأیید QR یا ورود دستی، `TableSession` ایجاد می‌کند. Token خام به Frontend برمی‌گردد و فقط Digest آن در PostgreSQL ذخیره می‌شود. Frontend آن را در `sessionStorage` نگهداری و در Header با نام `X-Table-Session` ارسال می‌کند. پس از OTP موفق، مشتری به همان نشست متصل می‌شود.
 
-### Identity
+### Checkout، پرداخت و آشپزخانه
 
-مسئول نگهداری هویت مشترک کاربران سیستم است.
+Checkout هویت مشتری، نشست فعال میز، ساعات رستوران، موجودبودن منو و قیمت جاری را بررسی می‌کند. Backend یک Order با Snapshot قیمت و یک Payment منطقی را در Transaction می‌سازد. آغاز پرداخت بعد از Commit و از طریق آداپتور زرین‌پال است. فقط Verify موفق سمت سرور سفارش را وارد وضعیت قابل مشاهده برای آشپزخانه می‌کند. Endpointهای آشپزخانه به `is_staff` نیاز دارند و فقط سفارش پرداخت‌شده را برمی‌گردانند.
 
-- نگهداری User Model
-- مدیریت شماره موبایل و اطلاعات هویتی
-- مدیریت وضعیت فعال بودن حساب
-- پشتیبانی از سیستم Permission و Group در Django
+## مرزهای نگهداری داده
 
-### Customer Auth
+- PostgreSQL منبع اصلی داده‌های دائمی کسب‌وکار است.
+- Redis فقط وضعیت موقت نگه می‌دارد؛ OTP و Rate Limit ممکن است با Restart Redis از دست بروند.
+- Token خام QR و TableSession ذخیره نمی‌شود؛ فقط Digest آن نگهداری می‌شود.
+- OTP Challenge مدل Django ORM نیست.
 
-مسئول احراز هویت مشتری با شماره موبایل و OTP است.
+## شکاف‌های شناخته‌شده
 
-- درخواست و ارسال OTP
-- ایجاد و اعتبارسنجی OTP
-- مدیریت زمان انقضا و تعداد تلاش‌ها
-- محدودسازی درخواست‌های احراز هویت
-- ایجاد یا بازیابی User پس از تأیید موفق شماره موبایل
-- صدور اعتبار احراز هویت
-
-اطلاعات موقت OTP و Rate Limiting در Redis نگهداری می‌شوند.
-
-### Staff Access
-
-مسئول دسترسی و مجوزهای کارکنان است.
-
-- مدیریت دسترسی کارکنان
-- مدیریت نقش‌های Manager و Kitchen Staff
-- بررسی مجوز انجام عملیات
-
-روش نهایی احراز هویت کارکنان در مرحله طراحی مربوطه تعیین خواهد شد.
-
-### Catalog
-
-مالک اطلاعات جاری منو، غذاها، قیمت‌ها و افزودنی‌ها است.
-
-### Tables
-
-مالک اطلاعات میزها و شناسه‌های QR است.
-
-### Restaurant Settings
-
-ساعات کاری و امکان پذیرش سفارش جدید را مدیریت می‌کند.
-
-### Orders
-
-مالک سفارش‌ها، آیتم‌ها، Snapshotها و وضعیت آماده‌سازی است.
-
-### Payments
-
-مالک تراکنش‌ها، تلاش‌های پرداخت و Refundها است.
-
-### Notifications
-
-مسئول ارسال پیام‌ها و نگهداری نتایج ارسال است. این ماژول OTP را تولید یا اعتبارسنجی نمی‌کند.
-
-## ۵. مسئولیت Storageها
-
-### PostgreSQL — Persistent Storage
-
-اطلاعات دائمی سیستم در PostgreSQL نگهداری می‌شوند:
-
-- User و اطلاعات هویتی
-- Catalog و اطلاعات منو
-- Tables
-- Orders و OrderItems
-- Payments و Refunds
-- سوابق و نتایج ارسال Notifications
-
-### Redis — Temporary State Storage
-
-Redis برای وضعیت‌های موقت و عملیات سریع استفاده می‌شود:
-
-- OTP Challenge
-- HMAC کد OTP
-- تعداد تلاش‌های ناموفق
-- انقضای OTP از طریق TTL
-- فاصله درخواست مجدد
-- Rate Limiting بر اساس شماره موبایل و IP
-
-Redis منبع اصلی داده‌های دائمی نیست و جایگزین PostgreSQL نخواهد شد.
-
-مدل `OTPChallenge` به‌عنوان یک Django ORM Model در PostgreSQL ایجاد نمی‌شود.
-
-## ۶. جریان‌های بین ماژولی
-
-- Customer Auth پس از تأیید موفق شماره موبایل، از Identity برای ایجاد یا بازیابی User استفاده می‌کند.
-- Customer Auth وضعیت موقت OTP را در Redis نگهداری می‌کند.
-- Customer Auth برای ارسال پیامک از Notifications استفاده می‌کند.
-- Notifications نتیجه ارسال پیام را مدیریت می‌کند، اما درباره اعتبار OTP تصمیم نمی‌گیرد.
-- Catalog اطلاعات جاری غذاها و افزودنی‌ها را در اختیار Orders قرار می‌دهد.
-- Tables میز شناسایی‌شده از طریق QR را ارائه می‌کند.
-- Restaurant Settings امکان پذیرش سفارش جدید را تعیین می‌کند.
-- Orders سفارش و وضعیت آماده‌سازی آیتم‌ها را مدیریت می‌کند.
-- Payments وضعیت مالی سفارش و Refund را مدیریت می‌کند.
-
-## ۷. قواعد وابستگی
-
-- وابستگی مستقیم دوری بین ماژول‌ها ممنوع است.
-- ارتباط میان ماژول‌ها از طریق Service و Interfaceهای مشخص انجام می‌شود.
-- هر ماژول مالک منطق و داده‌های حوزه خودش است.
-- Redis فقط برای داده‌های موقت و عملیاتی استفاده می‌شود.
-- PostgreSQL منبع اصلی اطلاعات دائمی سیستم است.
-- منطق احراز هویت و اعتبارسنجی در Backend اجرا می‌شود.
-- فقط پرداخت Verifyشده اجازه ورود سفارش به صف آشپزخانه را می‌دهد.
-
-## ۸. تصمیم‌های باز معماری
-
-- انتخاب روش احراز هویت کارکنان (Session یا JWT).
-- تعیین روش Token و سیاست Refresh برای مشتریان.
-- انتخاب راهکار اجرای Background Jobها.
-- تعیین Polling Interval و سیاست Backoff.
-- سیاست Deploy، Backup و High Availability در Production.
+- CancellationRequest، Refund، تاریخچه مستقل اعلان و Role تفصیلی کارکنان پیاده‌سازی نشده‌اند.
+- انقضا و پاک‌سازی خودکار پرداخت معلق وجود ندارد.
+- کنترل Logout مشتری در UI و پنل کامل مدیریت React وجود ندارد.
+- Docker Compose فعلی Demo محلی HTTP با `DJANGO_DEBUG=True` است، نه زیرساخت Production.

@@ -1,27 +1,35 @@
 # ADR-0005: Persistent Customer Account with OTP Authentication
 
-- **Status:** Accepted
+- **Status:** Accepted and implemented
+- **Date:** 2026-12-17 (implementation details updated)
 
-## Context
+## Context and decision
 
-Customers must be able to view their purchase history after placing orders. Authentication should not require creating a password or going through a complicated registration flow.
+The verified mobile number identifies a persistent customer account. The first successful OTP verification creates the User; later sign-ins retrieve the same account. Menu browsing is public, while ordering and order history require authentication.
 
-## Decision
+The shared custom User model is `identity.User`, based on Django `AbstractUser`, with a unique phone number and `phone_verified_at`.
 
-The verified mobile number is the key for a Customer account. The first successful verification creates the Customer; later sign-ins retrieve the same account. Menu browsing is public, while ordering and order-history access require authentication.
+## Implemented OTP policy
 
-## Consequences
+- Six-digit cryptographically random code.
+- Redis challenge TTL: 120 seconds.
+- Single-use verification, maximum 5 attempts.
+- Resend cooldown: 60 seconds.
+- Phone limit: 5 requests/15 minutes; IP limit: 50 requests/15 minutes.
+- Atomic Redis Lua scripts; fail closed if Redis is unavailable.
+- Only an HMAC digest of OTP is stored in Redis.
 
-- Customer is a persistent entity, not merely a Guest.
-- The mobile number must be normalized and unique.
-- Order access must be restricted to the owning Customer.
-- OTP policy (length, expiry, retry, rate limit, and token/session) must be specified before release.
+## Implemented token/session policy
 
-## OTP Authentication Implementation
+- Access JWT: 10-minute lifetime, stored only in frontend memory.
+- Refresh JWT: 7-day lifetime, set as HttpOnly cookie.
+- Refresh rotation and blacklist are enabled.
+- Both token types carry `token_version`; access authentication also checks revoked JTI records.
+- Current-session logout revokes access JTI and the matching valid refresh token.
+- Logout-all increments token version to invalidate prior sessions.
+- Auth POST requests use CSRF cookie/token.
+- Table context is separately maintained in `TableSession`; OTP attaches the customer to it.
 
-The operational OTP policy and temporary challenge
-storage are defined in ADR-0008.
+## Consequences and remaining work
 
-Temporary OTP data is stored in Redis, while
-persistent customer account information remains
-in PostgreSQL.
+A valid refresh cookie restores authentication after reload/Access expiry without persisting the Access JWT in localStorage. The backend logout APIs exist; a customer-facing logout control is not present in the current frontend. Staff reuses OTP and is authorized through `is_staff`; detailed roles remain future work.

@@ -1,186 +1,45 @@
-# طراحی کلاس‌های Orders
+# طراحی Orders — پیاده‌سازی فعلی
 
-## ۱. Order
+## `Order`
 
-**مسئولیت:** ثبت یک خرید مستقل، نگهداری Snapshot مبلغ و مدیریت وضعیت کلی سفارش.
+در `backend/apps/orders/models.py` پیاده‌سازی شده است.
 
-**فیلدهای پیشنهادی**
-- `id: UUID`
-- `customer_id: FK(Customer)`
-- `table_id: FK(RestaurantTable)`
-- `order_number: string` (نمایشی/قابل خواندن؛ روش تولید باید تعیین شود)
-- `status: OrderStatus`
-- `subtotal: Decimal(15, 0)` — تومان
-- `total: Decimal(15, 0)` — تومان
-- `currency: string = "TOMAN"` — شناسه داخلی واحد، نه کد ISO 4217
-- `customer_note: text | null`
-- `created_at`, `updated_at`
+- کلید اصلی UUID.
+- Foreign Key به Customer، RestaurantTable و TableSession.
+- فیلدهای `status`، `subtotal`، `total`، `currency` با مقدار `TOMAN` و `customer_note`.
+- فیلدهای `idempotency_key` و `checkout_fingerprint` برای Retry امن Checkout.
+- زمان‌های `created_at` و `updated_at`.
+- هر Order از طریق رابطه OneToOne در `Payment.order` یک Payment منطقی دارد.
 
-**فیلد حذف‌شده:** `paid_at` در Order نگهداری نمی‌شود؛ زمان پرداخت موفق فقط در `Payment.paid_at` مرجع است.
+وضعیت‌های فعلی Order شامل `PENDING_PAYMENT`، `QUEUED`، `IN_PREPARATION`، `READY`، `COMPLETED`، `CANCELLATION_REQUESTED`، `CANCELLED` و `EXPIRED` است. سه مقدار آخر هنوز Workflow اجرایی لغو یا انقضای خودکار ندارند.
 
-**رفتارها**
-- `calculate_totals()` (یا محاسبه در Domain/Application Service)
-- `mark_pending_payment()`
-- `mark_queued_after_verified_payment()`
-- `request_cancellation()`
-- `can_be_cancelled()` بر اساس Policy نهایی
+## `OrderItem`
 
-**قواعد**
-- هر Checkout یک Order جدید می‌سازد.
-- هر Order دقیقاً یک Payment منطقی دارد که در همان جریان Checkout با مبلغ برابر `Order.total` ایجاد می‌شود.
-- Snapshot قیمت/نام آیتم‌ها باید مستقل از Catalog حفظ شود.
-- Order پرداخت‌نشده برای Kitchen قابل مشاهده نیست.
-- وضعیت مالی در Payment نگهداری می‌شود؛ Order نباید وضعیت موازی `PAID` داشته باشد. بعد از Verify موفق، Order به وضعیت عملیاتی قابل نمایش برای آشپزخانه مانند `QUEUED` می‌رود.
+- UUID، رابطه با Order و Foreign Key به MenuItem.
+- Snapshot نام غذا، قیمت واحد، تعداد، مبلغ خط، توضیحات مشتری، وضعیت و زمان‌ها.
+- وضعیت‌های آیتم دقیقاً `QUEUED`، `IN_PREPARATION` و `READY` هستند.
+- `COMPLETED` وضعیت سطح Order است، نه آیتم.
 
-## ۲. OrderItem
+## `OrderItemAddon`
 
-**فیلدهای پیشنهادی**
-- `id: UUID`
-- `order_id: FK(Order)`
-- `food_id: FK(Food)` برای Traceability، در صورت حفظ رکورد
-- `food_name_snapshot: string`
-- `unit_price_snapshot: Decimal(15, 0)` — تومان
-- `quantity: positive integer`
-- `line_total: Decimal(15, 0)` — تومان؛ مقدار محاسبه و Snapshotشده در Checkout
-- `preparation_status: OrderItemStatus`
-- `special_instructions: text | null`
-- `created_at`, `updated_at`
+`MenuItemAddon` انتخاب‌شده، Snapshot نام/قیمت افزودنی، تعداد و مبلغ خط را نگه می‌دارد. انتخاب یک غذا با پیکربندی AddOn متفاوت در OrderItem جدا ذخیره می‌شود.
 
-**رفتارها**
-- `calculate_line_total()` با Decimal
-- `change_preparation_status(new_status)` با بررسی انتقال مجاز
-- `mark_ready()` در صورت معتبر بودن انتقال
+## سرویس Checkout
 
-دو پیکربندی متفاوت از یک Food باید دو OrderItem جدا باشند؛ ادغام خودکار آن‌ها در Backend ممنوع است مگر آنکه کل پیکربندی دقیقاً یکسان و سیاست ادغام صریحاً تعیین شده باشد.
+`create_order_from_checkout` موارد زیر را اعتبارسنجی می‌کند:
 
-## ۳. OrderItemAddOn
+- Idempotency-Key معتبر، غیرخالی و با طول محدود؛
+- TableSession فعال و متصل به مشتری احراز‌شده؛
+- `orders_enabled` و ساعت کاری محلی رستوران؛
+- دسترسی و قیمت جاری MenuItem و MenuItemAddon؛
+- تعدادهای مثبت و مبلغ محاسبه‌شده.
 
-**فیلدهای پیشنهادی**
-- `id: UUID`
-- `order_item_id: FK(OrderItem)`
-- `food_addon_id: FK(FoodAddOn)` برای Traceability، در صورت حفظ رکورد
-- `addon_name_snapshot: string`
-- `unit_price_snapshot: Decimal(15, 0)` — تومان
-- `quantity: positive integer`
-- `line_total: Decimal(15, 0)` — تومان
+Order، آیتم‌ها، Snapshotها و Payment اولیه به‌صورت اتمیک ذخیره می‌شوند. ارتباط شبکه‌ای با Gateway پس از پایان Transaction انجام می‌شود. تکرار Key و Payload یکسان، Order/Payment اصلی را برمی‌گرداند؛ استفاده دوباره از Key با Fingerprint متفاوت رد می‌شود.
 
-**قواعد**
-- برای هر AddOn انتخاب‌شده تعداد ثبت می‌شود.
-- قیمت در زمان سفارش Snapshot می‌شود.
-- افزودنی‌ها اختیاری‌اند؛ نبود رکورد OrderItemAddOn معتبر است.
+## API آشپزخانه
 
-## ۴. CancellationRequest
+فقط Payment دارای `Payment.Status.SUCCESS` برای صف آشپزخانه واجد شرایط است. APIهای کارکنان از Django `IsAdminUser` (`is_staff`) استفاده می‌کنند. انتقال وضعیت آیتم `QUEUED → IN_PREPARATION → READY` است. وقتی همه آیتم‌ها READY شوند، Order نیز READY می‌شود و Staff می‌تواند آن را تکمیل کند.
 
-**فیلدهای پیشنهادی**
-- `id: UUID`
-- `order_id: FK(Order)`
-- `requested_by: FK(Customer)`
-- `reason: text | null`
-- `status: PENDING | APPROVED | REJECTED`
-- `reviewed_by: FK(StaffUser) | null`
-- `reviewed_at: datetime | null`
-- `decision_note: text | null`
-- `created_at`, `updated_at`
+## پیاده‌سازی‌نشده
 
-**رفتارها**
-- `approve(staff_user, note)`
-- `reject(staff_user, note)`
-
-در MVP حداکثر یک درخواست `PENDING` برای هر Order مجاز است. شروط زمانی/وضعیتی واجد شرایط بودن لغو باید پیش از نهایی‌کردن Policy تعیین شود.
-
-## ۵. تاریخچه وضعیت
-
-### OrderStatusHistory
-- `id`, `order_id`, `old_status`, `new_status`, `changed_by`, `reason`, `created_at`.
-
-### OrderItemStatusHistory
-- `id`, `order_item_id`, `old_status`, `new_status`, `changed_by`, `created_at`.
-
-تاریخچه برای ردیابی و عیب‌یابی نگهداری می‌شود؛ وضعیت جاری همچنان روی رکورد اصلی قابل دسترسی است.
-
-## ۶. سیاست مالی و Snapshot
-
-- تمام مبالغ این ماژول تومان صحیح و از نوع Decimal با `max_digits=15`, `decimal_places=0` هستند.
-- `Order.subtotal` جمع ردیف‌های غذا و افزودنی است؛ در MVP هزینه اضافه نداریم، پس `Order.total = Order.subtotal`.
-- `Order.total` و `Payment.amount` هنگام ایجاد Payment باید برابر باشند و پس از Checkout برای آن چرخه تغییر نمی‌کنند.
-- Frontend مبلغ نمی‌فرستد؛ Backend قیمت جاری را دوباره بررسی و Snapshot می‌کند.
-- جزئیات تبدیل تومان به واحد درگاه در ماژول Payments نگهداری می‌شود، نه در Orders.
-
-## ۷. وضعیت‌های اولیه پیشنهادی
-
-### Order
-
-- `PENDING_PAYMENT`
-- `QUEUED`
-- `IN_PREPARATION` (در صورت نیاز به تجمیع وضعیت آیتم‌ها)
-- `READY` (تمام آیتم‌های لازم آماده)
-- `COMPLETED`
-- `CANCELLATION_REQUESTED`
-- `CANCELLED`
-- `EXPIRED` (پس از تعیین سیاست انقضا)
-
-وضعیت موفقیت مالی در `Payment.status` است و وضعیت `PAID` در Order تکرار نمی‌شود.
-
-### OrderItem
-
-- `QUEUED`
-- `PREPARING`
-- `READY`
-- `COMPLETED` (در صورت نیاز به تکمیل مستقل آیتم)
-- `CANCELLED` (در صورت تأیید لغو آیتم)
-
-انتقال‌های مجاز باید در State Transition Table تصویب شوند.
-
-## ۸. نمودار کلاس
-
-```mermaid
-classDiagram
-    class Order {
-      UUID id
-      UUID customer_id
-      UUID table_id
-      string order_number
-      OrderStatus status
-      Decimal subtotal_toman
-      Decimal total_toman
-      string currency_TOMAN
-      calculate_totals()
-      mark_queued_after_verified_payment()
-      request_cancellation()
-    }
-    class OrderItem {
-      UUID id
-      UUID order_id
-      UUID food_id
-      string food_name_snapshot
-      Decimal unit_price_snapshot_toman
-      int quantity
-      Decimal line_total_toman
-      OrderItemStatus preparation_status
-      calculate_line_total()
-      change_preparation_status()
-    }
-    class OrderItemAddOn {
-      UUID id
-      UUID order_item_id
-      string addon_name_snapshot
-      Decimal unit_price_snapshot_toman
-      int quantity
-      Decimal line_total_toman
-    }
-    class CancellationRequest {
-      UUID id
-      UUID order_id
-      string status
-      datetime created_at
-      approve()
-      reject()
-    }
-    Order "1" --> "1..*" OrderItem
-    OrderItem "1" --> "0..*" OrderItemAddOn
-    Order "1" --> "0..*" CancellationRequest
-```
-
-## ۹. تراکنش Checkout
-
-Checkout باید اعتبارسنجی Catalog، محاسبه دقیق مبلغ، ایجاد Order/OrderItem/OrderItemAddOn و ایجاد Payment را در یک Transaction دیتابیس انجام دهد. ارتباط شبکه‌ای با درگاه نباید داخل Transaction طولانی DB باز نگه داشته شود. آغاز پرداخت پس از Commit و در Payment Adapter انجام می‌شود.
+در App فعلی Orders مدل `CancellationRequest`، تاریخچه وضعیت Order/Item، API لغو، رابطه Refund یا انقضای خودکار پرداخت معلق وجود ندارد. این‌ها کار آینده‌اند؛ حتی اگر Enum یا نمودار مفهومی به آن‌ها اشاره کند.

@@ -1,50 +1,26 @@
 # Changelog
 
+## [Unreleased] - 2026-12-17
+
+### Added
+- Documented the implemented MVP surface separately from planned and unimplemented requirements.
+- Added an implementation-status matrix, current API route reference, and end-to-end Docker demo runbook.
+- Added a CI workflow for backend checks/tests and frontend lint/build.
+
+### Changed
+- Aligned Persian project README, architecture, API, modeling, ADR, and operations documents with the implementation on `main` as of `0c7c699`.
+- Documented customer JWT refresh-cookie behavior, CSRF protection, token rotation/revocation, OTP policies, and table-session lifecycle.
+- Documented the current ZarinPal adapter and the local Console SMS configuration without claiming that real provider credentials have been tested.
+- Clarified that cancellation requests, refunds, detailed staff roles, and pending-payment expiry are not implemented.
+- Replaced obsolete branch snapshots and patch-application instructions with current workflows.
+
+### Validation notes
+- This documentation package is based on repository source inspection at commit `0c7c6998cbb9588c9b9e874bf375dbf84e5d4ac6`.
+- Repository-wide runtime tests and a live ZarinPal/Kavenegar transaction must be run in the developer environment; this documentation update does not claim those external checks.
+
 ## [0.4.0-financial-design] - 2026-12-04
 
 ### Added
 - Fixed Toman as the internal unit for all monetary amounts.
-- Defined `DecimalField(max_digits=15, decimal_places=0)` for internal amounts and prohibited Float, negative values, and fractional Toman.
-- Defined the API money contract as numeric strings with `currency: "TOMAN"`.
-- Defined the Gateway Adapter boundary and provider-side unit conversion; Toman-to-Rial uses a factor of 10 when required by the Provider.
-- Persisted the provider amount/unit on each PaymentAttempt and defined Verify/Reconciliation rules.
-- Fixed the one-to-one Order/Payment relationship and retries through PaymentAttempt.
-- Fixed full refunds only, with at most one Refund per Payment in the MVP.
-- Added bilingual financial design documentation and ADR-0006.
-
-### Changed
-- Updated ERD, Class Design, Domain Model, API Outline, Business Rules, NFR, and Glossary in both languages.
-- Removed duplicate `Order.paid_at`; `Payment.paid_at` is the authoritative payment timestamp.
-
-### Still Open
-- Selection of the actual Provider and validation of the Adapter against its official documentation.
-- Provider-dependent timeout/expiry and exact reconciliation behavior.
-
-## [0.3.0-bilingual] - 2026-12-04
-
-### Added
-- Created independent Persian and English versions of all main project documents using `.fa.md` and `.en.md` suffixes.
-- Added language indexes and corresponding links.
-- Kept class names, fields, statuses, API paths, and Mermaid relationships aligned between both languages.
-- Added a Persian version of the diagram and relationship guide.
-
-### Notes
-- Persian content was preserved from the reconstructed documents.
-- English documents translate the Persian documents; `TBD` and `Proposed` items intentionally remain open/proposed.
-
-## [0.2.1-bilingual-diagram-guide] - 2026-12-04
-
-### Added
-- Added an English diagram guide covering Mermaid blocks, class relationships, ERD, workflows, and modeling limitations.
-
-## [0.2.0-reconstructed] - 2026-12-04
-
-### Added
-- Reconstructed project documentation from decisions recorded during prior design discussions.
-- Normalized requirement identifiers to reduce overlap.
-- Recorded TBD/open decisions rather than inventing unspecified values.
-- Added ADRs for customer OTP and order-status polling.
-
-### Notes
-- This is not a word-for-word transcript of all previous conversations; it is a reconstruction from the project information available.
-- Dockerfiles and docker-compose have not yet been created; only the strategy is documented.
+- Defined Decimal-only internal amounts and the Payment Gateway Adapter boundary.
+- Added the PaymentAttempt provider amount/unit contract and full-refund MVP design.

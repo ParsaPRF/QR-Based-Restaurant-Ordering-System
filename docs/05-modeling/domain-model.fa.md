@@ -1,66 +1,41 @@
-# مدل دامنه (Domain Model)
+# مدل دامنه — موجودیت‌های فعلی و مفهوم‌های آینده
 
-## ۱. مفهوم‌های اصلی
+## موجودیت‌های واقعی Django
 
-دامنه به هشت حوزه تقسیم می‌شود: هویت کارکنان، هویت مشتری، کاتالوگ، میزها، تنظیمات رستوران، سفارش‌ها، پرداخت‌ها و اعلان‌ها.
-
-## ۲. موجودیت‌ها
-
-| ماژول | موجودیت‌ها | مسئولیت |
+| App | موجودیت‌های پیاده‌سازی‌شده | توضیح |
 |---|---|---|
-| Staff Access | StaffUser, Role, Permission | هویت و مجوز کارکنان |
-| Customer Access | Customer, OTPChallenge | حساب مشتری و تأیید شماره |
-| Catalog | Category, Food, AddOn, FoodAddOn | منوی جاری |
-| Tables | RestaurantTable | میز و QR |
-| Restaurant Settings | RestaurantSettings | زمان و فعال‌بودن پذیرش |
-| Orders | Order, OrderItem, OrderItemAddOn, CancellationRequest, OrderStatusHistory, OrderItemStatusHistory | سفارش، آیتم، Snapshot، وضعیت و لغو |
-| Payments | Payment, PaymentAttempt, Refund | پرداخت و بازپرداخت |
-| Notifications | Notification, NotificationAttempt, NotificationTemplate | ارسال پیام و نتیجه Provider |
+| Identity | `User` | Custom `AbstractUser`، شماره یکتا، `phone_verified_at` و `token_version` |
+| Customer Auth | `RevokedAccessToken` | OTP Challenge وضعیت Redis است و ORM Model نیست |
+| Catalog | `Category`، `Addon`، `MenuItem`، `MenuItemAddon` | نام فعلی کد برای Food برابر `MenuItem` و رابطه Food/AddOn برابر `MenuItemAddon` است |
+| Tables | `RestaurantTable`، `TableSession` | Digest توکن QR، کد دسترسی و نشست نگهداری می‌شود |
+| Restaurant Settings | `RestaurantSettings` | رکورد Singleton، بازه ساعت کاری مشترک و Timezone |
+| Orders | `Order`، `OrderItem`، `OrderItemAddon` | Snapshot نام/قیمت و Idempotency در Checkout |
+| Payments | `Payment`، `PaymentAttempt` | یک Payment برای هر Order؛ Retryها Attempt هستند |
 
-## ۳. روابط اصلی
+## روابط اصلی
 
-- Category یک‌به‌چند Food دارد.
-- Food و AddOn از طریق FoodAddOn رابطه چندبه‌چند دارند.
-- RestaurantTable می‌تواند Orderهای متعدد در طول زمان داشته باشد.
-- Customer می‌تواند Orderهای متعدد داشته باشد.
-- Order شامل یک یا چند OrderItem است.
-- هر OrderItem به یک Food اشاره دارد و می‌تواند چند OrderItemAddOn داشته باشد.
-- هر Order دقیقاً یک Payment دارد؛ هر Payment می‌تواند صفر تا چند PaymentAttempt داشته باشد و Retry در Attempt جدید ثبت می‌شود.
-- در MVP هر Payment حداکثر یک Refund کامل دارد؛ مبلغ Refund با مبلغ Payment برابر است.
-- Order می‌تواند CancellationRequest و OrderStatusHistory متعدد داشته باشد.
-- OrderItem می‌تواند OrderItemStatusHistory متعدد داشته باشد.
-- StaffUser و Role رابطه چندبه‌چند دارند؛ Role و Permission نیز چندبه‌چندند.
-- Notification دارای NotificationAttemptهای متعدد است.
+- `Category` رابطه یک‌به‌چند با `MenuItem` دارد.
+- `MenuItem` و `Addon` از طریق `MenuItemAddon` رابطه چندبه‌چند دارند؛ این رابطه قیمت و دسترسی اختصاصی خودش را نگه می‌دارد.
+- `RestaurantTable` در طول زمان چند `TableSession` و `Order` دارد.
+- `User` می‌تواند چند Order داشته باشد؛ هر سفارش به یک میز و یک TableSession متصل است.
+- `Order` چند `OrderItem` دارد و هر آیتم می‌تواند `OrderItemAddon` داشته باشد.
+- `Order` با `Payment` رابطه یک‌به‌یک و `Payment` با `PaymentAttempt` رابطه یک‌به‌چند دارد.
 
-## ۴. اصول طراحی مهم
+## مفهوم‌هایی که هنوز Entity پیاده‌سازی‌شده نیستند
 
-### Snapshot قیمت
-Catalog قیمت جاری را نگهداری می‌کند. در Checkout، نام/قیمت Food و AddOnهای انتخاب‌شده در OrderItem و OrderItemAddOn کپی می‌شود. فاکتور قدیمی نباید با تغییر قیمت منو تغییر کند.
+- `OTPChallenge`: موقتاً در Redis ذخیره و اتمیک مصرف می‌شود؛ مدل PostgreSQL ندارد.
+- `StaffUser`، `Role` و `Permission`: حساب کارکنان همان `identity.User` است و دسترسی با `is_staff` کنترل می‌شود.
+- `CancellationRequest`، `Refund`، `OrderStatusHistory` و `OrderItemStatusHistory`: طراحی مفهومی/آینده‌اند.
+- `Notification`، `NotificationAttempt` و `NotificationTemplate`: App/Model مستقل وجود ندارد؛ OTP از Service داخل Customer Auth ارسال می‌شود.
 
-### تفاوت Food و OrderItem
-Food تعریف جاری منو است؛ OrderItem نمونه خرید در یک سفارش مشخص است. چند OrderItem می‌توانند به یک Food اشاره کنند ولی پیکربندی متفاوت داشته باشند.
+## قواعد دامنه منعکس‌شده در کد
 
-### افزودنی‌ها
-FoodAddOn رابطه مجازبودن AddOn برای Food و قیمت آن رابطه است. OrderItemAddOn انتخاب واقعی مشتری، تعداد و Snapshot قیمت را ذخیره می‌کند.
+- Checkout فقط شناسه و تعداد را می‌پذیرد و به قیمت ارسالی Client اعتماد نمی‌کند.
+- نام و قیمت Food و AddOn برای Order تاریخی Snapshot می‌شود.
+- هر Checkout یک Order مستقل و یک Payment منطقی ایجاد می‌کند.
+- PaymentAttemptها جدا ثبت می‌شوند و به همان Payment متصل‌اند.
+- فقط پرداخت Verifyشده و موفق در Query آشپزخانه برمی‌گردد.
+- وضعیت آماده‌سازی `OrderItem` مستقل از وضعیت تجمیعی `Order` است.
+- مبالغ داخلی تومان صحیح و Decimal هستند.
 
-### وضعیت آیتم
-وضعیت آماده‌سازی در OrderItem نگهداری می‌شود، نه فقط Order. Order می‌تواند وضعیت پرداخت/لغو/کلی داشته باشد، اما نباید جزئیات آیتم‌ها را حذف کند.
-
-### جدایی لغو و بازپرداخت
-CancellationRequest تصمیم کسب‌وکاری درباره لغو را نشان می‌دهد؛ Refund نتیجه مالی بازپرداخت را. وضعیت Approved لزوماً به معنی Refund موفق نیست.
-
-## ۵. انواع داده پیشنهادی
-
-- شناسه موجودیت‌ها: UUID پیشنهاد می‌شود.
-- مبلغ: `DecimalField(max_digits=15, decimal_places=0)` بر حسب تومان؛ Float ممنوع است.
-- زمان رویدادها: DateTime timezone-aware.
-- شماره موبایل: قالب Canonical/Normalized در یک فیلد مشخص نگهداری شود؛ قالب نهایی متناسب با کشور/Provider تعیین شود.
-- واحد تمام مبالغ داخلی تومان (`TOMAN`) است؛ API مبلغ را به‌صورت رشته عددی ارائه می‌کند و تبدیل به واحد درگاه فقط در Adapter انجام می‌شود.
-
-## ۶. مواردی که پیش از Migration نهایی می‌شوند
-
-- وضعیت‌های کامل Order، Payment، Refund و OrderItem.
-- cardinality نهایی Payment نسبت به Order و سیاست چند PaymentAttempt.
-- رفتار سفارش در صورت تغییر/حذف Customer یا Food (ترجیحاً عدم حذف سخت داده تاریخی).
-- انتخاب Provider و قرارداد رسمی تبدیل مبلغ، Verify، Callback و Refund؛ واحد داخلی و دقت Decimal در ADR-0006 تثبیت شده‌اند.
-- نوع و چرخه عمر توکن QR.
+برای وضعیت دقیق، [ماتریس پیاده‌سازی](../02-requirements/implementation-status.fa.md) و [ERD](erd.fa.md) را ببین. برای Schema واقعی، Model و Migrationهای Django مرجع‌اند.
