@@ -87,7 +87,7 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "127.0.0.1:${APP_PORT:-8080}:80"
+      - "${APP_PORT:-8080}:80"
     volumes:
       - static_data:/var/www/static:ro
       - media_data:/var/www/media:ro

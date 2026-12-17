@@ -49,6 +49,23 @@ class Order(models.Model):
     )
     currency = models.CharField(max_length=5, default='TOMAN', choices=[('TOMAN', 'Toman')])
     customer_note = models.TextField(blank=True)
+    ready_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    delivered_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    delivered_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='delivered_orders',
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -113,6 +130,64 @@ class OrderItem(models.Model):
     def __str__(self):
         return f'{self.food_name_snapshot} x {self.quantity}'
 
+
+class OrderActivity(models.Model):
+    class Action(models.TextChoices):
+        ITEM_STATUS_CHANGED = (
+            'ITEM_STATUS_CHANGED',
+            'Item status changed',
+        )
+        ORDER_READY = 'ORDER_READY', 'Order ready'
+        ORDER_DELIVERED = 'ORDER_DELIVERED', 'Order delivered'
+
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='order_activities',
+    )
+
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.PROTECT,
+        related_name='activities',
+    )
+
+    order_item = models.ForeignKey(
+        OrderItem,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='activities',
+    )
+
+    action = models.CharField(
+        max_length=32,
+        choices=Action.choices,
+    )
+
+    from_status = models.CharField(
+        max_length=32,
+        blank=True,
+    )
+
+    to_status = models.CharField(
+        max_length=32,
+        blank=True,
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(
+                fields=['order', 'created_at'],
+                name='ord_act_order_time_idx',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.action} - {self.order_id}'
 
 class OrderItemAddon(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

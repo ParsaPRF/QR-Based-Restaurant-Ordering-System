@@ -8,7 +8,12 @@ from .models import User
 class CustomUserCreationForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = User
-        fields = ("phone_number",)
+        fields = (
+            "phone_number",
+            "first_name",
+            "last_name",
+            "staff_role",
+        )
 
 
 @admin.register(User)
@@ -21,12 +26,14 @@ class UserAdmin(BaseUserAdmin):
         "phone_number",
         "first_name",
         "last_name",
+        "staff_role",
         "is_staff",
         "is_active",
         "phone_verified_at",
     )
 
     list_filter = (
+        "staff_role",
         "is_active",
         "is_staff",
         "is_superuser",
@@ -62,6 +69,9 @@ class UserAdmin(BaseUserAdmin):
                 "email",
             ),
         }),
+        ("Staff Access", {
+            "fields": ("staff_role",),
+        }),
         ("Permissions", {
             "fields": (
                 "is_active",
@@ -85,6 +95,9 @@ class UserAdmin(BaseUserAdmin):
             "classes": ("wide",),
             "fields": (
                 "phone_number",
+                "first_name",
+                "last_name",
+                "staff_role",
                 "password1",
                 "password2",
             ),

@@ -1,3 +1,4 @@
+
 from rest_framework import serializers
 
 from apps.orders.models import Order, OrderItem, OrderItemAddon
@@ -79,6 +80,32 @@ class OrderSerializer(serializers.ModelSerializer):
             'payment_status',
         )
 
+
+class KitchenOrderItemSerializer(OrderItemSerializer):
+    image_url = serializers.ImageField(
+        source='menu_item.image',
+        read_only=True,
+        allow_null=True,
+    )
+
+    class Meta(OrderItemSerializer.Meta):
+        fields = (*OrderItemSerializer.Meta.fields, 'image_url')
+
+
+class KitchenOrderSerializer(OrderSerializer):
+    customer_id = serializers.IntegerField(read_only=True)
+    ready_at = serializers.DateTimeField(read_only=True, allow_null=True)
+    delivered_at = serializers.DateTimeField(read_only=True, allow_null=True)
+
+    items = KitchenOrderItemSerializer(many=True, read_only=True)
+
+    class Meta(OrderSerializer.Meta):
+        fields = (
+            *OrderSerializer.Meta.fields,
+            'customer_id',
+            'ready_at',
+            'delivered_at',
+        )
 
 class PaymentSummarySerializer(serializers.ModelSerializer):
     class Meta:
