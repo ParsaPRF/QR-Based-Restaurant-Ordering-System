@@ -65,7 +65,12 @@ def send_otp_sms(phone_number: str, otp: str) -> None:
     }
 
     try:
-        client = KavenegarAPI(settings.SMS_API_KEY)
+        
+        client = KavenegarAPI(
+            settings.SMS_API_KEY,
+            timeout=settings.SMS_TIMEOUT,
+        )
+
 
         client.verify_lookup(params)
 
