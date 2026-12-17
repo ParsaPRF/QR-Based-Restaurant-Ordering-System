@@ -174,7 +174,7 @@ export default function CartPage() {
           <strong>{formatPrice(grandTotal)}</strong>
         </div>
 
-        <Link to={getTableSessionToken() ? "/login?next=%2Fcheckout" : "/table"} className="cart-summary__checkout vegan-cart-summary__checkout">
+        <Link to={getTableSessionToken() ? "/checkout" : "/table"} className="cart-summary__checkout vegan-cart-summary__checkout">
           ادامه و شناسایی میز
         </Link>
       </div>
