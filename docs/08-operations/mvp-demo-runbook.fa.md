@@ -63,34 +63,68 @@ docker compose --env-file .env.docker -f infra/docker/compose.yaml logs -f backe
 
 **توجه:** Mock tests آزمون واقعی حساب Sandbox نیستند. پیش از Demo بیرونی، تراکنش موفق و لغوشده را با اعتبارنامه واقعی Sandbox جداگانه بررسی کن.
 
-## ۷. آزمون آشپزخانه
+## ۷. ایجاد حساب‌های کارکنان
 
-در Django Admin برای حساب کارکنان `is_staff=True` قرار بده. با همان شماره از `/staff/login` و OTP وارد شو. صف در `/staff/orders` هر ۵ ثانیه تازه می‌شود. وضعیت هر آیتم را به ترتیب `IN_PREPARATION` و `READY` تغییر بده. پس از READY شدن تمام آیتم‌ها، عملیات تکمیل Order را انجام بده.
+حساب کارکنان باید پیش از ورود، توسط مدیر در Django Admin ساخته شود. ورود کارکنان از همان OTP استفاده می‌کند؛ ثبت‌نام عمومی کارکنان وجود ندارد.
 
-در پیاده‌سازی فعلی `is_staff` مرز دسترسی است؛ نقش مجزای Kitchen Staff و Manager هنوز وجود ندارد.
+۱. وارد Django Admin شوید و بخش Users را باز کنید.
+۲. کاربر جدید بسازید و `phone_number`، `first_name`، `last_name` و `staff_role` را تعیین کنید.
+۳. برای آشپزخانه `KITCHEN`، برای نیروی تحویل `SERVICE` و برای مدیر عملیاتی `MANAGER` را انتخاب کنید.
+۴. `is_active` باید روشن باشد. برای دسترسی عملیاتی، روشن‌کردن `is_staff` یا `is_superuser` لازم نیست؛ این دو فیلد فقط مجوزهای Django Admin را کنترل می‌کنند.
 
-## ۸. تست‌های خودکار
+نقش‌های عملیاتی در `identity.User.staff_role` نگهداری می‌شوند:
 
-Full Backend Suite:
+- `CUSTOMER`: حساب عادی مشتری؛ دسترسی به API کارکنان ندارد.
+- `KITCHEN`: مشاهده صف آشپزخانه و تغییر وضعیت آیتم‌ها.
+- `SERVICE`: مشاهده سفارش‌های آماده و ثبت تحویل.
+- `MANAGER`: دسترسی عملیاتی به هر دو گردش آشپزخانه و سرویس؛ پنل مدیریتی React هنوز در محدوده این MVP نیست.
+
+برای Demo محلی با `SMS_PROVIDER=console`، ترمینال لاگ Backend را باز نگه دارید:
 
 ```powershell
-docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py test
+docker compose --env-file .env.docker -f infra/docker/compose.yaml logs -f backend
 ```
 
-Frontend:
+کارمند از `/staff/login` با شماره ثبت‌شده و OTP وارد می‌شود. Frontend نقش را از `GET /api/v1/customer-auth/staff/me/` دریافت می‌کند و کاربر عادی با پاسخ 403 از پنل کارکنان منع می‌شود.
 
-```powershell
-cd frontend
-npm ci
-npm run lint
-npm run build
-```
+## ۸. سناریوی End-to-End آشپزخانه و سرویس
 
-## ۹. چیزهایی که این Demo پوشش نمی‌دهد
+۱. با حساب مشتری، میز را با QR یا روش دستی شناسایی کنید.
+۲. غذا و افزودنی‌ها را انتخاب کنید، Checkout را انجام دهید و پرداخت را با روش Sandbox تکمیل کنید. فقط پرداختی که Backend آن را Verify کرده باشد وارد صف آشپزخانه می‌شود.
+۳. با حساب `KITCHEN` وارد `/staff/orders` شوید. صف فقط سفارش‌های پرداخت‌شده را نشان می‌دهد؛ سفارش‌های فعال و سفارش‌های تحویل‌شده همان روز در فهرست آشپزخانه قابل مشاهده‌اند.
+۴. وضعیت هر آیتم را به‌ترتیب `QUEUED → IN_PREPARATION → READY` تغییر دهید. وضعیت کلی سفارش وقتی `READY` می‌شود که همه آیتم‌های آن آماده باشند.
+۵. آشپزخانه سفارش را تحویل‌شده یا تکمیل‌شده علامت نمی‌زند. بعد از آماده‌شدن تمام آیتم‌ها، سفارش در صف نیروی سرویس ظاهر می‌شود.
+۶. با حساب `SERVICE` وارد `/staff/service` شوید، سفارش آماده را پیدا کنید و پس از تأیید دیالوگ، تحویل به مشتری را ثبت کنید.
+۷. Backend سفارش را به `COMPLETED` می‌برد و `ready_at`، `delivered_at` و `delivered_by` را نگه می‌دارد. رویدادهای تغییر وضعیت آیتم، آماده‌شدن سفارش و تحویل در `OrderActivity` ثبت می‌شوند.
+۸. سفارش تحویل‌شده از صف فعال سرویس خارج و در تاریخچه همان روز آشپزخانه قابل مشاهده می‌شود.
 
-- درخواست و بررسی لغو سفارش و Refund.
-- انقضای خودکار Orderهای `PENDING_PAYMENT`.
-- Permissionهای تفصیلی کارکنان.
-- پنل React مدیریت؛ از Django Admin استفاده می‌شود.
-- آزمون واقعی SMS کاوه‌نگار با حساب فعال، مگر آنکه Provider و Template معتبر تنظیم شده باشند.
-- Deployment امن Production.
+APIهای عملیاتی کارکنان:
+
+| روش | مسیر | نقش مجاز |
+|---|---|---|
+| GET | `/api/v1/customer-auth/staff/me/` | کارمند فعال با نقش غیرمشتری |
+| GET | `/api/v1/orders/kitchen/` | `KITCHEN`، `MANAGER` |
+| PATCH | `/api/v1/orders/kitchen/items/{item_id}/status/` | `KITCHEN`، `MANAGER` |
+| GET | `/api/v1/orders/service/ready/` | `SERVICE`، `MANAGER` |
+| POST | `/api/v1/orders/service/orders/{order_id}/deliver/` | `SERVICE`، `MANAGER` |
+
+## ۹. اعتبارسنجی انجام‌شده برای این نسخه
+
+موارد زیر روی نسخه فعلی `main` اجرا و بررسی شده‌اند:
+
+- Backend هدفمند: `python backend/manage.py test apps.orders apps.customer_auth --verbosity 1`؛ ۹۱ تست موفق.
+- Frontend: `npm --prefix frontend run lint`؛ موفق.
+- Frontend: `npm --prefix frontend run build`؛ موفق. هشدار `INEFFECTIVE_DYNAMIC_IMPORT` گزارش می‌شود، اما Build را متوقف نمی‌کند.
+- Docker: Imageهای Backend و Frontend با Compose ساخته و سرویس‌ها اجرا شده‌اند؛ در اجرای بررسی‌شده DB، Redis و Backend وضعیت Healthy داشتند.
+- آزمون دستی: ورود نقش‌های Kitchen و Service و گردش سفارش از آماده‌سازی تا تأیید تحویل توسط کاربر آزمایش شده است.
+
+این موارد به معنی اجرای Full Backend Suite یا آزمون واقعی حساب Sandbox زرین‌پال/ارسال SMS با حساب عملیاتی نیستند.
+
+## ۱۰. محدودیت‌های خارج از MVP و پیش از Production
+
+- پنل React مدیریت رستوران و مدیریت کارکنان؛ ساخت حساب کارکنان فعلاً از Django Admin انجام می‌شود.
+- لغو سفارش، بررسی درخواست لغو و Refund.
+- انقضای خودکار سفارش‌های `PENDING_PAYMENT` و سیاست تطبیق نتیجه نامعلوم پرداخت.
+- آزمون واقعی ZarinPal Sandbox با Merchant ID معتبر و آزمون ارسال واقعی Kavenegar با API Key و Template معتبر.
+- HTTPS، Cookieهای Secure، تنظیمات Production، Backup، مانیتورینگ، سیاست نگهداری داده و Deployment.
+- این Docker Compose فقط برای Demo محلی است و نباید مستقیماً روی اینترنت منتشر شود.

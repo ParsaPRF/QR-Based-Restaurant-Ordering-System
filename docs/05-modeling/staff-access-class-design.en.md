@@ -1,18 +1,27 @@
-# Staff Access — Current State and Future Design
+# Staff Access — Current Implementation and Future Scope
 
 ## Current implementation
 
-There is no `staff_access` Django app, `StaffUser`, custom `Role`, or role-to-permission model. Staff accounts are rows in the shared `identity.User` table. Staff OTP login reuses Customer Auth. Kitchen APIs use Django REST Framework `IsAdminUser`, which checks `is_staff`.
+Customer and staff accounts share the `identity.User` model. Staff sign-in reuses Customer Auth OTP; there is no public staff registration, and staff accounts must be created through Django Admin.
 
-`is_superuser` is broader Django administrative authority and should not be granted merely to provide kitchen access.
+The `staff_role` field supports four values:
 
-## Current limitations
+- `CUSTOMER`: default role for customer accounts.
+- `KITCHEN`: read the kitchen queue and advance item preparation states.
+- `SERVICE`: read ready orders and confirm delivery.
+- `MANAGER`: operational access to both Kitchen and Service workflows.
 
-- Any `is_staff=True` user can access kitchen list/status/completion APIs.
-- No separate `KITCHEN_STAFF` and `MANAGER` roles are enforced by the application.
-- No dedicated permission checks for catalog, tables, restaurant settings, cancellation review, or refund.
-- Order/OrderItem status changes do not currently persist a separate `changed_by` audit-history model.
+`GET /api/v1/customer-auth/staff/me/` returns the authenticated account's staff role; CUSTOMER accounts receive 403. Server-side API permissions remain authoritative regardless of Frontend navigation: `IsKitchenStaff` allows KITCHEN/MANAGER and `IsServiceStaff` allows SERVICE/MANAGER.
 
-## Future design direction
+`is_staff` and `is_superuser` remain Django Admin permissions. Do not enable them merely to grant operational staff access. Ordinary Kitchen/Service workers should not receive Django Admin or superuser privileges just to use operational pages.
 
-Prefer Django Groups/Permissions initially. Introduce a custom Role model only if permissions cannot be expressed cleanly with Django's authorization framework. Define least-privilege permission codes and actor audit records before opening management operations to staff accounts.
+## Activity and handover records
+
+`OrderActivity` records `ITEM_STATUS_CHANGED`, `ORDER_READY`, and `ORDER_DELIVERED` events with actor, order, optional item, before/after status, and timestamp. The Order model stores `ready_at`, `delivered_at`, and `delivered_by`. Only Service/Manager can confirm delivery of a READY order; Kitchen can only advance item-preparation states.
+
+## Limitations and future scope
+
+- A React management portal and management operations for catalog, tables, restaurant settings, staff administration, and refunds are not part of this MVP; those operations continue through Django Admin.
+- The current MANAGER role shares operational Kitchen/Service access. It does not imply a complete management portal or fine-grained management permissions.
+- `OrderActivity` is order-workflow history, not a standalone Notification/NotificationAttempt system or comprehensive audit coverage for every domain operation.
+- Before adding management operations, define least-privilege boundaries, Catalog/Tables/Settings permissions, and audit reporting for each operation separately.

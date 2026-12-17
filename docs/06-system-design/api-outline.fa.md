@@ -1,7 +1,7 @@
 # طرح API — مسیرهای فعلی Runtime
 
 **پیشوند API:** `/api/v1/`
-**مرجع مسیرها:** `backend/config/urls.py` و `urls.py` هر App در Commit `0c7c699` از `main`.
+**مرجع مسیرها:** `backend/config/urls.py` و `urls.py` هر App در Commit `f8f9c74` از `main`.
 
 این سند فقط Routeهایی را فهرست می‌کند که در Django ثبت شده‌اند؛ فهرست قابلیت‌های پیشنهادی آینده نیست. جزئیات دقیق فیلدهای Request/Response در Serializerهای Backend قرار دارد.
 
@@ -34,6 +34,7 @@
 | POST | `/customer-auth/token/refresh/` | چرخش Refresh Token و صدور Access Token جدید | HttpOnly Refresh Cookie + CSRF |
 | POST | `/customer-auth/logout/` | ابطال نشست فعلی Access/Refresh | احراز‌شده + CSRF |
 | POST | `/customer-auth/logout/all/` | ابطال همه نشست‌ها با افزایش Token Version | احراز‌شده + CSRF |
+| GET | `/customer-auth/staff/me/` | دریافت نقش و مشخصات حساب کارکنان | Bearer Token؛ نقش CUSTOMER پاسخ 403 می‌گیرد |
 
 سیاست فعلی Token: Access برابر ۱۰ دقیقه، Refresh برابر هفت روز، Rotation و Blacklist فعال. Access JWT فقط در حافظه Frontend نگهداری می‌شود. Refresh Token در Cookie از نوع HttpOnly و محدود به مسیر Customer Auth قرار می‌گیرد. CSRF Token در Header با نام `X-CSRFToken` ارسال می‌شود.
 
@@ -44,11 +45,12 @@
 | POST | `/orders/checkout/` | اعتبارسنجی Cart و ساخت Order مستقل و Payment | Bearer مشتری، `X-Table-Session` و `Idempotency-Key` |
 | GET | `/orders/` | فهرست سفارش‌های متعلق به مشتری فعلی | Bearer مشتری |
 | GET | `/orders/{order_id}/` | جزئیات سفارشی که متعلق به مشتری فعلی است | Bearer مشتری |
-| GET | `/orders/kitchen/` | فهرست سفارش‌های پرداخت‌شده و واجد شرایط آشپزخانه | Django `is_staff` (`IsAdminUser`) |
-| PATCH | `/orders/kitchen/items/{item_id}/status/` | تغییر وضعیت آماده‌سازی یک آیتم | Django `is_staff` (`IsAdminUser`) |
-| POST | `/orders/kitchen/orders/{order_id}/complete/` | تکمیل سفارش پس از READY شدن همه آیتم‌ها | Django `is_staff` (`IsAdminUser`) |
+| GET | `/orders/kitchen/` | سفارش‌های پرداخت‌شده فعال و سفارش‌های تحویل‌شده امروز | نقش `KITCHEN` یا `MANAGER` |
+| PATCH | `/orders/kitchen/items/{item_id}/status/` | تغییر وضعیت آماده‌سازی یک آیتم | نقش `KITCHEN` یا `MANAGER` |
+| GET | `/orders/service/ready/` | فهرست سفارش‌های آماده تحویل | نقش `SERVICE` یا `MANAGER` |
+| POST | `/orders/service/orders/{order_id}/deliver/` | ثبت تحویل سفارش READY و تکمیل آن | نقش `SERVICE` یا `MANAGER` |
 
-Body مربوط به Checkout شامل `items` با فیلدهای `menu_item_id`، `quantity` و `addons` اختیاری شامل `addon_id` و `quantity` است؛ `customer_note` نیز اختیاری است. محاسبه قیمت فقط در Backend انجام می‌شود. استفاده دوباره از Idempotency Key با Payload متفاوت رد می‌شود.
+Body مربوط به Checkout شامل `items` با فیلدهای `menu_item_id`، `quantity` و `addons` اختیاری شامل `addon_id` و `quantity` است؛ `customer_note` نیز اختیاری است. محاسبه قیمت فقط در Backend انجام می‌شود. استفاده دوباره از Idempotency Key با Payload متفاوت رد می‌شود. Kitchen مجاز به تکمیل/تحویل سفارش نیست؛ وضعیت کلی Order پس از READY شدن همه آیتم‌ها READY می‌شود و Service تحویل نهایی را ثبت می‌کند.
 
 ## Payments — زرین‌پال
 

@@ -70,11 +70,18 @@ Seed قابل تکرار است و Category، Addon، MenuItem، ارتباط ا
 docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py createsuperuser
 ```
 
+### ایجاد حساب‌های عملیاتی کارکنان
+
+در Django Admin و بخش Users، برای هر کارمند شماره تلفن، نام، نام خانوادگی و `staff_role` را ثبت کنید. مقادیر معتبر `KITCHEN`، `SERVICE` و `MANAGER` هستند. حساب باید Active باشد. `is_staff` فقط دسترسی به Django Admin را کنترل می‌کند و برای استفاده از صفحات عملیاتی لازم نیست. کارمند از `/staff/login` با OTP وارد می‌شود. جزئیات سناریوی کامل در [راهنمای Demo MVP](mvp-demo-runbook.fa.md) آمده است.
+
+
 ## ۴. آدرس‌ها
 
 - Frontend: <http://localhost:8080>
 - Django Admin: <http://localhost:8080/admin/>
 - PostgreSQL از میزبان: `127.0.0.1:5434`
+
+پورت `8080` مقدار پیش‌فرض است و با متغیر `APP_PORT` در `.env.docker` تغییر می‌کند؛ در محیط محلی این پروژه اگر `APP_PORT=8082` تنظیم شده باشد، Frontend و Django Admin از `http://localhost:8082/` و `http://localhost:8082/admin/` در دسترس‌اند.
 
 Nginx مسیرهای `/api/` و `/admin/` را به Django می‌فرستد و `/static/` و `/media/` را از Volumeهای مشترک ارائه می‌کند. Callback پرداخت از همان Host و Port عمومی مرورگر ساخته می‌شود.
 

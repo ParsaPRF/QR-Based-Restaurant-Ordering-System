@@ -1,18 +1,27 @@
-# Staff Access — وضعیت فعلی و طراحی آینده
+# دسترسی کارکنان — پیاده‌سازی فعلی و محدوده توسعه آینده
 
 ## پیاده‌سازی فعلی
 
-در مخزن Django App مستقلی با نام `staff_access`، مدل `StaffUser`، مدل سفارشی `Role` یا رابطه Role/Permission وجود ندارد. حساب کارکنان در جدول مشترک `identity.User` نگهداری می‌شود. ورود OTP کارکنان از Customer Auth استفاده می‌کند. API آشپزخانه از `IsAdminUser` در DRF استفاده می‌کند که مقدار `is_staff` را بررسی می‌کند.
+حساب مشتری و کارکنان در مدل مشترک `identity.User` نگهداری می‌شود. ورود کارکنان از سرویس OTP موجود در Customer Auth استفاده می‌کند؛ ثبت‌نام عمومی کارکنان وجود ندارد و حساب باید از Django Admin ساخته شود.
 
-`is_superuser` اختیار مدیریتی گسترده Django است و نباید صرفاً برای دسترسی آشپزخانه به کاربر داده شود.
+فیلد `staff_role` چهار مقدار دارد:
 
-## محدودیت‌های فعلی
+- `CUSTOMER`: نقش پیش‌فرض برای حساب مشتری.
+- `KITCHEN`: مشاهده صف آشپزخانه و تغییر وضعیت آیتم‌ها.
+- `SERVICE`: مشاهده سفارش‌های آماده و ثبت تحویل.
+- `MANAGER`: دسترسی عملیاتی به هر دو گردش Kitchen و Service.
 
-- هر کاربر دارای `is_staff=True` به API فهرست، تغییر وضعیت و تکمیل سفارش آشپزخانه دسترسی دارد.
-- نقش مجزای `KITCHEN_STAFF` و `MANAGER` در برنامه Enforce نمی‌شود.
-- کنترل Permission اختصاصی برای Catalog، Tables، Restaurant Settings، بررسی لغو و Refund وجود ندارد.
-- تغییر وضعیت Order/OrderItem در مدل History جداگانه با `changed_by` ثبت نمی‌شود.
+`GET /api/v1/customer-auth/staff/me/` نقش حساب احراز‌شده را برمی‌گرداند و حساب CUSTOMER پاسخ 403 می‌گیرد. APIها مستقل از مخفی‌سازی UI، Permission سمت سرور دارند: `IsKitchenStaff` برای KITCHEN/MANAGER و `IsServiceStaff` برای SERVICE/MANAGER.
 
-## جهت طراحی آینده
+`is_staff` و `is_superuser` همچنان مجوزهای Django Admin هستند؛ آن‌ها را برای اعطای دسترسی عملیاتی کارکنان روشن نکنید. کارکنان عادی نباید صرفاً برای کار در Kitchen/Service به Django Admin یا Superuser دسترسی پیدا کنند.
 
-در شروع، Django Groups/Permissions ترجیح دارد. فقط اگر چارچوب مجوز جنگو پاسخ‌گو نبود Role Model سفارشی بساز. پیش از بازکردن عملیات مدیریتی به کارکنان، Permissionهای Least Privilege و سوابق Actor را مشخص کن.
+## ثبت رویداد و تحویل
+
+مدل `OrderActivity` رویدادهای `ITEM_STATUS_CHANGED`، `ORDER_READY` و `ORDER_DELIVERED` را با Actor، Order، آیتم اختیاری، وضعیت قبل/بعد و زمان ثبت می‌کند. مدل Order نیز `ready_at`، `delivered_at` و `delivered_by` را نگه می‌دارد. فقط Service/Manager مجاز به ثبت تحویل سفارش READY هستند؛ Kitchen فقط وضعیت آماده‌سازی آیتم‌ها را جلو می‌برد.
+
+## محدودیت‌ها و توسعه آینده
+
+- پنل مدیریتی React و عملیات مدیریت منو، میز، تنظیمات، کارکنان و Refund در این MVP پیاده‌سازی نشده‌اند؛ این عملیات همچنان از Django Admin انجام می‌شوند.
+- نقش MANAGER در حال حاضر دسترسی عملیاتی مشترک Kitchen/Service دارد و به معنی پنل مدیریت کامل یا Permissionهای جزئی مدیریتی نیست.
+- `OrderActivity` تاریخچه گردش سفارش است؛ جایگزین سامانه مستقل Notification/NotificationAttempt یا Audit جامع تغییرات همه دامنه نیست.
+- پیش از اضافه‌کردن عملیات مدیریتی، مرزهای Least Privilege، Permissionهای Catalog/Tables/Settings، و گزارش‌گیری Audit برای هر عملیات باید جداگانه تعریف شوند.

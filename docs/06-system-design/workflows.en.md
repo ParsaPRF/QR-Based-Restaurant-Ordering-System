@@ -31,15 +31,18 @@
 6. Backend verifies the attempt server-to-server with ZarinPal. Only verified success marks Payment successful and moves Order to `QUEUED`.
 7. Unknown transport outcomes are not treated as success and require reconciliation before a retry.
 
-## 4. Kitchen and customer tracking
+## 4. Staff, Kitchen, and Service Handover
 
-1. Staff signs in through OTP; kitchen APIs require Django `is_staff`.
-2. Kitchen queue returns only Orders whose Payment is successful and status is eligible.
-3. Staff moves each item from `QUEUED` to `IN_PREPARATION` to `READY`.
-4. When all items are READY, the aggregate Order becomes READY.
-5. Staff can complete the Order; the current code does not define a separate kitchen/manager role.
-6. Customer order detail and kitchen queue refresh through REST polling at five-second intervals.
+1. A manager creates staff accounts in Django Admin with phone number, first name, last name, and `staff_role`. `is_staff` only controls Django Admin access and is not required for operational staff access.
+2. Staff reuse the OTP authentication flow. After sign-in, Frontend reads the role from `GET /api/v1/customer-auth/staff/me/`; a `CUSTOMER` account is denied access to staff pages.
+3. Operational roles are `KITCHEN`, `SERVICE`, and `MANAGER`. `MANAGER` can use both operational workflows.
+4. `KITCHEN` reads paid active orders and same-day delivered history through `GET /api/v1/orders/kitchen/`. Kitchen staff cannot deliver or complete an order.
+5. Kitchen staff transition each OrderItem through `QUEUED → IN_PREPARATION → READY`. The aggregate Order becomes `READY` only when every item is READY; `ready_at` is set at that point.
+6. `SERVICE` reads ready orders through `GET /api/v1/orders/service/ready/`, ordered oldest-ready first by default.
+7. After confirming the handover, Service posts to `POST /api/v1/orders/service/orders/{order_id}/deliver/`. Backend sets the Order to `COMPLETED` and stores `delivered_at` and `delivered_by`.
+8. `OrderActivity` records item-status changes, order-ready events, and delivery events with actor, order, timestamp, and before/after status.
+9. Kitchen and Service pages refresh through five-second REST polling. Kitchen wait time is measured from `created_at`; Service wait time since readiness is measured from `ready_at`.
 
-## 5. Not implemented workflows
+## 5. Workflows Not Implemented
 
-Cancellation review, Refund initiation/verification, automatic pending-payment expiry, separate notification history, and detailed staff roles are not current runtime workflows. Do not use conceptual sequence diagrams as evidence that these flows exist.
+Cancellation review, Refund initiation/verification, automatic pending-payment expiry, independent notification history, and the React management portal are not current runtime workflows. Operational Kitchen/Service/Manager roles are implemented, but they are not a full restaurant-management portal. Do not treat conceptual diagrams as evidence that unimplemented workflows exist.

@@ -2,7 +2,7 @@
 
 This documentation describes the product requirements, current implementation, architecture, domain models, API routes, decisions, and local operations.
 
-> **Implementation snapshot:** 2026-12-17, based on `main` commit `0c7c699`. The customer ordering, OTP session, table identification, Checkout, ZarinPal adapter, order history, and basic kitchen flows are implemented. The repository is a local MVP/demo, not a production-ready deployment.
+> **Implementation snapshot:** 2026-12-17, based on `main` commit `f8f9c74`. In addition to customer ordering, staff OTP sign-in, Kitchen/Service/Manager operational roles, kitchen queue, delivery confirmation, and order activity history are implemented. The repository is a local MVP/demo, not a production-ready deployment.
 
 [فارسی](README.fa.md)
 
@@ -17,6 +17,7 @@ This documentation describes the product requirements, current implementation, a
 | [Architecture overview](04-architecture/architecture-overview.en.md) | Current components and boundaries |
 | [API outline](06-system-design/api-outline.en.md) | Routes that exist in the current URL configuration |
 | [Docker demo runbook](08-operations/docker-strategy.en.md) | Local services and their operational behavior |
+| [MVP demo scenario (Persian)](08-operations/mvp-demo-runbook.fa.md) | Staff-role setup and customer-to-handover demo walkthrough |
 | [Git workflow](08-operations/git-workflow.en.md) | Branching, validation, and commits |
 | [CI runbook](08-operations/ci-runbook.en.md) | Automated backend and frontend checks |
 
@@ -28,9 +29,9 @@ This documentation describes the product requirements, current implementation, a
 | Catalog | Implemented: public menu API, add-ons, image upload through Django Admin |
 | Tables | Implemented: QR/manual verification, TableSession, attach customer, expiry/revocation |
 | Restaurant Settings | Implemented: singleton settings and shared hours; overnight schedules rejected |
-| Orders | Implemented: Checkout, idempotency, snapshots, order history, kitchen workflow |
+| Orders | Implemented: Checkout, idempotency, snapshots, Kitchen/Service workflow, delivery, and OrderActivity |
 | Payments | Implemented: Payment/PaymentAttempt, ZarinPal request and server-side Verify |
-| Staff Access | Partial: shared OTP sign-in and `is_staff` gate; no detailed role model |
+| Staff Access | Operational roles implemented: CUSTOMER/KITCHEN/SERVICE/MANAGER with server-side permissions; accounts managed through Django Admin |
 | Notifications | Partial: SMS sending service used by Customer Auth; no separate notification-history app |
 | Cancellation / Refund | Not implemented |
 | React management UI | Placeholder; use Django Admin |

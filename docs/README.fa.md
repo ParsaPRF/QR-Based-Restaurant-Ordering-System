@@ -2,7 +2,7 @@
 
 این مجموعه نیازمندی‌ها، وضعیت پیاده‌سازی فعلی، معماری، مدل دامنه، API، تصمیم‌های معماری و راهنماهای اجرای محلی را پوشش می‌دهد.
 
-> **مبنای وضعیت:** ۱۷ دسامبر ۲۰۲۶، Commit `0c7c699` از `main`. جریان احراز هویت OTP، شناسایی میز، منو، Checkout، آداپتور زرین‌پال، تاریخچه سفارش و گردش‌کار پایه آشپزخانه پیاده‌سازی شده‌اند. مخزن یک MVP برای توسعه و Demo محلی است و Production-ready نیست.
+> **مبنای وضعیت:** ۱۷ دسامبر ۲۰۲۶، Commit `f8f9c74` از `main`. علاوه بر جریان مشتری، احراز OTP کارکنان، نقش‌های عملیاتی Kitchen/Service/Manager، صف آشپزخانه، ثبت تحویل و تاریخچه فعالیت سفارش نیز پیاده‌سازی شده‌اند. مخزن یک MVP برای توسعه و Demo محلی است و Production-ready نیست.
 
 [English](README.md)
 
@@ -17,6 +17,7 @@
 | [نمای کلی معماری](04-architecture/architecture-overview.fa.md) | مؤلفه‌ها و مرزهای فعلی |
 | [طرح API](06-system-design/api-outline.fa.md) | مسیرهایی که واقعاً در URLهای Backend ثبت شده‌اند |
 | [راهنمای Demo با Docker](08-operations/docker-demo-runbook.fa.md) | اجرای محلی و عملیات سرویس‌ها |
+| [سناریوی Demo MVP](08-operations/mvp-demo-runbook.fa.md) | آماده‌سازی نقش‌ها و اجرای سناریوی مشتری تا تحویل سفارش |
 | [گردش‌کار Git](08-operations/git-workflow.fa.md) | Branch، اعتبارسنجی و Commit |
 | [راهنمای CI](08-operations/ci-runbook.fa.md) | بررسی و تست خودکار Backend و Frontend |
 
@@ -28,9 +29,9 @@
 | Catalog | پیاده‌سازی شده: API منوی عمومی، افزودنی‌ها و بارگذاری تصویر در Django Admin |
 | Tables | پیاده‌سازی شده: QR/ورود دستی، TableSession، اتصال مشتری، انقضا و ابطال |
 | Restaurant Settings | پیاده‌سازی شده: تنظیمات تک‌نمونه و ساعت کاری مشترک؛ ساعت عبوری از نیمه‌شب رد می‌شود |
-| Orders | پیاده‌سازی شده: Checkout، Idempotency، Snapshot، تاریخچه و گردش‌کار آشپزخانه |
+| Orders | پیاده‌سازی شده: Checkout، Idempotency، Snapshot، گردش Kitchen/Service، تحویل و OrderActivity |
 | Payments | پیاده‌سازی شده: Payment/PaymentAttempt، درخواست پرداخت و Verify زرین‌پال |
-| Staff Access | ناقص: ورود OTP و کنترل `is_staff`؛ بدون مدل نقش تفصیلی |
+| Staff Access | پیاده‌سازی شده برای عملیات: نقش‌های CUSTOMER/KITCHEN/SERVICE/MANAGER و Permission سمت سرور؛ مدیریت حساب از Django Admin |
 | Notifications | ناقص: سرویس ارسال SMS در Customer Auth؛ بدون اپ مستقل تاریخچه اعلان |
 | Cancellation / Refund | پیاده‌سازی نشده |
 | پنل مدیریت React | Placeholder؛ مدیریت از Django Admin انجام می‌شود |

@@ -1,7 +1,7 @@
 # API Outline — Current Runtime Routes
 
 **API base:** `/api/v1/`
-**Source of truth:** `backend/config/urls.py` and each app's `urls.py` at `main` commit `0c7c699`.
+**Source of truth:** `backend/config/urls.py` and each app's `urls.py` at `main` commit `f8f9c74`.
 
 This file lists routes currently registered in Django. It is not a proposed endpoint wishlist. Request/response serializers remain the contract for detailed field validation.
 
@@ -34,6 +34,7 @@ QR tokens and table-session tokens are returned only when created; the database 
 | POST | `/customer-auth/token/refresh/` | Rotate refresh token and issue new access token | HttpOnly Refresh Cookie + CSRF |
 | POST | `/customer-auth/logout/` | Revoke current access/refresh session | Authenticated + CSRF |
 | POST | `/customer-auth/logout/all/` | Revoke all sessions by token-version increment | Authenticated + CSRF |
+| GET | `/customer-auth/staff/me/` | Return the authenticated staff role/profile | Bearer token; CUSTOMER accounts receive 403 |
 
 Current token policy: Access lifetime 10 minutes; Refresh lifetime 7 days; refresh rotation and blacklist enabled. The Access JWT is held in Frontend memory. The Refresh Token is an HttpOnly cookie scoped to the customer-auth API path. CSRF token is sent in `X-CSRFToken`.
 
@@ -44,11 +45,12 @@ Current token policy: Access lifetime 10 minutes; Refresh lifetime 7 days; refre
 | POST | `/orders/checkout/` | Validate cart; create independent Order and Payment | Customer Bearer token, `X-Table-Session`, `Idempotency-Key` |
 | GET | `/orders/` | List orders belonging to the authenticated customer | Customer Bearer token |
 | GET | `/orders/{order_id}/` | Retrieve one order belonging to the authenticated customer | Customer Bearer token |
-| GET | `/orders/kitchen/` | List paid orders eligible for kitchen work | Django `is_staff` (`IsAdminUser`) |
-| PATCH | `/orders/kitchen/items/{item_id}/status/` | Change an item's preparation state | Django `is_staff` (`IsAdminUser`) |
-| POST | `/orders/kitchen/orders/{order_id}/complete/` | Complete an order after all items are READY | Django `is_staff` (`IsAdminUser`) |
+| GET | `/orders/kitchen/` | List paid active orders and orders delivered today | `KITCHEN` or `MANAGER` role |
+| PATCH | `/orders/kitchen/items/{item_id}/status/` | Change an item's preparation state | `KITCHEN` or `MANAGER` role |
+| GET | `/orders/service/ready/` | List orders ready for handover | `SERVICE` or `MANAGER` role |
+| POST | `/orders/service/orders/{order_id}/deliver/` | Confirm handover of a READY order and complete it | `SERVICE` or `MANAGER` role |
 
-Checkout body is composed of `items` (`menu_item_id`, `quantity`, optional `addons` with `addon_id` and `quantity`) and optional `customer_note`. The backend recalculates all prices. Reusing an idempotency key with a different payload is rejected.
+Checkout body is composed of `items` (`menu_item_id`, `quantity`, optional `addons` with `addon_id` and `quantity`) and optional `customer_note`. The backend recalculates all prices. Reusing an idempotency key with a different payload is rejected. Kitchen cannot complete/deliver an order; the aggregate Order becomes READY when all items are READY, and Service confirms the final handover.
 
 ## Payments — ZarinPal
 

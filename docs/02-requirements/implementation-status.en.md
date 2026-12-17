@@ -1,6 +1,6 @@
 # Implementation Status — 2026-12-17
 
-**Baseline:** `main` commit `0c7c6998cbb9588c9b9e874bf375dbf84e5d4ac6`.
+**Baseline:** `main` merge commit `f8f9c74` (includes staff roles and kitchen/service handover workflows).
 
 This document reports what is present in the repository. Requirement status (`Confirmed`/`Proposed`/`TBD`) is a product decision; implementation status is a source-code assessment. These are separate dimensions.
 
@@ -25,7 +25,7 @@ This document reports what is present in the repository. Requirement status (`Co
 | Customer token restoration | Implemented | 10-minute Access JWT; 7-day rotating HttpOnly refresh cookie; CSRF; token version and access-token revocation |
 | Logout API | Implemented | current-session and logout-all endpoints; no customer-facing logout control was found in the current UI |
 
-## Orders, Payments, and Kitchen
+## Orders, Payments, Kitchen, and Service
 
 | Capability / Requirement | Current state | Evidence / limitation |
 |---|---|---|
@@ -33,19 +33,24 @@ This document reports what is present in the repository. Requirement status (`Co
 | Checkout and price validation (FR-020–023) | Implemented | backend recomputes amounts, snapshots catalog values, validates table/customer/hours |
 | Checkout idempotency | Implemented | `Idempotency-Key`, request fingerprint, unique customer/key constraint |
 | Order history/details (FR-018–019, FR-028) | Implemented | customer-scoped `GET /orders/` and `GET /orders/{uuid}/`; no separate invoice endpoint |
-| ZarinPal payment request and Verify (FR-024–027) | Implemented in code; external test pending | REST API v4 adapter, callback Verify and kitchen gating; live Sandbox transaction must still be tested with valid credentials |
+| ZarinPal payment request and Verify (FR-024–027) | Implemented in code; external test pending | REST API v4 adapter, callback Verify and kitchen gating; a real Sandbox transaction with valid credentials must be tested separately |
 | Payment retry | Implemented with restrictions | retries use `PaymentAttempt`; unknown outcomes require reconciliation before a new attempt |
-| Kitchen queue/status (FR-030–035) | Implemented | only paid orders are listed; item transitions `QUEUED → IN_PREPARATION → READY`; 5-second UI polling |
-| Order completion (FR-036) | Partially implemented | any Django `is_staff` account can complete an order when all items are READY; a dedicated role/permission policy is absent |
+| Kitchen queue/status (FR-030–035) | Implemented | paid orders only; queue GET for `KITCHEN` and `MANAGER`; item transitions `QUEUED → IN_PREPARATION → READY`; 5-second UI polling |
+| Order handover/completion (FR-036) | Implemented | `SERVICE` and `MANAGER` can confirm delivery for READY orders; Kitchen cannot complete/deliver; `delivered_at` and `delivered_by` are persisted |
+| Order activity history | Implemented | `OrderActivity` records `ITEM_STATUS_CHANGED`, `ORDER_READY`, and `ORDER_DELIVERED` events |
+| Same-day delivered kitchen history | Implemented | kitchen queue also returns orders completed/delivered on the current local date |
 | Pending-payment timeout/expiry (FR-029) | Not implemented / TBD | `EXPIRED` exists in the Order enum, but no automatic expiration/cleanup workflow was found |
 
 ## Management, Cancellation, and Notifications
 
 | Capability / Requirement | Current state | Evidence / limitation |
 |---|---|---|
-| Restaurant settings and shared opening hours (FR-051–054) | Implemented | singleton `RestaurantSettings`; timezone; `orders_enabled`; overnight windows are rejected |
+| Restaurant settings and shared opening hours (FR-051–054) | Implemented | singleton `RestaurantSettings`; timezone; `orders_enabled`; overnight schedules are rejected |
+| Operational staff roles | Implemented | `identity.User.staff_role` supports `CUSTOMER`, `KITCHEN`, `SERVICE`, and `MANAGER`; API access is enforced by role-specific DRF permissions |
+| Staff sign-in | Implemented | shared OTP flow; `GET /customer-auth/staff/me/` returns the authenticated staff role; customer accounts receive 403 |
+| Staff account management | Implemented through Django Admin | Admin creates the name, phone number, and role; `is_staff` is a separate Django Admin permission and is not required for operational staff access |
+| Manager operational access | Implemented | `MANAGER` can use both Kitchen and Service workflows; a dedicated React management portal is outside this MVP |
 | React management portal | Not implemented | current management routes render placeholders; use Django Admin |
-| Staff role model and fine-grained permissions | Not implemented | APIs use Django `IsAdminUser`/`is_staff`; no `staff_access` app or Role model |
 | Cancellation request/review (FR-048–049) | Not implemented | no `CancellationRequest` model or API route |
 | Refund lifecycle (FR-050) | Not implemented | no `Refund` model, provider refund adapter, or refund route |
 | OTP SMS sending (FR-055) | Partially implemented / pending external verification | Kavenegar client exists; Docker demo defaults to `SMS_PROVIDER=console`; valid Kavenegar API key/template and live send test required |
@@ -64,11 +69,15 @@ This document reports what is present in the repository. Requirement status (`Co
 
 1. Cancellation eligibility, review authority, refund provider flow and audit history.
 2. Pending-payment expiry, resource release, and reconciliation policy.
-3. Fine-grained staff roles/permissions and the actor allowed to record handover.
+3. React management portal and management permissions beyond the Kitchen/Service operational roles; staff accounts are currently managed through Django Admin.
 4. Real ZarinPal Sandbox and Kavenegar account/template verification.
 5. Production HTTPS/cookie/security settings, backups, observability, retention and deployment.
 6. Trusted reverse-proxy client IP configuration for rate limiting; current views use `REMOTE_ADDR` while Nginx forwards proxy IP headers.
 
 ## Validation boundary
 
-The prior targeted backend command covered `apps.customer_auth`, `apps.tables`, and `apps.orders` (119 tests were reported passing). It did **not** establish that every backend app has been tested. Run the full-suite command in the root README and frontend lint/build before release.
+On the current `main` version, the targeted command `python backend/manage.py test apps.orders apps.customer_auth --verbosity 1` passed 91 tests. This does **not** establish that the full backend suite or every app has been tested; use `python backend/manage.py test` for the full suite.
+
+Frontend validation passed with `npm --prefix frontend run lint` and `npm --prefix frontend run build`. Backend and frontend Docker images were built; DB, Redis, and backend reported Healthy in the checked Compose run. The staff workflow from OTP login through kitchen preparation and service delivery confirmation was also manually exercised.
+
+A real ZarinPal Sandbox transaction and live Kavenegar delivery were not confirmed by this report. Verify them separately with valid provider credentials before relying on those external integrations.
