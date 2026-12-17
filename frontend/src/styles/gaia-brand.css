@@ -1,0 +1,8 @@
+/* GAIA ROOTS customer brand adjustments */
+.gaia-brand-image {
+  filter: drop-shadow(0 2px 3px rgba(36, 74, 56, 0.12));
+}
+
+.vegan-brand__copy strong {
+  color: #193628;
+}

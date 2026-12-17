@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 
 import './index.css'
 import './styles/vegan-theme.css'
+import './styles/gaia-brand.css'
 import './styles/vegan-order-flow.css'
 import App from './App.jsx'
 

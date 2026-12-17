@@ -1,3 +1,4 @@
+
 from datetime import time
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -13,6 +14,32 @@ class RestaurantSettings(models.Model):
         default=1,
         editable=False,
     )
+
+    # Public restaurant profile
+    restaurant_name = models.CharField(max_length=150, blank=True)
+    logo = models.ImageField(
+        upload_to="restaurant/branding/",
+        blank=True,
+    )
+    tagline = models.CharField(max_length=255, blank=True)
+    description = models.TextField(blank=True)
+    about_us = models.TextField(blank=True)
+    hero_image = models.ImageField(
+        upload_to="restaurant/branding/",
+        blank=True,
+    )
+    about_image = models.ImageField(
+        upload_to="restaurant/branding/",
+        blank=True,
+    )
+
+    # Contact information
+    address = models.TextField(blank=True)
+    phone = models.CharField(max_length=30, blank=True)
+    email = models.EmailField(blank=True)
+    map_url = models.URLField(max_length=500, blank=True)
+
+    # Operational settings
     opening_time = models.TimeField(default=time(9, 0))
     closing_time = models.TimeField(default=time(23, 0))
     orders_enabled = models.BooleanField(default=False)
@@ -30,7 +57,7 @@ class RestaurantSettings(models.Model):
         ]
 
     def __str__(self):
-        return "Restaurant settings"
+        return self.restaurant_name or "Restaurant settings"
 
     @classmethod
     def get_solo(cls):

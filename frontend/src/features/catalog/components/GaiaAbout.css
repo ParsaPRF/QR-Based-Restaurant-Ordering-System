@@ -1,0 +1,61 @@
+.gaia-about {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: start;
+  gap: 13px;
+  padding: 17px;
+  margin: 0 0 25px;
+  background: #fffdf8;
+  border: 1px solid #e9e5da;
+  border-radius: 18px;
+}
+
+.gaia-about__symbol {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: #244a38;
+  background: #e9eddf;
+  border-radius: 15px;
+}
+
+.gaia-about__content {
+  min-width: 0;
+}
+
+.gaia-about__eyebrow {
+  color: #829477;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.25px;
+  direction: ltr;
+}
+
+.gaia-about__content h2 {
+  margin: 4px 0 6px;
+  color: #193628;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.7;
+}
+
+.gaia-about__content p {
+  margin: 0;
+  color: #81877d;
+  font-size: 11px;
+  line-height: 2.1;
+}
+
+@media (max-width: 360px) {
+  .gaia-about {
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 10px;
+    padding: 13px;
+  }
+
+  .gaia-about__symbol {
+    width: 40px;
+    height: 40px;
+  }
+}

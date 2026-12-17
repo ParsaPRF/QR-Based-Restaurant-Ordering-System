@@ -1,6 +1,5 @@
 import {
   House,
-  Leaf,
   ReceiptText,
   Search,
   ShoppingBag,
@@ -28,13 +27,18 @@ export default function CustomerLayout() {
     >
       <header className="customer-header vegan-topbar">
         <Link to="/" className="customer-brand vegan-brand">
-          <span className="vegan-brand__mark" aria-hidden="true">
-            <Leaf size={22} strokeWidth={1.8} />
-          </span>
+          <img
+            className="gaia-brand-image"
+            src="/images/gaia-mask.webp"
+            alt=""
+            aria-hidden="true"
+            width="48"
+            height="40"
+          />
 
           <span className="vegan-brand__copy">
-            <strong>سبزینه</strong>
-            <small>GREEN TABLE · VEGAN BISTRO</small>
+            <strong>GAIA ROOTS</strong>
+            <small>GOOD FOOD. DEEPER ROOTS.</small>
           </span>
         </Link>
 
