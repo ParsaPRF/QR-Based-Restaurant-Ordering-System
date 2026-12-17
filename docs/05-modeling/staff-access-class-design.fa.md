@@ -1,87 +1,18 @@
-# طراحی کلاس‌های Staff Access
+# Staff Access — وضعیت فعلی و طراحی آینده
 
-این ماژول هویت و مجوز کاربران داخلی رستوران را مدیریت می‌کند. Customer در این ماژول قرار نمی‌گیرد و در ماژول Customer Access مالکیت دارد.
+## پیاده‌سازی فعلی
 
-## StaffUser
+در مخزن Django App مستقلی با نام `staff_access`، مدل `StaffUser`، مدل سفارشی `Role` یا رابطه Role/Permission وجود ندارد. حساب کارکنان در جدول مشترک `identity.User` نگهداری می‌شود. ورود OTP کارکنان از Customer Auth استفاده می‌کند. API آشپزخانه از `IsAdminUser` در DRF استفاده می‌کند که مقدار `is_staff` را بررسی می‌کند.
 
-**هدف:** حساب کارکنان و مشخصات وضعیت دسترسی.
+`is_superuser` اختیار مدیریتی گسترده Django است و نباید صرفاً برای دسترسی آشپزخانه به کاربر داده شود.
 
-**فیلدهای مفهومی پیشنهادی**
-- `id: UUID`
-- `username` یا `email`: شناسه ورود یکتا؛ انتخاب نهایی TBD.
-- `password_hash`: فقط در صورت Password Auth؛ مدیریت Hash بر عهده مکانیزم امن Django باشد.
-- `is_active: boolean`
-- `is_staff: boolean` در صورت استفاده از Django Admin
-- `last_login: datetime | null`
-- `created_at`, `updated_at`
+## محدودیت‌های فعلی
 
-**رفتارها**
-- `authenticate(credentials)`
-- `deactivate()` / `activate()`
-- `has_permission(permission_code)`
+- هر کاربر دارای `is_staff=True` به API فهرست، تغییر وضعیت و تکمیل سفارش آشپزخانه دسترسی دارد.
+- نقش مجزای `KITCHEN_STAFF` و `MANAGER` در برنامه Enforce نمی‌شود.
+- کنترل Permission اختصاصی برای Catalog، Tables، Restaurant Settings، بررسی لغو و Refund وجود ندارد.
+- تغییر وضعیت Order/OrderItem در مدل History جداگانه با `changed_by` ثبت نمی‌شود.
 
-در پیاده‌سازی واقعی بهتر است از مدل User و مکانیزم Auth/Permissions خود Django استفاده شود و فقط در صورت نیاز به فیلدهای دامنه‌ای مدل سفارشی توسعه یابد.
+## جهت طراحی آینده
 
-## Role
-
-**فیلدها:** `id`, `name`, `code`, `description`, `is_active`.  
-**رفتارها:** `assign_to(staff_user)`, `revoke_from(staff_user)`, `grant_permission(permission)`, `revoke_permission(permission)`.
-
-نقش‌های عملیاتی فعلی:
-- `KITCHEN_STAFF`
-- `MANAGER`
-
-این دو نقش نیازهای عملیاتی‌اند؛ نباید صرفاً به‌خاطر داشتن دو نقش، دو ماژول مستقل ساخته شود.
-
-## Permission
-
-**فیلدها:** `id`, `code`, `name`, `description`.  
-نمونه کدهای مجوز: `orders.view_kitchen_queue`, `orders.change_item_status`, `catalog.manage`, `tables.manage`, `settings.manage`, `cancellations.review`.
-
-## روابط
-
-- StaffUser به Role رابطه چندبه‌چند دارد.
-- Role به Permission رابطه چندبه‌چند دارد.
-- StaffUser می‌تواند در Historyهای Order و OrderItem به‌عنوان `changed_by` ثبت شود.
-
-```mermaid
-classDiagram
-    class StaffUser {
-      UUID id
-      string username
-      bool is_active
-      datetime last_login
-      authenticate()
-      activate()
-      deactivate()
-      has_permission()
-    }
-    class Role {
-      UUID id
-      string code
-      string name
-      bool is_active
-      assign_to()
-      grant_permission()
-    }
-    class Permission {
-      UUID id
-      string code
-      string name
-    }
-    StaffUser "*" -- "*" Role
-    Role "*" -- "*" Permission
-```
-
-## تصمیم‌های باز
-
-- ورود با Session یا JWT.
-- شناسه ورود کارکنان: Username، Email یا ترکیب آن‌ها.
-- آیا Manager می‌تواند هم‌زمان مجوزهای آشپزخانه را داشته باشد.
-- استفاده مستقیم از Django Groups/Permissions یا Role Model سفارشی.
-
-## قواعد امنیتی
-
-- کنترل دسترسی باید در Backend انجام شود.
-- پنهان‌کردن دکمه در Frontend جایگزین Permission Check نیست.
-- تغییر وضعیت سفارش و Refund باید Actor و زمان انجام را ثبت کند.
+در شروع، Django Groups/Permissions ترجیح دارد. فقط اگر چارچوب مجوز جنگو پاسخ‌گو نبود Role Model سفارشی بساز. پیش از بازکردن عملیات مدیریتی به کارکنان، Permissionهای Least Privilege و سوابق Actor را مشخص کن.

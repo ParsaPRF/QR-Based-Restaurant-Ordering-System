@@ -1,66 +1,41 @@
-# Domain Model
+# Domain Model — Current Entities and Future Concepts
 
-## 1. Main Concepts
+## Current Django entities
 
-The domain is divided into eight areas: staff identity, customer identity, Catalog, tables, restaurant settings, orders, payments, and notifications.
-
-## 2. Entities
-
-| Module | Entities | Responsibility |
+| App | Implemented entities | Notes |
 |---|---|---|
-| Staff Access | StaffUser, Role, Permission | Staff identity and permissions |
-| Customer Access | Customer, OTPChallenge | Customer account and mobile-number verification |
-| Catalog | Category, Food, AddOn, FoodAddOn | Current menu |
-| Tables | RestaurantTable | Tables and QR codes |
-| Restaurant Settings | RestaurantSettings | Business hours and order-acceptance status |
-| Orders | Order, OrderItem, OrderItemAddOn, CancellationRequest, OrderStatusHistory, OrderItemStatusHistory | Orders, items, snapshots, status, and cancellation |
-| Payments | Payment, PaymentAttempt, Refund | Payment and refund |
-| Notifications | Notification, NotificationAttempt, NotificationTemplate | Message submission and provider result |
+| Identity | `User` | custom `AbstractUser`, unique phone, `phone_verified_at`, `token_version` |
+| Customer Auth | `RevokedAccessToken` | OTP challenge is Redis state, not an ORM entity |
+| Catalog | `Category`, `Addon`, `MenuItem`, `MenuItemAddon` | `MenuItem` is the current code name for the conceptual Food; `MenuItemAddon` is the Food/AddOn association |
+| Tables | `RestaurantTable`, `TableSession` | QR/access/session token digests stored |
+| Restaurant Settings | `RestaurantSettings` | singleton row, one shared hours window and timezone |
+| Orders | `Order`, `OrderItem`, `OrderItemAddon` | order/item price and name snapshots; checkout idempotency |
+| Payments | `Payment`, `PaymentAttempt` | one Payment per Order; retries are Attempts |
 
-## 3. Main Relationships
+## Important relationships
 
-- A Category has one-to-many Food records.
-- Food and AddOn have a many-to-many relationship through FoodAddOn.
-- A RestaurantTable can be associated with multiple Orders over time.
-- A Customer can place multiple Orders.
-- An Order contains one or more OrderItems.
-- Each OrderItem references one Food and may contain multiple OrderItemAddOn records.
-- Each Order has exactly one Payment; each Payment may have zero or more PaymentAttempts, and retries are recorded as new Attempts for the same Payment.
-- In the MVP, each Payment can have at most one full Refund; its amount equals the Payment amount.
-- An Order may have multiple CancellationRequest and OrderStatusHistory records.
-- An OrderItem may have multiple OrderItemStatusHistory records.
-- StaffUser and Role are many-to-many; Role and Permission are also many-to-many.
-- A Notification has multiple NotificationAttempt records.
+- `Category` 1-to-many `MenuItem`.
+- `MenuItem` many-to-many `Addon` through `MenuItemAddon`; the association stores its own price/availability.
+- `RestaurantTable` 1-to-many `TableSession` and historical `Order` records.
+- `User` 1-to-many `Order`; each order is attached to one table and one table session.
+- `Order` 1-to-many `OrderItem`; each item may have `OrderItemAddon` rows.
+- `Order` one-to-one `Payment`; `Payment` one-to-many `PaymentAttempt`.
 
-## 4. Important Design Principles
+## Concepts not implemented as entities
 
-### Price Snapshots
-Catalog stores current prices. During checkout, the names/prices of the selected Food and AddOns are copied into OrderItem and OrderItemAddOn. A historical invoice must not change when menu prices are updated.
+- `OTPChallenge`: stored temporarily in Redis and consumed atomically; no PostgreSQL model.
+- `StaffUser`, `Role`, `Permission`: current staff accounts are `identity.User`; access is gated by `is_staff`.
+- `CancellationRequest`, `Refund`, `OrderStatusHistory`, `OrderItemStatusHistory`: conceptual/future design only.
+- `Notification`, `NotificationAttempt`, `NotificationTemplate`: no dedicated model/app; OTP is sent through a service in Customer Auth.
 
-### Difference Between Food and OrderItem
-Food is the current menu definition; OrderItem is a purchased instance in a specific order. Multiple OrderItems may refer to the same Food but have different configurations.
+## Domain rules reflected in code
 
-### Add-ons
-FoodAddOn defines whether an AddOn is allowed for a Food and its price for that association. OrderItemAddOn stores the customer's actual selection, quantity, and price snapshot.
+- Checkout trusts identifiers and quantities, never client-supplied prices.
+- Food and add-on labels/prices are snapshotted for the historical order.
+- One Checkout creates one independent Order and one logical Payment.
+- Payment attempts are recorded separately and share the Payment.
+- Only verified successful payments are returned in the kitchen query.
+- `OrderItem` preparation state is independent from aggregate `Order.status`.
+- Internal amounts are whole Toman Decimal values.
 
-### Item Status
-Preparation status is stored on OrderItem, not only on Order. Order may have payment/cancellation/aggregate status, but it must not erase item-level detail.
-
-### Separation of Cancellation and Refund
-CancellationRequest represents the business decision to cancel; Refund represents the financial outcome. An `APPROVED` cancellation does not necessarily mean a successful refund.
-
-## 5. Proposed Data Types
-
-- Entity identifiers: UUID is proposed.
-- Amounts: `DecimalField(max_digits=15, decimal_places=0)` in Toman; Float is prohibited.
-- Event timestamps: timezone-aware DateTime.
-- Mobile numbers: store a canonical/normalized value in a dedicated field; the final format depends on the target country/provider.
-- All internal amounts use Toman (`TOMAN`); the API serializes money as a numeric string and provider-unit conversion occurs only in the Adapter.
-
-## 6. Items to Finalize Before Migrations
-
-- Complete status sets for Order, Payment, Refund, and OrderItem.
-- Actual Gateway Provider and its technical contract; Order-to-Payment cardinality and the PaymentAttempt retry model are fixed.
-- Behavior when Customer or Food is changed/deleted (hard deletion of historical data is not preferred).
-- Select the Provider and review its official amount-unit, Verify, Callback, and Refund contract; the internal Toman unit and Decimal precision are fixed.
-- QR-token type and lifecycle.
+See the current [implementation status](../02-requirements/implementation-status.en.md) and [ERD](erd.en.md). Modeling documents are not a substitute for reading Django models/migrations.

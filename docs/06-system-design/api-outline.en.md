@@ -1,226 +1,74 @@
-﻿# API Outline
+# API Outline — Current Runtime Routes
 
-This document defines high-level endpoints. Request/Response contracts, status codes, permissions, and final schemas must be completed with OpenAPI during implementation.
+**API base:** `/api/v1/`
+**Source of truth:** `backend/config/urls.py` and each app's `urls.py` at `main` commit `0c7c699`.
 
-**Proposed base path:** `/api/v1/`
-**Format:** REST/JSON
-**Production transport:** HTTPS
+This file lists routes currently registered in Django. It is not a proposed endpoint wishlist. Request/response serializers remain the contract for detailed field validation.
 
-## 1. Tables and Public Catalog
+## Catalog — public
 
-All endpoints below are relative to the `/api/v1/` base path.
-
-### Tables
-
-| Method | Endpoint | Purpose | Access |
+| Method | Path | Purpose | Access |
 |---|---|---|---|
-| POST | `/tables/qr/resolve/` | Validate a QR token and create an anonymous table session | Public |
-| POST | `/tables/manual/verify/` | Verify a table number and manual access code, then create a session | Public + Redis rate limiting |
-| GET | `/tables/sessions/current/` | Retrieve the current table session | `X-Table-Session` header |
-| DELETE | `/tables/sessions/current/` | Revoke the current table session | `X-Table-Session` header |
-| POST | `/tables/sessions/current/attach-customer/` | Attach the current table session to the authenticated customer | Customer + `X-Table-Session` header |
+| GET | `/catalog/menu/` | Return active categories and available menu items | Public |
+| GET | `/catalog/items/{id}/` | Return one available menu item and permitted add-ons | Public |
 
-#### QR Resolution Request
+## Tables
 
-Request body: `{"token": "<qr-token>"}`
-
-A successful request returns HTTP `201 Created`. The response contains the table summary, session summary, and the raw `table_session_token`.
-
-The raw table-session token is returned only when the session is created. The database stores only its digest.
-
-Possible error responses:
-
-- `404 Not Found`: invalid QR token.
-- `409 Conflict`: table is unavailable or inactive.
-
-#### Manual Table Verification Request
-
-Request body: `{"table_number": "12", "access_code": "123456"}`
-
-A successful request returns the same response structure as QR resolution.
-
-Possible error responses:
-
-- `400 Bad Request`: invalid table number or access code.
-- `409 Conflict`: table is unavailable or inactive.
-- `429 Too Many Requests`: verification attempts are rate-limited; the response includes `Retry-After`.
-- `503 Service Unavailable`: the Redis-backed verification limiter is unavailable.
-
-#### Manual Verification Rate-Limiting Policy
-
-The endpoint enforces three independent limits within a 15-minute window:
-
-| Scope | Maximum Requests |
-|---|---:|
-| Table/IP pair | 5 |
-| Individual table, across all IPs | 50 |
-| Individual IP, across all tables | 50 |
-
-Every admitted verification request consumes capacity, regardless of whether the supplied credentials are valid. Requests rejected by the limiter do not increment counters.
-
-All limit checks and counter updates are performed atomically in one Redis Lua script. If multiple limits are exceeded, `Retry-After` reflects the longest remaining TTL among the exceeded limits.
-
-#### Table Session Requests
-
-The client must send the raw session token in the `X-Table-Session` request header.
-
-`GET /tables/sessions/current/` returns the current session summary.
-
-`DELETE /tables/sessions/current/` revokes the current session and returns HTTP `204 No Content` when successful.
-
-Missing, invalid, expired, or revoked session credentials return HTTP `401 Unauthorized`.
-
-#### Attach Customer to Table Session
-
-After successful customer authentication, the client can attach the current table session by calling:
-
-`POST /tables/sessions/current/attach-customer/`
-
-The request requires both:
-
-- A valid customer Access Token in the `Authorization: Bearer` header.
-- The current raw table-session token in `X-Table-Session`.
-
-A successful request returns HTTP `200 OK` and the updated session summary.
-
-A session already attached to another customer cannot be reassigned.
-
-### Public Catalog
-
-| Method | Endpoint | Purpose | Access |
+| Method | Path | Purpose | Access / headers |
 |---|---|---|---|
-| GET | `/catalog/categories/` | List active categories | Public |
-| GET | `/catalog/foods/` | List displayable foods | Public |
-| GET | `/catalog/foods/{food_id}/` | Retrieve food details and permitted add-ons | Public |
+| POST | `/tables/qr/resolve/` | Resolve a QR token and create a TableSession | Public; body contains QR `token` |
+| POST | `/tables/manual/verify/` | Verify table number and six-digit access code; create a session | Public; rate limited |
+| GET | `/tables/sessions/current/` | Return current session summary | `X-Table-Session` |
+| DELETE | `/tables/sessions/current/` | Revoke current table session | `X-Table-Session` |
+| POST | `/tables/sessions/current/attach-customer/` | Attach authenticated customer to active table session | Customer Bearer token + `X-Table-Session` |
 
-Catalog browsing is independent of table-session creation. Resolving a QR code establishes table context; it does not itself fetch the catalog.
+QR tokens and table-session tokens are returned only when created; the database stores token digests. A table session is not a substitute for customer authentication.
 
-## 2. Customer Access
+## Customer Auth
 
-| Method | Endpoint | Purpose | Access |
+| Method | Path | Purpose | Access / protection |
 |---|---|---|---|
-| GET | `/customer-auth/csrf/` | Set the CSRF cookie and return a CSRF token | Public |
-| POST | `/customer-auth/otp/request/` | Request OTP delivery | Public + CSRF + rate limiting |
-| POST | `/customer-auth/otp/verify/` | Verify OTP and issue authentication credentials | Public + CSRF + attempt controls |
-| POST | `/customer-auth/token/refresh/` | Rotate the refresh token and issue a new access token | Refresh Cookie + CSRF |
-| POST | `/customer-auth/logout/` | Revoke the current session | Customer (Bearer Access Token + CSRF) |
-| POST | `/customer-auth/logout/all/` | Revoke all customer sessions | Customer (Bearer Access Token + CSRF) |
-| GET | `/customers/me/` | Retrieve the current account | Customer |
+| GET | `/customer-auth/csrf/` | Set CSRF cookie and return CSRF token | Public |
+| POST | `/customer-auth/otp/request/` | Request OTP | Public + CSRF + Redis rate limits |
+| POST | `/customer-auth/otp/verify/` | Verify OTP and issue Access JWT + Refresh cookie | Public + CSRF + attempt limit |
+| POST | `/customer-auth/token/refresh/` | Rotate refresh token and issue new access token | HttpOnly Refresh Cookie + CSRF |
+| POST | `/customer-auth/logout/` | Revoke current access/refresh session | Authenticated + CSRF |
+| POST | `/customer-auth/logout/all/` | Revoke all sessions by token-version increment | Authenticated + CSRF |
 
-### Authentication and Session Policy
+Current token policy: Access lifetime 10 minutes; Refresh lifetime 7 days; refresh rotation and blacklist enabled. The Access JWT is held in Frontend memory. The Refresh Token is an HttpOnly cookie scoped to the customer-auth API path. CSRF token is sent in `X-CSRFToken`.
 
-- Authentication is passwordless and uses phone-number verification through OTP.
-- OTP codes contain 6 digits and expire after 120 seconds.
-- OTP verification allows up to 5 attempts. Resending is subject to a 60-second cooldown.
-- OTP request limits are 5 requests per phone number and 50 requests per IP address within 15 minutes.
-- Successful OTP verification returns an Access Token in the response body and sets the Refresh Token in an HttpOnly cookie.
-- Access Token lifetime is 10 minutes. Refresh Token lifetime is 7 days.
-- Refresh tokens are rotated on successful refresh. The previous refresh token is blacklisted.
-- The `GET /customer-auth/csrf/` endpoint sets the CSRF cookie and returns a `csrfToken` value. CSRF-protected POST requests must include this value in the `X-CSRFToken` header.
-- Both Access and Refresh Tokens contain the user's `token_version`. Authentication and refresh operations reject tokens whose version does not match the current user version.
-- Current-device logout revokes the presented Access Token using its `jti`, blacklists the matching user's Refresh Token when valid, and clears the refresh cookie.
-- Logout-all increments the user's `token_version`, invalidating previously issued Access and Refresh Tokens across all devices. It also blacklists the current user's valid Refresh Token and clears the current browser's refresh cookie.
-- A missing, invalid, or foreign Refresh Token does not prevent access-token revocation during logout. A foreign user's Refresh Token must never be blacklisted by these operations.
+## Orders
 
-## 3. Orders and Checkout
-
-| Method | Endpoint | Purpose | Access |
+| Method | Path | Purpose | Access / headers |
 |---|---|---|---|
-| POST | `/orders/checkout/` | Validate the cart and create an initial Order/Payment | Customer |
-| GET | `/orders/` | Customer order history | Customer |
-| GET | `/orders/{order_id}/` | View the customer's own order details | Customer/authorized Staff |
-| GET | `/orders/{order_id}/invoice/` | Retrieve an invoice | Owning Customer/authorized Staff |
-| POST | `/orders/{order_id}/cancellation-requests/` | Request cancellation | Owning Customer |
+| POST | `/orders/checkout/` | Validate cart; create independent Order and Payment | Customer Bearer token, `X-Table-Session`, `Idempotency-Key` |
+| GET | `/orders/` | List orders belonging to the authenticated customer | Customer Bearer token |
+| GET | `/orders/{order_id}/` | Retrieve one order belonging to the authenticated customer | Customer Bearer token |
+| GET | `/orders/kitchen/` | List paid orders eligible for kitchen work | Django `is_staff` (`IsAdminUser`) |
+| PATCH | `/orders/kitchen/items/{item_id}/status/` | Change an item's preparation state | Django `is_staff` (`IsAdminUser`) |
+| POST | `/orders/kitchen/orders/{order_id}/complete/` | Complete an order after all items are READY | Django `is_staff` (`IsAdminUser`) |
 
-The checkout body submits `food_id`, quantities, and FoodAddOn identifiers/quantities. The final amount submitted by the frontend is not authoritative.
+Checkout body is composed of `items` (`menu_item_id`, `quantity`, optional `addons` with `addon_id` and `quantity`) and optional `customer_note`. The backend recalculates all prices. Reusing an idempotency key with a different payload is rejected.
 
-Example request structure (no amount fields):
+## Payments — ZarinPal
 
-```json
-{
-  "items": [
-    {"food_id": "<food-uuid>", "quantity": 2, "addons": [
-      {"food_addon_id": "<food-addon-uuid>", "quantity": 1}
-    ]}
-  ],
-  "customer_note": "<optional note>"
-}
-```
-
-## 4. Payments
-
-| Method | Endpoint | Purpose | Access |
+| Method | Path | Purpose | Access |
 |---|---|---|---|
-| POST | `/payments/{payment_id}/initiate/` | Start or continue payment | Owning Customer or Application Workflow |
-| POST | `/payments/webhooks/{provider}/` | Receive callback/webhook | Provider, with verification/signature checks |
-| GET | `/payments/{payment_id}/status/` | View payment status | Owning Customer/authorized Staff |
+| POST | `/payments/{payment_id}/request/` | Create or resume a ZarinPal payment attempt and return payment URL | Owning authenticated customer |
+| GET | `/payments/zarinpal/callback/` | Receive browser/provider return (`Authority`, `Status` query parameters), verify payment server-side, and redirect to frontend result | Public callback; provider authority is resolved and verified server-side |
 
-The webhook endpoint must be protected independently of customer sessions and must validate the provider. Signature checks, IP allowlists, and server-to-server verification depend on the selected provider.
+The callback is a ZarinPal GET return route, not a generic `/webhooks/{provider}/` endpoint. A browser redirect alone is never treated as proof of payment.
 
-## 5. Kitchen
+## Not currently registered
 
-| Method | Endpoint | Purpose | Access |
-|---|---|---|---|
-| GET | `/staff/kitchen/orders/` | Queue of paid orders | Kitchen Staff |
-| GET | `/staff/kitchen/orders/{order_id}/` | Order details | Kitchen Staff |
-| PATCH | `/staff/kitchen/order-items/{item_id}/status/` | Change one item's status | Authorized Kitchen Staff |
+The following routes appeared in older design drafts but were not found in the current Django URL configuration. Do not build clients against them yet:
 
-The backend must enforce successful-payment eligibility; a UI filter is not sufficient.
+- `/customers/me/`
+- `/orders/{order_id}/invoice/`
+- `/orders/{order_id}/cancellation-requests/`
+- `/payments/webhooks/{provider}/`
+- `/payments/{payment_id}/status/`
+- Separate kitchen order-detail route under `/staff/kitchen/`
+- Any Refund API route
 
-## 6. Management
-
-Proposed CRUD resources:
-- `/staff/categories/`
-- `/staff/foods/`
-- `/staff/addons/`
-- `/staff/food-addons/`
-- `/staff/tables/`
-- `/staff/orders/`
-- `/staff/cancellation-requests/`
-- `/staff/restaurant-settings/`
-
-Each resource must check the relevant Role/Permission.
-
-## 7. Money and Gateway Contract
-
-**API unit:** Toman. All money fields in responses are numeric strings and are identified by `currency: "TOMAN"`.
-
-Checkout response example:
-
-```json
-{
-  "order": {
-    "id": "<order-uuid>",
-    "status": "PENDING_PAYMENT",
-    "subtotal": "250000",
-    "total": "275000",
-    "currency": "TOMAN"
-  },
-  "payment": {
-    "id": "<payment-uuid>",
-    "status": "PENDING",
-    "amount": "275000",
-    "currency": "TOMAN"
-  }
-}
-```
-
-- Document money fields in OpenAPI as `string` with pattern `^[0-9]+$`; they are not JSON numeric values or Floats.
-- Checkout requests accept identifiers and quantities only; no frontend amount is authoritative.
-- Use the `Idempotency-Key` header for `POST /payments/{payment_id}/initiate/`. Repeating the same key returns the same Attempt; a deliberate retry after a definitive failure uses a new key.
-- `PaymentAttempt.provider_amount` and `provider_amount_unit` store the amount/unit sent to the Provider.
-- If the Provider requires Rial, the Adapter multiplies Toman by 10; if it requires Toman, the amount is unchanged. The actual Provider contract will be taken from its official documentation after selection.
-- A Callback only triggers verification; the Backend must validate request authenticity and match amount/unit/reference according to the Provider contract. The browser Return URL alone is not proof of payment.
-- A timeout or ambiguous result is `UNKNOWN`; reconcile before creating another Attempt.
-
-See `../05-modeling/money-and-gateway-design.en.md` and ADR-0006 for details.
-
-## 8. Contract Considerations
-
-
-- The API must return validation errors in a consistent structure.
-- All list endpoints must support pagination.
-- Status-changing endpoints must validate permissions, the current status, and the requested transition.
-- Checkout and payment callbacks must be safe under repeated requests (idempotent).
-- The API schema must be versioned and updated alongside the code.
-- Endpoint names and HTTP methods in this document are an outline, not the final contract.
+CancellationRequest and Refund are not implemented as runtime models. See the [implementation status](../02-requirements/implementation-status.en.md).

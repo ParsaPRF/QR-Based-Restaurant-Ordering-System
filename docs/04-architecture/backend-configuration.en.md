@@ -1,138 +1,71 @@
-# Backend Configuration with Django
+# Backend Configuration — Current State
 
-## 1. Purpose
+## Runtime and dependencies
 
-This document describes the initial Backend configuration of the QR-Based Restaurant Ordering System. The goal is to establish a maintainable, secure, and extensible foundation for the Backend.
-
-## 2. Selected Technologies
-
-| Technology | Purpose |
+| Layer | Current value |
 |---|---|
-| Python 3.13 | Backend programming language |
-| Django 5.2 LTS | Main Backend framework |
-| Django REST Framework | REST API development |
-| PostgreSQL | Relational database |
-| python-dotenv | Environment variable loading |
-| django-cors-headers | CORS management |
-| Psycopg | PostgreSQL database adapter |
+| Python | 3.13 (`python:3.13-slim` in Dockerfile) |
+| Django | 5.2.20 |
+| Django REST Framework | 3.18.3 |
+| PostgreSQL adapter | psycopg 3.3.9 |
+| PostgreSQL image | `postgres:17.12-alpine` |
+| Redis client / image | redis-py 8.2.0 / `redis:8.6.10-alpine` |
+| Auth | SimpleJWT 5.5.1 + custom revocation-aware authentication |
+| SMS SDK | Kavenegar 1.1.2 |
+| WSGI | Gunicorn 27.0.1 |
 
-## 3. Django Project Structure
+Exact Python packages are pinned in `backend/requirements.txt`; container versions are in `infra/docker/compose.yaml` and the Dockerfiles.
 
-The Django project was created using:
+## Django layout
+
+The actual project uses `backend/config/` for settings, root URL configuration, ASGI and WSGI. Business applications live in `backend/apps/`. `AUTH_USER_MODEL` is `identity.User`.
+
+## Environment files
+
+- `.env.example`: local host development template.
+- `.env.docker.example`: Docker demo template; copy it to the ignored `.env.docker` file.
+- Real secrets must be unique per environment and must not be committed.
+
+Required security settings include `DJANGO_SECRET_KEY`, `JWT_SIGNING_KEY`, `OTP_DIGEST_SECRET`, and `OTP_IDENTIFIER_SECRET`. Database credentials are supplied with `DB_*`. Redis is supplied with `REDIS_URL` and `REDIS_KEY_PREFIX`.
+
+## Database and migrations
+
+PostgreSQL is the configured database. The Docker backend startup runs:
 
 ```bash
-django-admin startproject config .
+python manage.py migrate --noinput
+python manage.py collectstatic --noinput
 ```
 
-Initial structure:
+The repository contains initial and subsequent migrations for the implemented apps. Validate pending schema changes with:
 
-```text
-backend/
-├── config/
-│   ├── __init__.py
-│   ├── settings.py
-│   ├── urls.py
-│   ├── asgi.py
-│   └── wsgi.py
-├── manage.py
-└── requirements.txt
+```bash
+python backend/manage.py makemigrations --check --dry-run
 ```
 
-### Why `config`?
+## API/authentication configuration
 
-The `config` package contains the main Django configuration and entry points.
+- API root: `/api/v1/`.
+- Default DRF authentication: `RevocationAwareJWTAuthentication`.
+- Default permission: `IsAuthenticated`.
+- Public endpoints explicitly override authentication/permission.
+- Access JWT: 10 minutes; Refresh JWT: 7 days; rotation and blacklist enabled.
+- CSRF and credentialed cookie requests are enabled for Customer Auth.
+- CORS/CSRF trusted origins are environment-driven.
 
-Its responsibilities include:
+## OTP and SMS settings
 
-- Main Django settings
-- Root URL routing
-- ASGI and WSGI configuration
+OTP policy: six digits, 120-second challenge TTL, five verification attempts, 60-second resend cooldown, 5 phone requests and 50 IP requests per 15-minute fixed window. Redis Lua scripts apply rate-limit/verification operations atomically. Redis outage fails closed.
 
-A separate `core` package may be introduced for shared project functionality, while `apps` will contain business-domain applications.
+`SMS_PROVIDER=console` is for local DEBUG only and prints the OTP to backend logs. `SMS_PROVIDER=kavenegar` uses the Kavenegar Verify Lookup SDK and requires `SMS_API_KEY` and `SMS_TEMPLATE_NAME`; timeout is `SMS_TIMEOUT`.
 
-## 4. Path Configuration
+## Table and payment settings
 
-Two important paths are defined in `settings.py`:
+- `TABLE_SESSION_TTL_SECONDS` defaults to 14400 (4 hours).
+- Table-access rate-limit settings are `TABLE_ACCESS_*`.
+- ZarinPal configuration uses `ZARINPAL_SANDBOX`, `ZARINPAL_MERCHANT_ID`, `ZARINPAL_TIMEOUT_SECONDS`, optional API base URL, and StartPay base URL.
+- Internal amounts use whole Toman `Decimal`; ZarinPal receives Rial through the payment adapter (10 Rial per Toman).
 
-- `BASE_DIR`: The Backend directory.
-- `PROJECT_ROOT`: The repository root directory.
+## Security boundary
 
-This separation allows environment files to remain at the repository root while Django configuration files stay inside the Backend directory.
-
-## 5. Environment Variables
-
-Environment variables are loaded from the root `.env` file using `python-dotenv`.
-
-Example:
-
-```python
-load_dotenv(PROJECT_ROOT / ".env")
-```
-
-Sensitive values must not be hardcoded in source code.
-
-Important variables include:
-
-- `DJANGO_SECRET_KEY`
-- `DJANGO_DEBUG`
-- `DJANGO_ALLOWED_HOSTS`
-- `DB_NAME`
-- `DB_USER`
-- `DB_PASSWORD`
-- `DB_HOST`
-- `DB_PORT`
-
-The `.env` file must not be committed to Git. The `.env.example` file documents the required variables without exposing confidential values.
-
-## 6. Security Configuration
-
-Initial security-related settings include:
-
-- Loading `SECRET_KEY` from the environment.
-- Loading `DEBUG` from the environment.
-- Configuring `ALLOWED_HOSTS`.
-- Enabling Django security middleware.
-- Enabling CSRF middleware.
-- Restricting allowed CORS origins.
-
-These are initial configuration measures and do not replace a dedicated production security review.
-
-## 7. Database Configuration
-
-PostgreSQL has been selected as the project's relational database.
-
-The connection configuration is defined in Django's `DATABASES` setting, with credentials and connection parameters supplied through environment variables.
-
-At the time of writing, Django is configured for PostgreSQL, but the actual database connection and initial migrations are still pending.
-
-## 8. API and CORS Configuration
-
-Django REST Framework has been added to `INSTALLED_APPS`.
-
-CORS middleware is included to support communication between the React Frontend and Django Backend.
-
-Allowed origins must be configured through environment variables.
-
-## 9. Timezone Configuration
-
-The Django timezone is controlled through the `DJANGO_TIME_ZONE` environment variable.
-
-Timezone-aware datetime handling is enabled through `USE_TZ`.
-
-The restaurant's operational timezone will be defined as part of the Restaurant Settings module.
-
-## 10. Current Implementation Status
-
-| Item | Status |
-|---|---|
-| Django project creation | Completed |
-| Initial settings configuration | Completed |
-| Environment variable management | Completed |
-| PostgreSQL settings definition | Completed |
-| Actual PostgreSQL connection | Pending |
-| Database migrations | Pending |
-| API testing | Pending |
-
-## 11. Architectural Decision
-
-Django's main configuration is kept separate from business logic. Business-domain applications will be developed as independent Django apps within the Modular Monolith architecture.
+The Docker demo uses HTTP and `DJANGO_DEBUG=True`. Do not expose it directly to the internet. Production requires HTTPS, secure cookie flags, `DEBUG=False`, trusted host/origin settings, public callback URL, secret management, backups, monitoring and a deployment/security review.

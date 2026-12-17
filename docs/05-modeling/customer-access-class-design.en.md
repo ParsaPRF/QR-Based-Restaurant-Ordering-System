@@ -1,100 +1,37 @@
-# Customer Access Class Design
+# Customer Access Class Design — Current Implementation
 
-This module owns persistent customer identity and mobile-number verification through OTP.
+## `identity.User` — implemented
 
-## `Customer`
+Custom Django `AbstractUser` with:
 
-**Proposed conceptual fields**
-- `id: UUID`
-- `phone_number: string` — normalized and unique.
-- `is_phone_verified: boolean`
-- `is_active: boolean`
-- `created_at`, `updated_at`, `last_login_at: datetime | null`
+- `phone_number`: required, unique, validated E.164-style identifier; `USERNAME_FIELD`.
+- `phone_verified_at`: timestamp set after successful OTP verification.
+- `token_version`: integer generation used to invalidate previously issued JWTs.
+- Standard Django fields, groups, permissions, `is_staff`, and `is_superuser` remain available.
 
-**Behaviors**
-- `mark_phone_verified()`
-- `deactivate()` / `activate()`
-- `update_phone(new_phone)` with mandatory re-verification.
+## OTP challenge — Redis state, not a Django model
 
-The Customer account is created on the first successful verification. On later sign-ins, the existing Customer is retrieved. A temporary Guest account is not the basis for order history.
+The Customer Auth services generate a six-digit cryptographically random OTP. Only a keyed HMAC digest is stored in Redis, with a 120-second TTL. Verification is single-use and atomic through a Redis Lua script. Maximum verification attempts per challenge: 5.
 
-## `OTPChallenge`
+Rate limits: 5 requests per phone per 15-minute fixed window; 50 per IP per 15-minute fixed window; 60-second phone cooldown. Redis server time is used for fixed-window calculation. Redis unavailability fails closed.
 
-**Proposed conceptual fields**
-- `id: UUID`
-- `phone_number: string`
-- `code_digest: string` — if the code is stored, keep a hash/digest instead of the raw OTP.
-- `purpose: enum` (sign-in/number verification in the MVP)
-- `status: PENDING | VERIFIED | EXPIRED | LOCKED`
-- `expires_at: datetime`
-- `attempt_count: integer`
-- `resend_count: integer`
-- `provider_reference: string | null`
-- `created_at`, `verified_at: datetime | null`
+## JWT session lifecycle — implemented
 
-**Behaviors**
-- `issue()`
-- `verify(submitted_code)`
-- `is_expired(now)`
-- `increment_attempt()`
-- `mark_verified()`
-- `expire()` / `lock()`
+- Access token lifetime: 10 minutes; kept in frontend memory only.
+- Refresh token lifetime: 7 days; sent in an HttpOnly cookie.
+- Refresh rotation and SimpleJWT blacklist are enabled.
+- Both token types carry the user's `token_version`.
+- `RevocationAwareJWTAuthentication` checks JTI revocation and token version.
+- Current-device logout revokes the presented access JTI and blacklists a valid refresh token belonging to the same user.
+- Logout-all increments `token_version` and invalidates prior sessions.
+- CSRF token is retrieved from the CSRF endpoint and sent in `X-CSRFToken` for auth POST requests.
 
-**Security note:** OTP length, validity period, maximum attempts, maximum sends, and resend cooldown do not yet have final values. They must be configurable and selected based on risk and provider capabilities.
+## Table session is a separate context
 
-## `VerifiedPhoneClaim`
+`tables.TableSession` identifies the active table context. It has a token digest, active/expired/revoked status, expiry, and optional customer relation. The raw token is held in frontend `sessionStorage` and sent in `X-Table-Session`. OTP verification attaches the customer to the session. A session attached to another customer cannot be reassigned.
 
-This concept represents a successful verification result and does not necessarily require a separate table. It may be created as a result/value object by the OTP service and used by Customer Access to create or retrieve the Customer.
+## Remaining gaps
 
-## Relationships
-
-- A Customer may have multiple historical `OTPChallenge` records.
-- The normalized mobile number must be unique.
-- An Order belongs to a Customer; order history and ownership are enforced through this relationship.
-
-```mermaid
-classDiagram
-    class Customer {
-      UUID id
-      string phone_number
-      bool is_phone_verified
-      bool is_active
-      datetime last_login_at
-      mark_phone_verified()
-      update_phone()
-      deactivate()
-    }
-    class OTPChallenge {
-      UUID id
-      string phone_number
-      string code_digest
-      string purpose
-      string status
-      datetime expires_at
-      int attempt_count
-      int resend_count
-      verify()
-      is_expired()
-      mark_verified()
-      lock()
-    }
-    Customer "1" --> "0..*" OTPChallenge : identity history
-```
-
-
-## Implemented Authentication Decisions
-
-- Customer authentication is passwordless and phone-number based. Each user has a unique phone number.
-- OTP codes contain 6 digits, expire after 120 seconds, and allow up to 5 verification attempts.
-- OTP resend cooldown is 60 seconds.
-- OTP request limits are 5 requests per phone number and 50 requests per IP address within 15 minutes.
-- Successful verification issues an Access Token and an HttpOnly Refresh Token cookie.
-- Access Token lifetime is 10 minutes; Refresh Token lifetime is 7 days.
-- Refresh Token rotation and blacklist are enabled.
-- Both token types include `token_version` to support invalidation across devices.
-- Current-device logout revokes the current Access Token and its matching Refresh Token.
-- Logout-all increments `token_version` to invalidate all previously issued tokens.
-
-## Remaining Open Decisions
-
-- Final policy and workflow for changing a customer's registered phone number.
+- OTP challenges and resend/rate-limit state are not persisted as relational audit records.
+- Customer logout backend APIs exist, but no customer logout control was found in the current UI.
+- Staff uses the same OTP flow; role-specific authentication and fine-grained permissions are not implemented.

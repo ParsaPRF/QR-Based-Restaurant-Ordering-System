@@ -1,231 +1,63 @@
-# Project Structure
+# Project Structure — Current and Planned
 
-This document defines the current and target project structures.
+This document distinguishes paths that exist today from future modules. The repository tree is the source of truth for current files.
 
-The target structure may evolve during development, but changes must preserve module responsibility boundaries and the Modular Monolith architecture.
-
-To avoid ambiguity, the implementation status of each part is explicitly described.
-
-## 1. Current Backend Structure
-
-The current Backend structure reflects the implemented files:
+## Current repository layout
 
 ```text
-backend/
-├── apps/
-│   ├── __init__.py
-│   └── identity/
-│       ├── __init__.py
-│       ├── admin.py
-│       ├── apps.py
-│       ├── managers.py
-│       ├── migrations/
-│       ├── models.py
-│       ├── tests.py
-│       └── validators.py
-├── config/
-│   ├── __init__.py
-│   ├── asgi.py
-│   ├── settings.py
-│   ├── urls.py
-│   └── wsgi.py
-├── manage.py
-└── requirements.txt
-```
-
-**Current status:**
-
-- `identity` has been implemented and owns the shared `User` model.
-- Django settings are currently maintained in a single `settings.py` file.
-- `customer_auth` has not been created yet.
-- Other domain applications will be introduced during subsequent development stages.
-- Python dependencies are maintained in `requirements.txt`.
-
-## 2. Target Backend Structure
-
-The proposed structure for the completed Backend:
-
-```text
-backend/
-├── apps/
-│   ├── __init__.py
-│   │
-│   ├── identity/
-│   │   ├── migrations/
-│   │   ├── admin.py
-│   │   ├── apps.py
-│   │   ├── managers.py
-│   │   ├── models.py
-│   │   ├── tests.py
-│   │   └── validators.py
-│   │
-│   ├── customer_auth/
-│   │   ├── migrations/
-│   │   ├── apps.py
-│   │   ├── services.py
-│   │   ├── views.py
-│   │   ├── urls.py
-│   │   ├── serializers.py
-│   │   └── tests/
-│   │
-│   ├── staff_access/
-│   ├── catalog/
-│   ├── tables/
-│   ├── restaurant_settings/
-│   ├── orders/
-│   ├── payments/
-│   └── notifications/
-│
-├── config/
-│   ├── __init__.py
-│   ├── asgi.py
-│   ├── settings.py
-│   ├── urls.py
-│   └── wsgi.py
-│
-├── tests/
-├── manage.py
-└── requirements.txt
-```
-
-This is a target structure. Not all listed directories and files are required to exist in the current implementation.
-
-### Backend Organization Rules
-
-- Each Django App has a defined domain responsibility.
-- Each App owns the models and data rules of its domain.
-- Communication between modules should use clearly defined interfaces and services.
-- Core business logic must not exist exclusively inside Views or Serializers.
-- Complex application logic may be placed in `services.py` or an appropriate internal structure within its App.
-- `common` should only be introduced when genuinely shared capabilities exist; it must not become a container for unrelated logic.
-- The shared User model is defined only in `identity`.
-- Customer Auth must not introduce a separate User model.
-- Temporary OTP state is stored in Redis; no corresponding PostgreSQL ORM model is introduced.
-
-### Application Responsibilities
-
-| Django App | Responsibility |
-|---|---|
-| `identity` | Shared user identity and User model |
-| `customer_auth` | Customer OTP authentication workflow |
-| `staff_access` | Staff access control |
-| `catalog` | Categories, foods, and add-ons |
-| `tables` | Restaurant tables and QR |
-| `restaurant_settings` | Restaurant settings and business hours |
-| `orders` | Orders and item statuses |
-| `payments` | Transactions and refunds |
-| `notifications` | Message delivery and delivery outcomes |
-
-## 3. Frontend Structure
-
-The target Frontend structure follows Feature Organization:
-
-```text
-frontend/
-├── public/
-├── src/
-│   ├── app/
-│   │   ├── router/
-│   │   └── providers/
-│   │
-│   ├── features/
-│   │   ├── customer-auth/
-│   │   ├── catalog/
-│   │   ├── cart/
-│   │   ├── checkout/
-│   │   ├── orders/
-│   │   ├── kitchen/
-│   │   └── management/
-│   │
-│   ├── shared/
-│   │   ├── components/
-│   │   ├── hooks/
-│   │   └── utilities/
-│   │
-│   └── services/
-│       └── api/
-│
-├── package.json
-└── vite.config.js
-```
-
-### Frontend Rules
-
-- The main organization principle is feature-based, not merely file-type-based.
-- `features` contains independent user-interface capabilities.
-- `shared` contains genuinely reusable components and utilities.
-- Backend communication is handled through an API Client.
-- Server State may be managed with TanStack Query.
-- Temporary cart-selection state is managed in React.
-- Kitchen and Management are frontend functional areas and do not necessarily require separate projects.
-
-## 4. Infrastructure Structure
-
-The current Docker infrastructure structure:
-
-```text
-infra/
-└── docker/
-    └── compose.yaml
-```
-
-PostgreSQL is currently defined in the Compose file.
-
-The target infrastructure structure:
-
-```text
-infra/
-├── docker/
-│   └── compose.yaml
-└── scripts/
-```
-
-Required infrastructure services:
-
-| Service | Responsibility | Status |
-|---|---|---|
-| PostgreSQL | Persistent data storage | Selected and running |
-| Redis | Temporary OTP state and rate limiting | Selected; not yet added to Compose |
-| Backend | Django and DRF execution | Under development |
-| Frontend | React and Vite execution | Under development |
-
-Redis is an infrastructure service. It must not be represented as a Django App or a domain module under `backend/apps/`.
-
-In the development environment, local service access must be restricted and secured through appropriate network configuration.
-
-## 5. Other Project Directories
-
-```text
-project-root/
+.
 ├── backend/
+│   ├── apps/
+│   │   ├── identity/
+│   │   ├── customer_auth/
+│   │   ├── catalog/
+│   │   ├── tables/
+│   │   ├── restaurant_settings/
+│   │   ├── orders/
+│   │   └── payments/
+│   ├── config/
+│   ├── tests/
+│   ├── Dockerfile
+│   ├── manage.py
+│   └── requirements.txt
 ├── frontend/
-├── infra/
-├── tests/
-│   ├── integration/
-│   └── e2e/
-├── scripts/
+│   ├── src/app/
+│   ├── src/features/
+│   ├── src/shared/
+│   ├── Dockerfile
+│   └── nginx.conf
+├── infra/docker/compose.yaml
 ├── docs/
-├── .env
 ├── .env.example
-├── .gitignore
-├── .dockerignore
-└── README.md
+└── .env.docker.example
 ```
 
-- `tests/`: Integration and End-to-End tests that are not limited to a single App's internal structure.
-- `scripts/`: Development and operational helper scripts.
-- `docs/`: Requirements, architecture, design, and decision documentation.
-- `.env`: Local environment configuration and secrets; it must not be committed to Git.
-- `.env.example`: Example environment variables without confidential values.
+## Backend app ownership
 
-## 6. Project Structure Principles
+| App | Current responsibility |
+|---|---|
+| `identity` | Shared custom Django User |
+| `customer_auth` | OTP, SMS dispatch, Redis rate limits, JWT lifecycle and revocation |
+| `catalog` | Category, MenuItem, Addon, MenuItemAddon, public menu |
+| `tables` | RestaurantTable, TableSession, QR/manual access |
+| `restaurant_settings` | Singleton operating hours/timezone/order intake |
+| `orders` | Order/OrderItem/OrderItemAddon, Checkout, customer/kitchen APIs |
+| `payments` | Payment, PaymentAttempt, ZarinPal adapter |
 
-1. The directory structure must reflect actual responsibilities, not merely introduce folders for visual organization.
+There is no `staff_access` or `notifications` Django app in the current repository. Those concepts are currently implemented minimally through Django `is_staff` and the SMS service in `customer_auth`.
 
-2. Every Django App must have a clear responsibility boundary.
+## Frontend features
 
-3. Shared infrastructure such as Redis and PostgreSQL must not be confused with domain modules.
+Actual folders include `authentication`, `catalog`, `customer`, `cart`, `checkout`, `orders`, `staff`, and `management`. The management routes currently render placeholder pages; they are not a functional React admin panel.
 
-4. The current implementation and target structure must remain distinguishable in documentation.
+## Infrastructure
 
-5. Proposed directories and files should be introduced when the corresponding feature enters implementation, rather than being created solely to match the document.
+`infra/docker/compose.yaml` currently defines four services: `db`, `redis`, `backend`, and `frontend`. Named volumes persist PostgreSQL data, uploaded media, and collected static files. Redis is ephemeral and intentionally has persistence disabled. Nginx serves the frontend and proxies `/api/` and `/admin/` to Django.
+
+## Future modules (not current folders)
+
+- `staff_access`: only if a real role/permission domain model is required beyond `is_staff`/Django Groups.
+- `notifications`: only if delivery history, templates, retries, and non-OTP messages are added.
+- Cancellation/Refund domain models and APIs: required before those workflows are advertised as implemented.
+
+Do not create empty folders just to match a conceptual target diagram. Add a module when implementation starts and update this document in the same change.

@@ -1,99 +1,96 @@
-# راهنمای Patch تکمیل MVP
+# راهنمای اجرای Demo و آزمون End-to-End MVP
 
-این Patch برای نسخه `eb4c5d7232d6746d1246b9632b2e6f190e9dc49d` از شاخه `main` ساخته شده است.
+این راهنما برای کد موجود در `main` تهیه شده است. دیگر نیازی به ZIP یا Patch قدیمی `qr-restaurant-mvp-patch` نیست.
 
-## قابلیت‌های اضافه‌شده
+## ۱. پیش‌نیاز و Environment
 
-- اتصال Backend به REST API v4 زرین‌پال با پشتیبانی Sandbox و Production از طریق تنظیمات.
-- ساخت PaymentAttempt، ثبت Authority و Verify سمت سرور؛ برگشت مرورگر به‌تنهایی پرداخت را موفق نمی‌کند.
-- تبدیل مبلغ داخلی تومان به ریال در مرز درگاه (ضریب ۱۰).
-- انتقال Order به صف آشپزخانه فقط بعد از Verify موفق زرین‌پال (کدهای ۱۰۰ و ۱۰۱).
-- تاریخچه و جزئیات سفارش مشتری.
-- وضعیت مستقل `OrderItem` و API صف آشپزخانه با دسترسی `is_staff`.
-- صفحات Frontend برای Checkout، نتیجه پرداخت، سفارش‌های مشتری و آشپزخانه.
-- تمدید Access Token از طریق Refresh Cookie برای صفحات پس از برگشت از درگاه.
-
-## اعمال Patch
-
-۱. ابتدا در ریشه پروژه یک Branch بساز و مطمئن شو Working Tree تمیز است:
+از ریشه مخزن:
 
 ```powershell
-git switch main
-git pull --ff-only origin main
-git switch -c feature/mvp-completion
+Copy-Item .env.docker.example .env.docker
 ```
 
-۲. فایل ZIP را در ریشه پروژه Extract کن. باید پوشه `qr-restaurant-mvp-patch` کنار `backend` و `frontend` قرار بگیرد.
+Secretهای `DJANGO_SECRET_KEY`، `JWT_SIGNING_KEY`، `OTP_DIGEST_SECRET`، `OTP_IDENTIFIER_SECRET` و `DB_PASSWORD` را با مقدارهای تصادفی جایگزین کن. برای Demo محلی `SMS_PROVIDER=console` و `ZARINPAL_SANDBOX=True` را حفظ کن.
 
-۳. از ریشه پروژه اجرا کن:
+## ۲. اجرای Compose و بررسی سلامت
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\qr-restaurant-mvp-patch\apply-patch.ps1
+docker compose --env-file .env.docker -f infra/docker/compose.yaml config
+docker compose --env-file .env.docker -f infra/docker/compose.yaml up -d --build
+docker compose --env-file .env.docker -f infra/docker/compose.yaml ps
 ```
 
-اسکریپت پیش از جایگزینی یا ویرایش فایل‌های موجود، از آن‌ها در `.patch-backups` نسخه پشتیبان می‌گیرد. Header جدید `Idempotency-Key` نیز به CORS مجاز اضافه می‌شود و وضعیت Order/Payment از فرم‌های Admin فقط‌خواندنی خواهد بود.
+صبر کن `db`، `redis` و `backend` سالم باشند. Backend هنگام Startup، Migration و جمع‌آوری Static را انجام می‌دهد.
 
-## تنظیم زرین‌پال Sandbox
-
-در فایل `.env` ریشه پروژه این مقادیر را اضافه/بررسی کن. Merchant ID را از پنل Sandbox خودت بردار؛ آن را در Git یا گفتگو قرار نده:
-
-```dotenv
-ZARINPAL_SANDBOX=True
-ZARINPAL_MERCHANT_ID=YOUR_SANDBOX_MERCHANT_ID
-ZARINPAL_TIMEOUT_SECONDS=15
-FRONTEND_BASE_URL=http://localhost:5173
-```
-
-اگر قبلاً از متغیرهای `MERCHANT` و `SANDBOX` استفاده می‌کردی، Backend جدید آن‌ها را به‌عنوان fallback می‌خواند؛ با این حال نام‌های جدید بالا را ترجیح بده.
-
-Sandbox API v4:
-
-- Request: `https://sandbox.zarinpal.com/pg/v4/payment/request.json`
-- Verify: `https://sandbox.zarinpal.com/pg/v4/payment/verify.json`
-- StartPay: `https://sandbox.zarinpal.com/pg/StartPay/{authority}`
-
-مبالغ پروژه در تومان‌اند و به ریال تبدیل می‌شوند. کد `100` در Verify به معنی تأیید جدید و `101` به معنی تراکنش قبلاً تأییدشده است. هر دو فقط پس از Verify سمت سرور پذیرفته می‌شوند.
-
-برای callback محلی، مرورگری که پرداخت را انجام می‌دهد باید بتواند به `http://127.0.0.1:8000` یا آدرسی که Backend روی آن اجرا می‌شود دسترسی داشته باشد. برای تست از دستگاه دیگر، باید Backend با URL عمومی/تونل در دسترس باشد و `FRONTEND_BASE_URL` و Callback بر همان مبنا تنظیم شوند.
-
-## Migration و آزمون
-
-از ریشه پروژه:
+## ۳. ایجاد داده و مدیر
 
 ```powershell
-python backend/manage.py check
-python backend/manage.py makemigrations --check --dry-run
-python backend/manage.py migrate --plan
-python backend/manage.py migrate
-python backend/manage.py test apps.orders apps.payments apps.restaurant_settings apps.customer_auth apps.tables apps.catalog --verbosity 1
+docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py seed_demo_data
+docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py createsuperuser
 ```
 
-سپس Frontend:
+Seed میزهای ۱ تا ۸ و کد دسترسی `123456` را ایجاد می‌کند. در Django Admin یک Category و MenuItem بررسی/ایجاد کن و تصویر غذا را بارگذاری کن. در `Restaurant Settings` مطمئن شو `orders_enabled` روشن است و ساعت محلی داخل بازه مجاز باشد.
+
+## ۴. آماده‌سازی QR میز
+
+۱. وارد `http://localhost:8080/admin/` شو.
+۲. بخش Restaurant Tables را باز کن و دقیقاً یک میز را انتخاب کن.
+۳. Action با عنوان `Rotate QR token for one selected table` را اجرا کن.
+۴. PNG را دانلود و با دستگاه مشتری آزمایش کن.
+
+برای گوشی، قبل از ساخت QR مقدار `FRONTEND_BASE_URL` را روی آدرس LAN قابل دسترسی از گوشی تنظیم کن؛ `localhost` گوشی به کامپیوتر میزبان اشاره نمی‌کند. پس از تغییر Env، Backend را Recreate کن.
+
+## ۵. آزمون OTP و سفارش
+
+در ترمینال جداگانه:
+
+```powershell
+docker compose --env-file .env.docker -f infra/docker/compose.yaml logs -f backend
+```
+
+در مرورگر منو را باز کن، میز را با QR یا شماره/کد دستی شناسایی کن، یک غذا و افزودنی اختیاری به Cart اضافه کن و Checkout کن. OTP در خروجی Backend چاپ می‌شود؛ آن را در صفحه ورود وارد کن. پس از OTP، نشست مشتری به TableSession متصل می‌شود.
+
+برای آزمون رفع باگ نشست:
+
+- یک سفارش ثبت کن و پرداخت Sandbox را کامل کن.
+- سفارش دوم را در همان مرورگر ایجاد کن؛ نباید OTP دوباره درخواست شود.
+- صفحه را Reload کن و مسیر سفارش را ادامه بده؛ Refresh Cookie باید نشست مشتری را بازیابی کند، تا وقتی Refresh Token معتبر است.
+- بعد از انقضا/ابطال واقعی نشست، ورود مجدد باید لازم باشد.
+
+## ۶. پرداخت Sandbox
+
+در `.env.docker` مقدار `ZARINPAL_SANDBOX=True` و Merchant ID معتبر Sandbox قرار بده. سپس پرداخت را انجام بده. تنها Verify سمت Backend می‌تواند Payment را موفق کند و سفارش را وارد صف آشپزخانه کند. Cancel/Return ناموفق یا نتیجه نامعلوم نباید به‌عنوان پرداخت موفق تلقی شود.
+
+**توجه:** Mock tests آزمون واقعی حساب Sandbox نیستند. پیش از Demo بیرونی، تراکنش موفق و لغوشده را با اعتبارنامه واقعی Sandbox جداگانه بررسی کن.
+
+## ۷. آزمون آشپزخانه
+
+در Django Admin برای حساب کارکنان `is_staff=True` قرار بده. با همان شماره از `/staff/login` و OTP وارد شو. صف در `/staff/orders` هر ۵ ثانیه تازه می‌شود. وضعیت هر آیتم را به ترتیب `IN_PREPARATION` و `READY` تغییر بده. پس از READY شدن تمام آیتم‌ها، عملیات تکمیل Order را انجام بده.
+
+در پیاده‌سازی فعلی `is_staff` مرز دسترسی است؛ نقش مجزای Kitchen Staff و Manager هنوز وجود ندارد.
+
+## ۸. تست‌های خودکار
+
+Full Backend Suite:
+
+```powershell
+docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py test
+```
+
+Frontend:
 
 ```powershell
 cd frontend
+npm ci
 npm run lint
 npm run build
 ```
 
-## ساخت حساب آشپزخانه
+## ۹. چیزهایی که این Demo پوشش نمی‌دهد
 
-در Django Admin یک حساب کاربری موجود را باز کن و `is_staff=True` کن. سپس همان شماره را از مسیر `/staff/login` با OTP تأیید کن. حساب مشتری عادی به API آشپزخانه دسترسی ندارد.
-
-## سناریوی پذیرش Sandbox
-
-۱. در Django Admin یک Category، Food و در صورت نیاز Add-on بساز و یک Table فعال با QR یا کد دسترسی ایجاد کن.
-۲. در Restaurant Settings گزینه `orders_enabled` را فعال کن و بازه ساعت کاری را طوری بگذار که زمان فعلی داخل آن باشد.
-۳. Frontend را باز کن، منو را ببین، میز را با QR/کد دستی شناسایی کن و با شماره مشتری OTP بگیر.
-۴. غذا را به سبد اضافه کن و Checkout را انجام بده؛ باید به صفحه Sandbox زرین‌پال هدایت شوی.
-۵. پرداخت آزمایشی را کامل کن. فقط پس از callback و Verify موفق باید سفارش در `/staff/orders` نمایش داده شود.
-۶. با حساب `is_staff` وضعیت هر آیتم را به `IN_PREPARATION` و سپس `READY` تغییر بده؛ سفارش پس از آماده‌شدن تمام آیتم‌ها `READY` می‌شود.
-۷. با انتخاب «تحویل به مشتری» وضعیت سفارش `COMPLETED` می‌شود و مشتری تغییر وضعیت را در `/orders/{id}` می‌بیند.
-۸. پرداخت را لغو کن و مطمئن شو سفارش وارد صف آشپزخانه نمی‌شود.
-
-## محدودیت‌های باقی‌مانده
-
-- این Patch جریان اصلی Demo را کامل می‌کند؛ Refund خودکار، درخواست/بررسی لغو، نقش‌های تفصیلی کارکنان، اعلان پیامکی سفارش، Deployment و تست واقعی روی حساب Sandbox همچنان نیاز به بررسی محیط مقصد دارند.
-- `is_staff` دسترسی ساده MVP به صف آشپزخانه است، نه سیستم Role/Permission چندسطحی.
-- برای Production باید دامنه و HTTPS واقعی، Callback عمومی و Merchant ID عملیاتی تنظیم شوند.
-- قبل از تحویل، سناریوی پرداخت موفق و لغوشده را واقعاً در Sandbox اجرا کن؛ تست‌های Mock جای این آزمون واقعی را نمی‌گیرند.
+- درخواست و بررسی لغو سفارش و Refund.
+- انقضای خودکار Orderهای `PENDING_PAYMENT`.
+- Permissionهای تفصیلی کارکنان.
+- پنل React مدیریت؛ از Django Admin استفاده می‌شود.
+- آزمون واقعی SMS کاوه‌نگار با حساب فعال، مگر آنکه Provider و Template معتبر تنظیم شده باشند.
+- Deployment امن Production.

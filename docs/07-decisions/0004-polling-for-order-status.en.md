@@ -1,23 +1,15 @@
 # ADR-0004: Use Polling for Order Status in the MVP
 
-- **Status:** Proposed
+- **Status:** Accepted and implemented
+- **Date:** 2026-12-17 (status updated)
 
-## Context
+## Decision
 
-Customers must be able to see item statuses. The MVP has no confirmed requirement for sub-second real-time updates.
-
-## Options
-
-- REST Polling.
-- WebSocket.
-- Server-Sent Events.
-
-## Proposal
-
-Use controlled Polling in the MVP. Add WebSocket/SSE only if an operational need is demonstrated and a new decision is recorded.
+Use REST polling for customer order details and the kitchen queue in the MVP. The current frontend pages refresh at a 5-second interval.
 
 ## Consequences
 
-- Implementation is simpler.
-- Display latency depends on the polling interval.
-- The implementation must define the interval, backoff, pause behavior for inactive pages, and prevention of overlapping requests.
+- Simpler than operating WebSocket/SSE infrastructure.
+- Status freshness is bounded by the polling interval.
+- The current pages clear their intervals on unmount; future optimization should pause polling when the page is hidden and prevent overlapping requests.
+- Introduce WebSocket/SSE only after measuring a real operational need and recording a new ADR.

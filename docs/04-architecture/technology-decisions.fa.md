@@ -1,120 +1,45 @@
-# تصمیم‌های فناوری (Technology Decisions)
+# تصمیم‌های فناوری — مبنای فعلی
 
-## ۱. پشته فناوری انتخاب‌شده برای MVP
+| موضوع | تصمیم / پیاده‌سازی فعلی |
+|---|---|
+| معماری | Modular Monolith با یک Backend جنگو |
+| Frontend | React 19 + Vite 8 + React Router |
+| Backend | Python 3.13 + Django 5.2.20 + DRF 3.18.3 |
+| دیتابیس | PostgreSQL 17 |
+| وضعیت موقت | Redis 8 برای OTP و Rate Limiting |
+| API | REST/JSON نسخه‌دار زیر مسیر `/api/v1/` |
+| احراز مشتری | OTP موبایل، User سفارشی، JWT Access و Refresh Cookie از نوع HttpOnly |
+| سیاست Token | Access ده دقیقه، Refresh هفت روز، Rotation، Blacklist، بررسی Token Version و ابطال JTI برای Access |
+| CSRF | CSRF Cookie/Token برای درخواست‌های POST احراز هویت همراه Cookie |
+| دسترسی کارکنان | همان جریان OTP موبایل، سپس کنترل `is_staff`؛ نقش‌های تفصیلی برای آینده‌اند |
+| وضعیت سفارش | REST Polling؛ صفحات فعلی مشتری و آشپزخانه هر پنج ثانیه Poll می‌کنند |
+| SMS | آداپتور Kavenegar Verify Lookup؛ Docker Demo به‌صورت پیش‌فرض Console است |
+| پرداخت | آداپتور ZarinPal REST API v4 با تنظیمات Sandbox/Production |
+| زیرساخت | Docker Compose شامل PostgreSQL، Redis، Backend و Frontend با Nginx |
 
-| لایه | فناوری | مسئولیت و دلیل انتخاب |
-|---|---|---|
-| Frontend | React + Vite | ساخت رابط مشتری و پنل‌های کارکنان به‌صورت وب واکنش‌گرا |
-| Backend | Django + Django REST Framework | توسعه API، مدیریت مدل‌ها و اجرای منطق کسب‌وکار |
-| Primary Database | PostgreSQL | نگهداری دائمی داده‌های رابطه‌ای و تراکنشی |
-| Temporary State Store | Redis | نگهداری موقت OTP و اجرای Rate Limiting |
-| API | REST/JSON | قرارداد ارتباطی Frontend و Backend |
-| Order Status Updates | Polling | به‌روزرسانی وضعیت سفارش در MVP |
-| Local Infrastructure | Docker Compose | اجرای تکرارپذیر سرویس‌های موردنیاز توسعه |
+## سیاست OTP
 
-## ۲. مسئولیت PostgreSQL و Redis
+- OTP شش‌رقمی با مولد رمزنگاری‌شده.
+- TTL Challenge برابر ۱۲۰ ثانیه.
+- مصرف یک‌باره و حداکثر پنج تلاش اعتبارسنجی.
+- Cooldown ارسال مجدد برابر ۶۰ ثانیه.
+- محدودیت هر شماره: پنج درخواست در ۱۵ دقیقه.
+- محدودیت هر IP: پنجاه درخواست در ۱۵ دقیقه.
+- Lua Scriptهای Redis، Verify و Rate Limit را اتمیک می‌کنند؛ قطع Redis باعث توقف امن جریان می‌شود.
 
-### PostgreSQL
+## سیاست مالی
 
-PostgreSQL پایگاه داده اصلی سیستم و منبع معتبر اطلاعات دائمی است.
+تمام مبالغ داخلی تومان صحیح و با Decimal ذخیره/محاسبه می‌شوند. آداپتور زرین‌پال تبدیل تومان به ریال را در مرز Provider انجام می‌دهد. هر Order یک Payment منطقی دارد و Retryها در PaymentAttempt ثبت می‌شوند.
 
-داده‌های زیر در PostgreSQL نگهداری می‌شوند:
+## تصمیم‌های باز و کارهای آینده
 
-- User و اطلاعات هویتی
-- اطلاعات Catalog و منو
-- میزها و شناسه‌های QR
-- سفارش‌ها و آیتم‌های سفارش
-- تراکنش‌ها و Refundها
-- سوابق و نتایج ارسال پیام‌ها
+- چرخه لغو و Refund، API بازپرداخت Provider و Audit History.
+- سیاست انقضا/تطبیق Paymentهای معلق و نامعلوم.
+- نقش‌های کارکنان و Permissionهای حداقلی.
+- Background Job در صورت ایجاد نیاز واقعی زمان‌بندی/غیرهم‌زمان.
+- Observability، Backup، نگهداری داده، Deployment و تنظیمات امنیتی Production.
+- بررسی کفایت Polling در مقیاس مورد انتظار.
 
-### Redis
+## مواردی که دیگر تصمیم باز نیستند
 
-Redis به‌عنوان Temporary State Store برای اطلاعات موقت و عملیات سریع انتخاب شده است.
-
-موارد استفاده:
-
-- نگهداری موقت OTP Challengeها
-- نگهداری HMAC کد OTP
-- مدیریت تعداد تلاش‌های ناموفق
-- انقضای خودکار داده‌ها با TTL
-- کنترل فاصله درخواست مجدد OTP
-- اجرای Rate Limiting بر اساس شماره موبایل و IP
-
-Redis جایگزین PostgreSQL نیست و برای نگهداری اطلاعات دائمی کسب‌وکار استفاده نمی‌شود.
-
-### دلیل تفکیک Storageها
-
-اطلاعات OTP عمر کوتاهی دارند و پس از پایان اعتبار نیازی به نگهداری عملیاتی آن‌ها نیست.
-
-Redis امکان انقضای خودکار داده‌ها، دسترسی سریع و اجرای عملیات اتمیک را فراهم می‌کند.
-
-در مقابل، PostgreSQL برای نگهداری دائمی اطلاعات و حفظ یکپارچگی داده‌های رابطه‌ای استفاده می‌شود.
-
-## ۳. فناوری‌های احراز هویت
-
-### Identity
-
-مدل اصلی کاربران با استفاده از Custom User Model مبتنی بر Django AbstractUser پیاده‌سازی می‌شود.
-
-شماره موبایل شناسه اصلی کاربر است و به‌صورت اجباری، یکتا و در قالب E.164 ذخیره می‌شود.
-
-### Customer Auth
-
-احراز هویت مشتریان با شماره موبایل و OTP انجام خواهد شد.
-
-سیاست فعلی OTP:
-
-- طول کد: ۶ رقم
-- اعتبار: ۱۲۰ ثانیه
-- فاصله درخواست مجدد: ۶۰ ثانیه
-- حداکثر تلاش برای هر Challenge: پنج بار
-- روش ارسال: SMS
-
-وضعیت موقت OTP در Redis نگهداری می‌شود و پس از تأیید موفق، زمان تأیید شماره در PostgreSQL ثبت می‌شود.
-
-### Token Strategy
-
-روش صدور و تمدید Tokenهای مشتری و همچنین روش احراز هویت کارکنان هنوز باید در تصمیم معماری جداگانه نهایی شوند.
-
-انتخاب JWT، سیاست Refresh، مدیریت Tokenهای لغوشده و محل نگهداری Token در Frontend نباید بدون بررسی امنیتی قطعی شود.
-
-## ۴. فناوری‌های پیشنهادی یا تصمیم‌های باز
-
-- `TanStack Query` برای مدیریت Server State در React.
-- `Celery` برای Background Jobها، فقط در صورت اثبات نیاز.
-- `Celery Beat` برای Jobهای زمان‌بندی‌شده، در صورت نیاز.
-- `WebSocket` در صورت ناکافی بودن Polling برای نیازهای آینده.
-- ابزار OpenAPI برای مستندسازی قرارداد API.
-- انتخاب SMS Provider و Payment Gateway بر اساس مستندات رسمی و امکانات محیط آزمایشی.
-
-استفاده از Redis برای OTP به معنی انتخاب آن به‌عنوان Message Broker برای Celery نیست. این کاربرد به تصمیم جداگانه نیاز دارد.
-
-## ۵. چرا Microservices انتخاب نشده است؟
-
-در محدوده MVP، پیچیدگی عملیاتی و نیاز به استقرار مستقل ماژول‌ها توجیه کافی ندارد.
-
-بنابراین منطق هر حوزه در ماژول مستقل نگهداری می‌شود، اما همه آن‌ها در یک Backend مبتنی بر Modular Monolith اجرا خواهند شد.
-
-Redis نیز یک سرویس زیرساختی مشترک است و به معنی تبدیل Customer Auth به Microservice مستقل نیست.
-
-## ۶. ملاحظات اجرایی و امنیتی
-
-- نسخه Python، Django، DRF، PostgreSQL و Redis باید در فایل‌های وابستگی و زیرساخت مشخص و Pin شوند.
-- Secretهای Django، کلید HMAC و اطلاعات اتصال سرویس‌ها نباید وارد Git شوند.
-- Redis باید فقط از شبکه مورداعتماد قابل دسترسی باشد.
-- در صورت در دسترس نبودن Redis، احراز هویت OTP باید با خطای کنترل‌شده متوقف شود؛ نباید به PostgreSQL Fallback کند.
-- داده PostgreSQL باید در Volume پایدار نگهداری شود.
-- انقضای OTP باید بر اساس زمان معتبر سمت سرور و TTL اجرا شود.
-- Callback و عملیات مالی باید در Backend اعتبارسنجی و به‌صورت Idempotent مدیریت شوند.
-- انتخاب Provider پیامک و پرداخت باید با بررسی Sandbox، Verify، Callback و محدودیت‌های رسمی انجام شود.
-- تنظیمات Production برای Backup، High Availability، مانیتورینگ و امنیت باید جداگانه طراحی شوند.
-
-## ۷. ADRهای مرتبط
-
-- ADR-0001: Modular Monolith
-- ADR-0002: React + Django/DRF + PostgreSQL
-- ADR-0003: Successful Payment Before Kitchen Visibility
-- ADR-0005: Persistent Customer Account with OTP
-- ADR-0006: Toman as Internal Monetary Unit and Payment Gateway Adapter
-- ADR-0007: Custom User Model
-- ADR-0008: Redis for OTP and Rate Limiting
+استفاده Redis برای OTP به معنی تصمیم‌گیری درباره Celery Broker نیست. رفتار JWT/Refresh مشتری پیاده‌سازی شده و تصمیم باز محسوب نمی‌شود. کد درخواست/Verify زرین‌پال موجود است؛ اجرای واقعی با حساب Sandbox یک آزمون خارجی است، نه انتخاب Provider.

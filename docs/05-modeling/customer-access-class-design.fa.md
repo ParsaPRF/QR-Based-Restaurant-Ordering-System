@@ -1,99 +1,37 @@
-# طراحی کلاس‌های Customer Access
+# طراحی Customer Access — پیاده‌سازی فعلی
 
-این ماژول مشتری دائمی و فرایند احراز شماره موبایل با OTP را مالک است.
+## `identity.User` — پیاده‌سازی شده
 
-## Customer
+مدل سفارشی Django مبتنی بر `AbstractUser` با مشخصات زیر:
 
-**فیلدهای مفهومی پیشنهادی**
-- `id: UUID`
-- `phone_number: string` — مقدار Normalized و Unique
-- `is_phone_verified: boolean`
-- `is_active: boolean`
-- `created_at`, `updated_at`, `last_login_at: datetime | null`
+- `phone_number`: شماره اجباری و یکتا با اعتبارسنجی E.164؛ مقدار `USERNAME_FIELD`.
+- `phone_verified_at`: زمان تأیید موفق شماره با OTP.
+- `token_version`: نسل Token برای نامعتبرکردن JWTهای قبلی.
+- فیلدهای استاندارد Django، گروه‌ها، مجوزها، `is_staff` و `is_superuser` حفظ شده‌اند.
 
-**رفتارها**
-- `mark_phone_verified()`
-- `deactivate()` / `activate()`
-- `update_phone(new_phone)` با الزام Verify مجدد
+## OTP Challenge — وضعیت Redis، نه Django Model
 
-حساب Customer در اولین Verify موفق ایجاد می‌شود؛ Customer موجود در ورود بعدی بازیابی می‌شود. حساب Guest موقت مبنای تاریخچه نیست.
+سرویس Customer Auth یک OTP شش‌رقمی رمزنگاری‌شده می‌سازد. فقط HMAC Digest آن با TTL برابر ۱۲۰ ثانیه در Redis ذخیره می‌شود. Verify یک‌بارمصرف است و با Lua Script به‌صورت اتمیک انجام می‌شود. حداکثر تلاش هر Challenge برابر پنج بار است.
 
-## OTPChallenge
+محدودیت‌ها: پنج درخواست به‌ازای هر شماره در پنجره ثابت ۱۵ دقیقه‌ای؛ ۵۰ درخواست به‌ازای هر IP در همان بازه؛ Cooldown شماره برابر ۶۰ ثانیه. زمان Redis برای محاسبه پنجره استفاده می‌شود و در صورت قطع Redis، عملیات متوقف می‌شود.
 
-**فیلدهای مفهومی پیشنهادی**
-- `id: UUID`
-- `phone_number: string`
-- `code_digest: string` — در صورت ذخیره کد، Hash/Digest به‌جای OTP خام
-- `purpose: enum` (برای MVP ورود/تأیید شماره)
-- `status: PENDING | VERIFIED | EXPIRED | LOCKED`
-- `expires_at: datetime`
-- `attempt_count: integer`
-- `resend_count: integer`
-- `provider_reference: string | null`
-- `created_at`, `verified_at: datetime | null`
+## چرخه نشست JWT — پیاده‌سازی شده
 
-**رفتارها**
-- `issue()`
-- `verify(submitted_code)`
-- `is_expired(now)`
-- `increment_attempt()`
-- `mark_verified()`
-- `expire()` / `lock()`
+- عمر Access Token: ده دقیقه؛ فقط در حافظه Frontend نگهداری می‌شود.
+- عمر Refresh Token: هفت روز؛ در Cookie از نوع HttpOnly قرار می‌گیرد.
+- چرخش Refresh و Blacklist کتابخانه SimpleJWT فعال‌اند.
+- هر دو نوع Token شامل `token_version` کاربر هستند.
+- `RevocationAwareJWTAuthentication` ابطال JTI و تطبیق Token Version را بررسی می‌کند.
+- Logout دستگاه فعلی، JTI ارسالی را باطل و Refresh معتبر متعلق به همان User را Blacklist می‌کند.
+- Logout-all با افزایش `token_version` نشست‌های قبلی را نامعتبر می‌کند.
+- CSRF Token از Endpoint مربوط دریافت و در POSTهای احراز هویت با Header `X-CSRFToken` ارسال می‌شود.
 
-**نکته امنیتی:** طول OTP، مدت اعتبار، سقف تلاش، سقف ارسال و زمان انتظار ارسال مجدد هنوز مقدار قطعی ندارند. این‌ها باید Configuration باشند و بر اساس ریسک/Provider انتخاب شوند.
+## نشست میز، Context جداگانه است
 
-## VerifiedPhoneClaim
+`tables.TableSession` زمینه میز فعال را مشخص می‌کند. این مدل Digest Token، وضعیت Active/Expired/Revoked، زمان انقضا و رابطه اختیاری Customer دارد. Token خام در `sessionStorage` Frontend نگهداری و با Header `X-Table-Session` ارسال می‌شود. پس از OTP موفق، مشتری به نشست متصل می‌شود. نشست متصل به مشتری دیگر قابل واگذاری به فرد دیگری نیست.
 
-این مفهوم نتیجه معتبر Verify است و لزوماً نیازمند جدول مستقل نیست. می‌تواند در همان سرویس OTP به شکل نتیجه/Value Object تولید شود تا Customer Access با آن Customer را ایجاد یا بازیابی کند.
+## شکاف‌های باقی‌مانده
 
-## روابط
-
-- Customer می‌تواند چند OTPChallenge تاریخی داشته باشد.
-- شماره موبایل Normalized باید یکتا باشد.
-- Order به Customer وابسته است؛ History و مالکیت سفارش از همین رابطه کنترل می‌شود.
-
-```mermaid
-classDiagram
-    class Customer {
-      UUID id
-      string phone_number
-      bool is_phone_verified
-      bool is_active
-      datetime last_login_at
-      mark_phone_verified()
-      update_phone()
-      deactivate()
-    }
-    class OTPChallenge {
-      UUID id
-      string phone_number
-      string code_digest
-      string purpose
-      string status
-      datetime expires_at
-      int attempt_count
-      int resend_count
-      verify()
-      is_expired()
-      mark_verified()
-      lock()
-    }
-    Customer "1" --> "0..*" OTPChallenge : identity history
-```
-
-## تصمیم‌های پیاده‌سازی‌شده احراز هویت
-
-- احراز هویت مشتری Passwordless و مبتنی بر شماره تلفن است. شماره تلفن هر کاربر باید یکتا باشد.
-- کد OTP شش‌رقمی است، پس از ۱۲۰ ثانیه منقضی می‌شود و حداکثر ۵ تلاش برای اعتبارسنجی آن مجاز است.
-- فاصله زمانی درخواست مجدد OTP برابر ۶۰ ثانیه است.
-- محدودیت درخواست OTP برابر با ۵ درخواست برای هر شماره تلفن و ۵۰ درخواست برای هر IP در بازه ۱۵ دقیقه است.
-- پس از اعتبارسنجی موفق، Access Token صادر و Refresh Token در HttpOnly Cookie ذخیره می‌شود.
-- مدت اعتبار Access Token برابر ۱۰ دقیقه و Refresh Token برابر ۷ روز است.
-- چرخش Refresh Token و Blacklist کردن توکن قبلی فعال است.
-- هر دو نوع توکن دارای `token_version` هستند تا امکان باطل‌سازی نشست‌ها در تمام دستگاه‌ها فراهم شود.
-- خروج از دستگاه فعلی، Access Token و Refresh Token متناظر آن را باطل می‌کند.
-- خروج از تمام دستگاه‌ها با افزایش `token_version`، تمام توکن‌های قبلی کاربر را نامعتبر می‌کند.
-
-## تصمیم‌های باقی‌مانده
-
-- سیاست و فرایند نهایی تغییر شماره تلفن ثبت‌شده مشتری.
+- OTP Challenge و وضعیت Rate Limit به‌عنوان سوابق Audit رابطه‌ای ذخیره نمی‌شوند.
+- APIهای Backend برای Logout وجود دارند، اما کنترل خروج مشتری در UI فعلی مشاهده نشد.
+- کارکنان نیز از همان OTP استفاده می‌کنند؛ احراز هویت اختصاصی نقش و Permissionهای تفصیلی پیاده‌سازی نشده است.

@@ -1,4 +1,4 @@
-# Business Rules
+﻿# Business Rules
 
 These rules are independent of implementation details and must be enforced by the backend and automated tests.
 
@@ -30,11 +30,11 @@ These rules are independent of implementation details and must be enforced by th
 | BR-024 | No service fee is added in the MVP. | Confirmed |
 | BR-025 | SMS is required for OTP; a `READY` SMS notification is not required in the MVP. | Confirmed |
 | BR-026 | Kitchen sound alerts are not part of the MVP. | Confirmed |
-| BR-027 | The cart is primarily frontend state in the MVP; however, frontend prices and availability are never the backend's source of truth. | Proposed |
-| BR-028 | Payment callbacks or webhooks may arrive more than once; applying their results must be idempotent. | Proposed |
-| BR-029 | Raw OTP values must not be written to application logs or error reports. | Proposed |
+| BR-027 | The cart is primarily frontend state in the MVP; frontend prices and availability are never the backend source of truth. | Confirmed |
+| BR-028 | Payment callback processing must be idempotent when the provider sends duplicate returns. | Confirmed |
+| BR-029 | Production SMS delivery must not log raw OTP values; the local DEBUG-only Console provider may emit OTPs for manual demo testing. | Confirmed |
 | BR-030 | Business-hours timestamps are interpreted using the restaurant's configured time zone. | Confirmed |
-| BR-031 | Behavior for business hours that cross midnight has not been specified. | TBD |
+| BR-031 | Overnight business-hours windows are not supported in the MVP; opening time must be earlier than closing time. | Confirmed |
 | BR-032 | The validity period of an order in pending-payment state and the resource-release behavior have not been specified. | TBD |
 | BR-033 | The MVP supports full refunds only; each Payment may have at most one Refund, equal to `Payment.amount`. | Confirmed |
 | BR-034 | Toman is the internal unit for all amounts; amounts must be whole, non-negative, and contain no fractional Toman. | Confirmed |

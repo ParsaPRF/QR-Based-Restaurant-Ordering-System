@@ -1,96 +1,44 @@
-# نمودارهای کلاس (Class Diagrams)
+# نمودار کلاس — هسته پیاده‌سازی‌شده و مفهوم‌های آینده
 
-این سند نمای یکپارچه اولیه از مدل‌ها را نشان می‌دهد. نمودارها برای درک Domain هستند و هنوز معادل Schema نهایی Django نیستند.
+این نمودارها نماهای مفهومی‌اند. نمایش یک کلاس در بخش مفهوم‌های آینده، به معنی وجود Django Model یا جدول دیتابیس نیست.
 
-## ۱. نمودار یکپارچه دامنه
+## کلاس‌های هسته پیاده‌سازی‌شده
 
 ```mermaid
 classDiagram
-    class StaffUser
-    class Role
-    class Permission
-    class Customer
-    class OTPChallenge
+    class User {
+      phone_number
+      phone_verified_at
+      token_version
+    }
     class Category
-    class Food
-    class AddOn
-    class FoodAddOn
+    class MenuItem
+    class Addon
+    class MenuItemAddon
     class RestaurantTable
+    class TableSession
     class RestaurantSettings
     class Order
     class OrderItem
-    class OrderItemAddOn
-    class CancellationRequest
-    class OrderStatusHistory
-    class OrderItemStatusHistory
+    class OrderItemAddon
     class Payment
     class PaymentAttempt
-    class Refund
-    class Notification
-    class NotificationAttempt
-    class NotificationTemplate
-
-    StaffUser "*" -- "*" Role
-    Role "*" -- "*" Permission
-    Customer "0..1" --> "0..*" OTPChallenge
-    Category "1" --> "0..*" Food
-    Food "1" --> "0..*" FoodAddOn
-    AddOn "1" --> "0..*" FoodAddOn
-    Customer "1" --> "0..*" Order
-    RestaurantTable "1" --> "0..*" Order
+    class RevokedAccessToken
+    Category "1" --> "0..*" MenuItem
+    MenuItem "1" --> "0..*" MenuItemAddon
+    Addon "1" --> "0..*" MenuItemAddon
+    User "1" --> "0..*" Order
+    RestaurantTable "1" --> "0..*" TableSession
+    TableSession "1" --> "0..*" Order
     Order "1" --> "1..*" OrderItem
-    Food "1" --> "0..*" OrderItem
-    OrderItem "1" --> "0..*" OrderItemAddOn
-    Order "1" --> "0..*" CancellationRequest
-    Order "1" --> "0..*" OrderStatusHistory
-    OrderItem "1" --> "0..*" OrderItemStatusHistory
+    OrderItem "1" --> "0..*" OrderItemAddon
     Order "1" --> "1" Payment
     Payment "1" --> "0..*" PaymentAttempt
-    Payment "1" --> "0..1" Refund
-    CancellationRequest "1" --> "0..1" Refund
-    Notification "1" --> "0..*" NotificationAttempt
-    NotificationTemplate "1" --> "0..*" Notification
-    StaffUser --> OrderStatusHistory : changes
-    StaffUser --> OrderItemStatusHistory : changes
+    User "1" --> "0..*" RevokedAccessToken
 ```
 
-## ۲. نمای تفکیک مسئولیت ماژول‌ها
+## مفهوم‌های دامنه آینده (مدل فعلی نیستند)
 
-```mermaid
-flowchart TB
-    subgraph Access[Access]
-      SA[StaffUser / Role / Permission]
-      CA[Customer / OTPChallenge]
-    end
-    subgraph Catalog[Catalog]
-      CAT[Category / Food / AddOn / FoodAddOn]
-    end
-    subgraph Operations[Restaurant Operations]
-      T[RestaurantTable]
-      S[RestaurantSettings]
-    end
-    subgraph Core[Orders]
-      O[Order / OrderItem / OrderItemAddOn]
-      C[CancellationRequest / Histories]
-    end
-    subgraph Finance[Payments]
-      P[Payment / Attempt / Refund]
-    end
-    subgraph Messaging[Notifications]
-      N[Notification / Attempt / Template]
-    end
-    CA --> O
-    CAT --> O
-    T --> O
-    S --> O
-    O <--> P
-    CA --> N
-```
+`CancellationRequest`، `Refund`، `Role`/`Permission` تفصیلی کارکنان، `OrderStatusHistory`، `OrderItemStatusHistory`، `Notification`، `NotificationAttempt` و `NotificationTemplate` هنوز مفهومی‌اند. `OTPChallenge` در Redis نگهداری می‌شود، نه PostgreSQL.
 
-## ۳. نکات قبل از تبدیل به Django Models
-
-- هر ارتباط در نمودار را به ForeignKey/ManyToMany/UniqueConstraint متناظر تبدیل کنید.
-- هر Order دقیقاً یک Payment دارد؛ هر Payment می‌تواند چند PaymentAttempt داشته باشد. Retry در Attempt جدید ثبت می‌شود، نه Payment جدید.
-- StaffUser/Role/Permission ممکن است از سیستم مجوز Django استفاده کند؛ مدل سفارشی فقط در صورت نیاز واقعی ساخته شود.
-- مدل Notification و NotificationTemplate برای رشد آینده در نظر گرفته شده‌اند؛ اگر در اولین برش فقط OTP ارسال می‌شود، پیاده‌سازی می‌تواند حداقلی باشد.
-- VerifiedPhoneClaim الزاماً Entity/جدول جدا نیست؛ می‌تواند نتیجه/Value Object فرایند OTP باشد.
+فایل Modelها و Migrationهای Django مرجع Schema واقعی‌اند.
