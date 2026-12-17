@@ -131,6 +131,39 @@ export async function ensureAccessToken() {
   return accessToken || refreshAccessToken()
 }
 
+export async function getStaffProfile() {
+  let token = await ensureAccessToken()
+
+  const send = currentToken => fetch(
+    `${API_BASE_URL}/customer-auth/staff/me/`,
+    {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${currentToken}`,
+      },
+    },
+  )
+
+  let response = await send(token)
+
+  if (response.status === 401) {
+    token = await refreshAccessToken()
+    response = await send(token)
+  }
+
+  const data = await response.json().catch(() => ({}))
+
+  if (!response.ok) {
+    const error = new Error(
+      data.detail || 'دسترسی کارکنان تأیید نشد.',
+    )
+    error.status = response.status
+    throw error
+  }
+
+  return data
+}
+
 export async function attachCustomerToTableSession() {
   const { getTableSessionToken } = await import(
     '../../customer/services/tableService.js'

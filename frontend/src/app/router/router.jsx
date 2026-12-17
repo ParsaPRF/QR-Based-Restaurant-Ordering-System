@@ -20,6 +20,7 @@ import PaymentResultPage from '../../features/orders/pages/PaymentResultPage.jsx
 import KitchenOrdersPage from '../../features/orders/pages/KitchenOrdersPage.jsx'
 import StaffLoginPage from '../../features/staff/pages/StaffLoginPage.jsx'
 import PlaceholderPage from '../../shared/components/PlaceholderPage.jsx'
+import ServiceOrdersPage from '../../features/staff/pages/ServiceOrdersPage.jsx'
 
 export const router = createBrowserRouter([
   {
@@ -49,6 +50,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="orders" replace /> },
           { path: 'orders', Component: KitchenOrdersPage },
+          { path: 'service', Component: ServiceOrdersPage },
         ],
       },
       {

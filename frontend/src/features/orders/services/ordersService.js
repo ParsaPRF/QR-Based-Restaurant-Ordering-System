@@ -74,16 +74,20 @@ export function getKitchenOrders() {
   return apiRequest('/orders/kitchen/')
 }
 
+export function getServiceReadyOrders() {
+  return apiRequest('/orders/service/ready/')
+}
+
+export function deliverServiceOrder(orderId) {
+  return apiRequest(`/orders/service/orders/${orderId}/deliver/`, {
+    method: 'POST',
+    body: {},
+  })
+}
+
 export function updateKitchenItemStatus(itemId, nextStatus) {
   return apiRequest(`/orders/kitchen/items/${itemId}/status/`, {
     method: 'PATCH',
     body: { status: nextStatus },
-  })
-}
-
-export function completeKitchenOrder(orderId) {
-  return apiRequest(`/orders/kitchen/orders/${orderId}/complete/`, {
-    method: 'POST',
-    body: {},
   })
 }

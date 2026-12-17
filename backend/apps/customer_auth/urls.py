@@ -6,6 +6,7 @@ from apps.customer_auth.views import (
     OTPVerifyView,
     TokenRefreshCookieView,
     LogoutAllDevicesView,
+    StaffProfileView,
     csrf_token_view,
 )
 
@@ -39,5 +40,10 @@ urlpatterns = [
     "logout/all/",
     LogoutAllDevicesView.as_view(),
     name="logout-all",
+    ),
+    path(
+    'staff/me/',
+    StaffProfileView.as_view(),
+    name='staff-profile',
     ),
 ]

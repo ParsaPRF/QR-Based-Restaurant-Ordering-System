@@ -6,12 +6,25 @@ from .validators import phone_number_validator
 
 
 class User(AbstractUser):
+    class StaffRole(models.TextChoices):
+        CUSTOMER = "CUSTOMER", "Customer"
+        KITCHEN = "KITCHEN", "Kitchen"
+        SERVICE = "SERVICE", "Service"
+        MANAGER = "MANAGER", "Manager"
+
     username = None
 
     phone_number = models.CharField(
         max_length=16,
         unique=True,
         validators=[phone_number_validator],
+    )
+
+    staff_role = models.CharField(
+        max_length=16,
+        choices=StaffRole.choices,
+        default=StaffRole.CUSTOMER,
+        db_index=True,
     )
 
     phone_verified_at = models.DateTimeField(

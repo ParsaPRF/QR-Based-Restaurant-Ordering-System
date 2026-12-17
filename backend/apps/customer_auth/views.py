@@ -172,6 +172,24 @@ class OTPVerifyView(APIView):
 
         return response
 
+class StaffProfileView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        role = request.user.staff_role
+
+        if role not in {'KITCHEN', 'SERVICE', 'MANAGER'}:
+            return Response(
+                {'detail': 'This account does not have staff access.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        return Response({
+            'staff_role': role,
+            'first_name': request.user.first_name,
+            'last_name': request.user.last_name,
+        })
+
 @method_decorator(csrf_protect, name="dispatch")
 class TokenRefreshCookieView(APIView):
     # Refresh tokens are validated through the HttpOnly cookie.

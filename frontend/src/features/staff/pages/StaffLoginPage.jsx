@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 
-import { requestOtp, verifyOtp } from '../../authentication/services/authService.js'
+import { requestOtp, verifyOtp, getStaffProfile } from '../../authentication/services/authService.js'
 import { normalizeDigits } from '../../customer/services/tableService.js'
 import '../../orders/pages/workflow.css'
 
@@ -34,7 +34,19 @@ export default function StaffLoginPage() {
     setError('')
     try {
       await verifyOtp(phone, normalizeDigits(otp).trim())
-      navigate('/staff/orders', { replace: true })
+
+      const profile = await getStaffProfile()
+
+      if (profile.staff_role === 'SERVICE') {
+        navigate('/staff/service', { replace: true })
+      } else if (
+        profile.staff_role === 'KITCHEN' ||
+        profile.staff_role === 'MANAGER'
+      ) {
+        navigate('/staff/orders', { replace: true })
+      } else {
+        throw new Error('این حساب اجازه ورود به پنل کارکنان را ندارد.')
+      }
     } catch (err) {
       setError(err.message)
     } finally {
