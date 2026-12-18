@@ -1,6 +1,6 @@
-# Implementation Status — 2026-12-17
+# Implementation Status — 2026-12-19
 
-**Baseline:** `main` merge commit `f8f9c74` (includes staff roles and kitchen/service handover workflows).
+**Baseline:** `main` through commit `2776889`, plus Ingredient Management on `feature/ingredient-management`; implementation commit `11c7916` and additional test commit `8b5f759`.
 
 This document reports what is present in the repository. Requirement status (`Confirmed`/`Proposed`/`TBD`) is a product decision; implementation status is a source-code assessment. These are separate dimensions.
 
@@ -16,10 +16,11 @@ This document reports what is present in the repository. Requirement status (`Co
 
 | Capability / Requirement | Current state | Evidence / limitation |
 |---|---|---|
-| Public menu and food detail (FR-001–004) | Implemented | `GET /api/v1/catalog/menu/`, `GET /api/v1/catalog/items/{id}/` |
+| Public menu and food detail (FR-001–004) | Implemented | `GET /api/v1/catalog/menu/` and `GET /api/v1/catalog/items/{id}/`; both responses also include each item's active ingredients |
 | QR and manual table identification (FR-001–002, FR-043–046) | Implemented | QR resolve, manual verify, Admin token rotation and PNG generation |
 | Active table session and customer attachment | Implemented | `TableSession`; `X-Table-Session`; one customer cannot take over another's session |
 | Menu/category/add-on management (FR-037–042) | Implemented | Django Admin; category icon key and uploaded `MenuItem.image` |
+| Menu-item ingredient management | Backend implemented; customer UI pending | `Ingredient` and `MenuItemIngredient` models; standalone Ingredient Admin plus MenuItem inline; active ingredients are included in menu and item-detail API responses while inactive ingredients are hidden |
 | Customer OTP account (FR-014–017) | Implemented | custom `identity.User`, six-digit, single-use OTP |
 | OTP rate limiting | Implemented | Redis fixed-window counters; phone 5/15 min, IP 50/15 min, 60-second cooldown |
 | Customer token restoration | Implemented | 10-minute Access JWT; 7-day rotating HttpOnly refresh cookie; CSRF; token version and access-token revocation |
@@ -67,17 +68,18 @@ This document reports what is present in the repository. Requirement status (`Co
 
 ## Items that remain open
 
-1. Cancellation eligibility, review authority, refund provider flow and audit history.
-2. Pending-payment expiry, resource release, and reconciliation policy.
-3. React management portal and management permissions beyond the Kitchen/Service operational roles; staff accounts are currently managed through Django Admin.
-4. Real ZarinPal Sandbox and Kavenegar account/template verification.
-5. Production HTTPS/cookie/security settings, backups, observability, retention and deployment.
-6. Trusted reverse-proxy client IP configuration for rate limiting; current views use `REMOTE_ADDR` while Nginx forwards proxy IP headers.
+1. Customer-facing display of ingredient details; ingredient data is already available in the public API.
+2. Cancellation eligibility, review authority, refund provider flow and audit history.
+3. Pending-payment expiry, resource release, and reconciliation policy.
+4. React management portal and management permissions beyond the Kitchen/Service operational roles; staff accounts are currently managed through Django Admin.
+5. Real ZarinPal Sandbox and Kavenegar account/template verification.
+6. Production HTTPS/cookie/security settings, backups, observability, retention and deployment.
+7. Trusted reverse-proxy client IP configuration for rate limiting; current views use `REMOTE_ADDR` while Nginx forwards proxy IP headers.
 
 ## Validation boundary
 
-On the current `main` version, the targeted command `python backend/manage.py test apps.orders apps.customer_auth --verbosity 1` passed 91 tests. This does **not** establish that the full backend suite or every app has been tested; use `python backend/manage.py test` for the full suite.
+On the `main` baseline, the targeted command `python backend/manage.py test apps.orders apps.customer_auth --verbosity 1` passed 91 tests. This does **not** establish that the full backend suite or every app has been tested. On `feature/ingredient-management`, `python manage.py test apps.catalog` was run from `backend` and passed all 23 Catalog tests.
 
 Frontend validation passed with `npm --prefix frontend run lint` and `npm --prefix frontend run build`. Backend and frontend Docker images were built; DB, Redis, and backend reported Healthy in the checked Compose run. The staff workflow from OTP login through kitchen preparation and service delivery confirmation was also manually exercised.
 
-A real ZarinPal Sandbox transaction and live Kavenegar delivery were not confirmed by this report. Verify them separately with valid provider credentials before relying on those external integrations.
+A real ZarinPal Sandbox transaction and live Kavenegar delivery were not confirmed by this report. Verify them separately with valid provider credentials before relying on those external integrations. Use `python backend/manage.py test` for the full backend test suite.
