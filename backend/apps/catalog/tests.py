@@ -13,6 +13,7 @@ from apps.catalog.models import (
     MenuItemIngredient,
 )
 
+from django.core.exceptions import ValidationError
 
 class CatalogModelTests(TestCase):
     def setUp(self):
@@ -146,3 +147,37 @@ class CatalogModelTests(TestCase):
         )
         self.item.delete()
         self.assertFalse(MenuItemIngredient.objects.filter(pk=link.pk).exists())
+
+    def test_ingredient_quantity_must_be_positive(self):
+        ingredient = Ingredient.objects.create(
+            name="Tomato",
+            slug="tomato",
+        )
+
+        for quantity in (Decimal("0"), Decimal("-1")):
+            with self.subTest(quantity=quantity):
+                link = MenuItemIngredient(
+                    menu_item=self.item,
+                    ingredient=ingredient,
+                    quantity=quantity,
+                    unit="g",
+                )
+
+                with self.assertRaises(ValidationError):
+                    link.full_clean()
+
+    def test_ingredient_unit_must_be_valid_choice(self):
+        ingredient = Ingredient.objects.create(
+            name="Basil",
+            slug="basil",
+        )
+
+        link = MenuItemIngredient(
+            menu_item=self.item,
+            ingredient=ingredient,
+            quantity=Decimal("5"),
+            unit="invalid",
+        )
+
+        with self.assertRaises(ValidationError):
+            link.full_clean()

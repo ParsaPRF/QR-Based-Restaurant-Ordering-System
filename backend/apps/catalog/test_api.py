@@ -142,6 +142,32 @@ class PublicCatalogAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["id"], self.item.pk)
         self.assertEqual(response.data["ingredients"][0]["id"], self.ingredient.pk)
+    def test_inactive_ingredients_are_hidden_from_item_detail(self):
+        inactive = Ingredient.objects.create(
+            name="Inactive ingredient",
+            slug="inactive-ingredient",
+            is_active=False,
+        )
+        MenuItemIngredient.objects.create(
+            menu_item=self.item,
+            ingredient=inactive,
+            quantity=Decimal("5"),
+            unit="g",
+        )
+
+        response = self.client.get(
+            reverse(
+                "catalog:public-menu-item-detail",
+                kwargs={"pk": self.item.pk},
+            )
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        ingredient_ids = [
+            row["id"] for row in response.data["ingredients"]
+        ]
+        self.assertNotIn(inactive.pk, ingredient_ids)
 
     def test_unavailable_item_detail_returns_404(self):
         self.item.is_available = False
