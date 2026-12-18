@@ -7,6 +7,19 @@ export function normalizeAddon(addon) {
   }
 }
 
+export function normalizeIngredient(ingredient) {
+  return {
+    id: String(ingredient.id),
+    name: ingredient.name,
+    slug: ingredient.slug,
+    description: ingredient.description || '',
+    imageUrl: ingredient.image_url || null,
+    quantity: Number(ingredient.quantity),
+    unit: ingredient.unit,
+    isOptional: ingredient.is_optional === true,
+  }
+}
+
 export function normalizeMenuItem(item) {
   return {
     id: String(item.id),
@@ -19,6 +32,10 @@ export function normalizeMenuItem(item) {
 
     addons: Array.isArray(item.addons)
       ? item.addons.map(normalizeAddon)
+      : [],
+
+    ingredients: Array.isArray(item.ingredients)
+      ? item.ingredients.map(normalizeIngredient)
       : [],
   }
 }

@@ -13,6 +13,7 @@ import PageHeader from '../../../shared/components/ui/PageHeader.jsx'
 import { useCart } from '../../cart/context/useCart.js'
 
 import AddonQuantityControl from '../components/AddonQuantityControl.jsx'
+import IngredientAccordion from '../components/IngredientAccordion.jsx'
 import { getMenuItemById } from '../services/catalogService.js'
 
 import { formatPrice } from '../../../shared/utils/formatPrice.js'
@@ -176,6 +177,8 @@ function MenuItemDetailsContent({ itemId, editLineId }) {
           <span>قیمت پایه هر پرس</span>
           <strong>{formatPrice(item.price)}</strong>
         </div>
+
+        <IngredientAccordion ingredients={item.ingredients} />
 
         <div className="menu-item-details__addons vegan-details__addons">
           <h2>افزودنی‌های اختیاری</h2>
