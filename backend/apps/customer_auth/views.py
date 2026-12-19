@@ -27,7 +27,13 @@ from apps.customer_auth.serializers import (
     OTPRequestSerializer,
     OTPVerifySerializer,
     TokenVersionRefreshSerializer,
+    DetailResponseSerializer,
+    OTPRequestRateLimitedResponseSerializer,
+    OTPVerifyResponseSerializer,
+    AccessTokenResponseSerializer,
+    StaffProfileResponseSerializer,
 )
+
 from apps.customer_auth.services.customer import (
     get_or_create_verified_customer,
 )
@@ -46,12 +52,44 @@ from apps.customer_auth.services.token_revocation import (
 
 )
 
+
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    OpenApiResponse,
+    extend_schema,
+)
+
 @method_decorator(csrf_protect, name="dispatch")
 class OTPRequestView(APIView):
     # OTP requests are public and do not require an existing JWT.
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        operation_id="customer_auth_otp_request",
+        tags=["Customer Authentication"],
+        request=OTPRequestSerializer,
+        parameters=[
+            OpenApiParameter(
+                name="X-CSRFToken",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+                description="CSRF token دریافت‌شده از endpoint مربوط به csrf.",
+            ),
+        ],
+        responses={
+            200: DetailResponseSerializer,
+            400: OpenApiResponse(
+                description="اطلاعات ورودی نامعتبر است.",
+            ),
+            403: OpenApiResponse(
+                description="CSRF validation failed.",
+            ),
+            429: OTPRequestRateLimitedResponseSerializer,
+            503: DetailResponseSerializer,
+        },
+    )
     def post(self, request):
         serializer = OTPRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -105,6 +143,31 @@ class OTPVerifyView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        operation_id="customer_auth_otp_verify",
+        tags=["Customer Authentication"],
+        request=OTPVerifySerializer,
+        parameters=[
+            OpenApiParameter(
+                name="X-CSRFToken",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+                description="CSRF token دریافت‌شده از endpoint مربوط به csrf.",
+            ),
+        ],
+        responses={
+            200: OTPVerifyResponseSerializer,
+            400: OpenApiResponse(
+                description="کد تأیید نامعتبر یا منقضی شده است.",
+            ),
+            403: OpenApiResponse(
+                description="CSRF validation failed.",
+            ),
+            429: DetailResponseSerializer,
+            503: DetailResponseSerializer,
+        },
+    )
     def post(self, request):
         serializer = OTPVerifySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -175,6 +238,17 @@ class OTPVerifyView(APIView):
 class StaffProfileView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        operation_id="customer_auth_staff_profile",
+        tags=["Customer Authentication"],
+        responses={
+            200: StaffProfileResponseSerializer,
+            401: OpenApiResponse(
+                description="احراز هویت انجام نشده است.",
+            ),
+            403: DetailResponseSerializer,
+        },
+    )
     def get(self, request):
         role = request.user.staff_role
 
@@ -196,6 +270,34 @@ class TokenRefreshCookieView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        operation_id="customer_auth_token_refresh",
+        tags=["Customer Authentication"],
+        request=None,
+        parameters=[
+            OpenApiParameter(
+                name="refresh_token",
+                type=str,
+                location=OpenApiParameter.COOKIE,
+                required=True,
+                description="کوکی HttpOnly که سرور هنگام ورود تنظیم می‌کند.",
+            ),
+            OpenApiParameter(
+                name="X-CSRFToken",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+                description="CSRF token دریافت‌شده از endpoint مربوط به csrf.",
+            ),
+        ],
+        responses={
+            200: AccessTokenResponseSerializer,
+            401: DetailResponseSerializer,
+            403: OpenApiResponse(
+                description="اعتبارسنجی CSRF ناموفق است.",
+            ),
+        },
+    )
     def post(self, request):
         raw_refresh = request.COOKIES.get(REFRESH_COOKIE_NAME)
 
@@ -291,6 +393,35 @@ class LogoutView(APIView):
 
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        operation_id="customer_auth_logout",
+        tags=["Customer Authentication"],
+        request=None,
+        parameters=[
+            OpenApiParameter(
+                name="X-CSRFToken",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+            ),
+            OpenApiParameter(
+                name="refresh_token",
+                type=str,
+                location=OpenApiParameter.COOKIE,
+                required=False,
+                description="کوکی Refresh Token فعلی.",
+            ),
+        ],
+        responses={
+            200: DetailResponseSerializer,
+            401: OpenApiResponse(
+                description="احراز هویت انجام نشده است.",
+            ),
+            403: OpenApiResponse(
+                description="اعتبارسنجی CSRF ناموفق است.",
+            ),
+        },
+    )
     def post(self, request):
         # Read the refresh token from the HttpOnly cookie.
         raw_refresh_token = request.COOKIES.get(REFRESH_COOKIE_NAME)
@@ -320,7 +451,35 @@ class LogoutAllDevicesView(APIView):
     """
 
     permission_classes = [IsAuthenticated]
-
+    @extend_schema(
+        operation_id="customer_auth_logout_all",
+        tags=["Customer Authentication"],
+        request=None,
+        parameters=[
+            OpenApiParameter(
+                name="X-CSRFToken",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+            ),
+            OpenApiParameter(
+                name="refresh_token",
+                type=str,
+                location=OpenApiParameter.COOKIE,
+                required=False,
+                description="کوکی Refresh Token فعلی.",
+            ),
+        ],
+        responses={
+            200: DetailResponseSerializer,
+            401: OpenApiResponse(
+                description="احراز هویت انجام نشده است.",
+            ),
+            403: OpenApiResponse(
+                description="اعتبارسنجی CSRF ناموفق است.",
+            ),
+        },
+    )
     def post(self, request):
         # Read the current refresh token from the HttpOnly cookie.
         raw_refresh_token = request.COOKIES.get(REFRESH_COOKIE_NAME)

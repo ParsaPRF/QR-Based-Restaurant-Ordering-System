@@ -34,3 +34,12 @@ class TableSessionSummarySerializer(serializers.Serializer):
     expires_at = serializers.DateTimeField()
     is_valid = serializers.BooleanField()
     can_place_orders = serializers.BooleanField()
+
+class TableSessionCreatedResponseSerializer(serializers.Serializer):
+    table = TableSummarySerializer(read_only=True)
+    session = TableSessionSummarySerializer(read_only=True)
+    table_session_token = serializers.CharField(read_only=True)
+
+
+class TableErrorResponseSerializer(serializers.Serializer):
+    detail = serializers.CharField()

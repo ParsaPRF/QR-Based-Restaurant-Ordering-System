@@ -2,7 +2,7 @@
 
 سامانه وب سفارش‌گیری و مدیریت رستوران با منوی عمومی، شناسایی میز از طریق QR یا ورود دستی شماره میز، احراز هویت مشتری با OTP، سبد خرید، پرداخت آنلاین و صف آشپزخانه.
 
-> **وضعیت پروژه در ۱۷ دسامبر ۲۰۲۶:** جریان اصلی MVP از مشاهده منو تا Checkout، پرداخت زرین‌پال، مشاهده سفارش و عملیات پایه آشپزخانه پیاده‌سازی شده است. این نسخه برای توسعه و Demo محلی مناسب است، اما Production-ready نیست. درخواست لغو و Refund، نقش‌های تفصیلی کارکنان، انقضای خودکار سفارش پرداخت‌نشده و آزمون واقعی پرداخت با حساب Sandbox هنوز تکمیل نشده‌اند.
+> **وضعیت پروژه در ۱۹ دسامبر ۲۰۲۶:** جریان اصلی MVP از مشاهده منو تا Checkout، پرداخت زرین‌پال، مشاهده سفارش و عملیات آشپزخانه پیاده‌سازی شده است. نقش‌های عملیاتی `CUSTOMER`، `KITCHEN`، `SERVICE` و `MANAGER` و گردش آماده‌سازی/تحویل سفارش نیز در Backend پشتیبانی می‌شوند. در این شاخه، مستندات خودکار OpenAPI همراه Swagger UI و ReDoc اضافه شده‌اند و فقط با `DJANGO_DEBUG=True` در دسترس‌اند. درخواست لغو و Refund، انقضای خودکار سفارش پرداخت‌نشده و آزمون واقعی پرداخت با حساب Sandbox هنوز تکمیل نشده‌اند. این نسخه برای توسعه و Demo محلی مناسب است، اما Production-ready نیست.
 
 [English README](README.md)
 
@@ -161,7 +161,7 @@ infra/docker/  Docker Compose
 ## محدودیت‌های شناخته‌شده MVP
 
 - جریان درخواست لغو، بررسی لغو و Refund هنوز پیاده‌سازی نشده است.
-- `is_staff` در حال حاضر مرز دسترسی صف آشپزخانه است؛ Role/Permission تفصیلی برای Kitchen و Manager وجود ندارد.
+- دسترسی عملیاتی کارکنان بر اساس `staff_role` و Permissionهای سمت سرور کنترل می‌شود؛ `is_staff` فقط دسترسی به Django Admin را کنترل می‌کند.
 - انقضای خودکار و پاک‌سازی Orderهای `PENDING_PAYMENT` پیاده‌سازی نشده است.
 - ساعات کاری عبوری از نیمه‌شب پشتیبانی نمی‌شود.
 - پنل React مدیریت هنوز Placeholder است؛ مدیریت از Django Admin انجام می‌شود.
@@ -175,6 +175,17 @@ infra/docker/  Docker Compose
 - [راهنمای Demo با Docker](docs/08-operations/docker-demo-runbook.fa.md)
 - [راهنمای QR میز](docs/08-operations/table-qr-admin-runbook.fa.md)
 - [راهنمای Git](docs/08-operations/git-workflow.fa.md)
+- [طرح API و مرجع OpenAPI](docs/06-system-design/api-outline.fa.md)
+
+### مستندات تعاملی API (فقط محیط توسعه)
+
+در Backend و زمانی که `DJANGO_DEBUG=True` باشد، Schema و رابط‌های تعاملی API در این مسیرها در دسترس‌اند:
+
+- Schema از نوع OpenAPI: `/api/schema/`
+- رابط Swagger UI: `/api/docs/`
+- رابط ReDoc: `/api/redoc/`
+
+در Docker Demo با پورت پیش‌فرض، نشانی Swagger برابر `http://localhost:8080/api/docs/` و نشانی ReDoc برابر `http://localhost:8080/api/redoc/` است. اگر `APP_PORT` را تغییر داده‌ای، همان پورت را در نشانی جایگزین کن. این Routeها فقط در حالت Debug ثبت می‌شوند و با `DJANGO_DEBUG=False` در دسترس نیستند.
 
 ---
 

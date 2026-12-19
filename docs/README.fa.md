@@ -2,7 +2,7 @@
 
 این مجموعه نیازمندی‌ها، وضعیت پیاده‌سازی فعلی، معماری، مدل دامنه، API، تصمیم‌های معماری و راهنماهای اجرای محلی را پوشش می‌دهد.
 
-> **مبنای وضعیت:** ۱۷ دسامبر ۲۰۲۶، Commit `f8f9c74` از `main`. علاوه بر جریان مشتری، احراز OTP کارکنان، نقش‌های عملیاتی Kitchen/Service/Manager، صف آشپزخانه، ثبت تحویل و تاریخچه فعالیت سفارش نیز پیاده‌سازی شده‌اند. مخزن یک MVP برای توسعه و Demo محلی است و Production-ready نیست.
+> **مبنای وضعیت:** ۱۹ دسامبر ۲۰۲۶، شاخه `feature/api-documentation-openapi` با Commit `b5928ac` (منشعب‌شده از `main` در Commit `55f0f12`). جریان مشتری، احراز OTP کارکنان، نقش‌های عملیاتی Kitchen/Service/Manager، صف آشپزخانه، ثبت تحویل و تاریخچه فعالیت سفارش پیاده‌سازی شده‌اند. این شاخه پشتیبانی تولید Schema از نوع OpenAPI و Routeهای توسعه‌ای Swagger UI و ReDoc را اضافه می‌کند. مخزن همچنان MVP برای توسعه و Demo محلی است و Production-ready نیست.
 
 [English](README.md)
 
@@ -15,7 +15,7 @@
 | [وضعیت پیاده‌سازی](02-requirements/implementation-status.fa.md) | قابلیت‌های موجود، ناقص، غایب و نیازمند آزمون خارجی |
 | [نیازمندی‌ها](02-requirements/README.fa.md) | مرجع FR/BR/NFR |
 | [نمای کلی معماری](04-architecture/architecture-overview.fa.md) | مؤلفه‌ها و مرزهای فعلی |
-| [طرح API](06-system-design/api-outline.fa.md) | مسیرهایی که واقعاً در URLهای Backend ثبت شده‌اند |
+| [طرح API و مرجع OpenAPI](06-system-design/api-outline.fa.md) | مسیرهای Runtime و نشانی Swagger UI/ReDoc (فقط در حالت DEBUG) |
 | [راهنمای Demo با Docker](08-operations/docker-demo-runbook.fa.md) | اجرای محلی و عملیات سرویس‌ها |
 | [سناریوی Demo MVP](08-operations/mvp-demo-runbook.fa.md) | آماده‌سازی نقش‌ها و اجرای سناریوی مشتری تا تحویل سفارش |
 | [گردش‌کار Git](08-operations/git-workflow.fa.md) | Branch، اعتبارسنجی و Commit |
@@ -54,4 +54,5 @@
 - مبالغ داخلی تومان صحیح و از نوع Decimal هستند.
 - سفارش فقط بعد از Verify موفق پرداخت در صف آشپزخانه نمایش داده می‌شود.
 - Docker Demo از HTTP و `DJANGO_DEBUG=True` استفاده می‌کند و نباید عمومی شود.
+- Schema تولیدشده OpenAPI (/api/schema/)، Swagger UI (/api/docs/) و ReDoc (/api/redoc/) فقط با DJANGO_DEBUG=True ثبت می‌شوند.
 - لغو/Refund و انقضای خودکار پرداخت معلق، طراحی آینده‌اند و قابلیت اجرایی فعلی نیستند.

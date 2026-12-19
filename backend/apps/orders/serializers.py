@@ -112,6 +112,14 @@ class PaymentSummarySerializer(serializers.ModelSerializer):
         model = Payment
         fields = ('id', 'status', 'amount', 'currency')
 
+class CheckoutResponseSerializer(serializers.Serializer):
+    order = OrderSerializer(read_only=True)
+    payment = PaymentSummarySerializer(read_only=True)
+
+
+class OrderErrorResponseSerializer(serializers.Serializer):
+    detail = serializers.CharField()
+    code = serializers.CharField(required=False)
 
 class KitchenItemStatusSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=OrderItem.Status.choices)

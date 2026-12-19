@@ -12,6 +12,12 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    OpenApiResponse,
+    extend_schema,
+)
+
 from apps.orders.models import Order, OrderItem
 from apps.payments.gateways.zarinpal import (
     GatewayRejected,
@@ -21,6 +27,11 @@ from apps.payments.gateways.zarinpal import (
     verify_payment,
 )
 from apps.payments.models import Payment, PaymentAttempt
+
+from apps.payments.openapi_serializers import (
+    PaymentErrorResponseSerializer,
+    PaymentRequestResponseSerializer,
+)
 
 
 def _frontend_result(order_id, result):
@@ -41,8 +52,22 @@ def _payment_response(payment, attempt, created=False):
 class PaymentRequestView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        operation_id="payments_request",
+        tags=["Payments"],
+        request=None,
+        responses={
+            200: PaymentRequestResponseSerializer,
+            201: PaymentRequestResponseSerializer,
+            401: OpenApiResponse(description="Authentication is required."),
+            404: OpenApiResponse(description="Payment not found for this customer."),
+            409: PaymentErrorResponseSerializer,
+            502: PaymentErrorResponseSerializer,
+            503: PaymentErrorResponseSerializer,
+        },
+    )
     def post(self, request, payment_id):
-        
+
         payment_ref = get_object_or_404(
                 Payment.objects.filter(order__customer=request.user).only('order_id'),
                 pk=payment_id,
@@ -167,6 +192,30 @@ class ZarinpalCallbackView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        operation_id="payments_zarinpal_callback",
+        tags=["Payments"],
+        request=None,
+        parameters=[
+            OpenApiParameter(
+                name="Authority",
+                type=str,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="Payment authority returned by ZarinPal.",
+            ),
+            OpenApiParameter(
+                name="Status",
+                type=str,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="Payment result status returned by ZarinPal.",
+            ),
+        ],
+        responses={
+            302: OpenApiResponse(description="Redirects the browser to the frontend payment-result page."),
+        },
+    )
     def get(self, request):
         authority = (request.query_params.get('Authority') or '').strip()
         callback_status = (request.query_params.get('Status') or '').strip().upper()

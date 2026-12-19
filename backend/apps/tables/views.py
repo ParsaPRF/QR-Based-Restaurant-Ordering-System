@@ -3,11 +3,19 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    OpenApiResponse,
+    extend_schema,
+)
+
 from apps.tables.serializers import (
     ManualTableAccessSerializer,
     QRResolveSerializer,
     TableSessionSummarySerializer,
     TableSummarySerializer,
+    TableErrorResponseSerializer,
+    TableSessionCreatedResponseSerializer,
 )
 from apps.tables.services.rate_limiter import (
     TableRateLimiterUnavailable,
@@ -49,6 +57,17 @@ class QRResolveView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        operation_id="tables_qr_resolve",
+        tags=["Tables"],
+        request=QRResolveSerializer,
+        responses={
+            201: TableSessionCreatedResponseSerializer,
+            400: OpenApiResponse(description="Invalid request data."),
+            404: TableErrorResponseSerializer,
+            409: TableErrorResponseSerializer,
+        },
+    )
     def post(self, request):
         serializer = QRResolveSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -77,6 +96,18 @@ class ManualTableVerificationView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        operation_id="tables_manual_verify",
+        tags=["Tables"],
+        request=ManualTableAccessSerializer,
+        responses={
+            201: TableSessionCreatedResponseSerializer,
+            400: OpenApiResponse(description="Invalid table number or access code."),
+            409: TableErrorResponseSerializer,
+            429: TableErrorResponseSerializer,
+            503: TableErrorResponseSerializer,
+        },
+    )
     def post(self, request):
         serializer = ManualTableAccessSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -131,6 +162,24 @@ class CurrentTableSessionView(APIView):
 
         return get_valid_table_session(raw_token)
 
+    @extend_schema(
+        operation_id="tables_current_session_retrieve",
+        tags=["Tables"],
+        request=None,
+        parameters=[
+            OpenApiParameter(
+                name="X-Table-Session",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+                description="Current table-session token.",
+            ),
+        ],
+        responses={
+            200: TableSessionSummarySerializer,
+            401: TableErrorResponseSerializer,
+        },
+    )
     def get(self, request):
         session = self.get_session(request)
 
@@ -144,6 +193,24 @@ class CurrentTableSessionView(APIView):
             TableSessionSummarySerializer(session).data,
         )
 
+    @extend_schema(
+        operation_id="tables_current_session_revoke",
+        tags=["Tables"],
+        request=None,
+        parameters=[
+            OpenApiParameter(
+                name="X-Table-Session",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+                description="Current table-session token.",
+            ),
+        ],
+        responses={
+            204: OpenApiResponse(description="Table session revoked."),
+            401: TableErrorResponseSerializer,
+        },
+    )
     def delete(self, request):
         raw_token = request.headers.get("X-Table-Session", "")
 
@@ -159,6 +226,24 @@ class CurrentTableSessionView(APIView):
 class AttachCustomerToTableSessionView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        operation_id="tables_attach_customer",
+        tags=["Tables"],
+        request=None,
+        parameters=[
+            OpenApiParameter(
+                name="X-Table-Session",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+                description="Current table-session token to attach to the authenticated customer.",
+            ),
+        ],
+        responses={
+            200: TableSessionSummarySerializer,
+            401: TableErrorResponseSerializer,
+        },
+    )
     def post(self, request):
         raw_token = request.headers.get("X-Table-Session", "")
 

@@ -5,6 +5,20 @@
 
 This file lists routes currently registered in Django. It is not a proposed endpoint wishlist. Request/response serializers remain the contract for detailed field validation.
 
+## Generated OpenAPI reference (development only)
+
+The Backend uses `drf-spectacular` to generate an OpenAPI schema from the current Django API configuration and schema annotations. When `DJANGO_DEBUG=True`, the following routes are registered at the application host:
+
+| Resource | Path | Purpose |
+|---|---|---|
+| OpenAPI schema | `/api/schema/` | Generated API schema |
+| Swagger UI | `/api/docs/` | Interactive API exploration and request testing |
+| ReDoc | `/api/redoc/` | Readable API reference |
+
+For the default Docker demo port, the browser URLs are `http://localhost:8080/api/docs/` and `http://localhost:8080/api/redoc/`. Replace `8080` with the configured `APP_PORT` if it differs. These routes are deliberately registered inside the Django `DEBUG` condition; they are not available when `DJANGO_DEBUG=False` and must not be documented as public production endpoints.
+
+The generated schema complements this route outline: use it for operation-level request/response definitions, while this document remains the concise manually maintained route overview.
+
 ## Catalog — public
 
 | Method | Path | Purpose | Access |
