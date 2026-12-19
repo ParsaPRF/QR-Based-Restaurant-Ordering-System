@@ -21,6 +21,10 @@
 | [گردش‌کار Git](08-operations/git-workflow.fa.md) | Branch، اعتبارسنجی و Commit |
 | [راهنمای CI](08-operations/ci-runbook.fa.md) | بررسی و تست خودکار Backend و Frontend |
 
+| [مدل مواد اولیه و افزودنی‌ها](05-domain-model/catalog-ingredients-and-addons.fa.md) | ساختار مدل‌ها، روابط و API کاتالوگ |
+| [راهنمای مدیریت کاتالوگ](08-operations/catalog-admin-guide.fa.md) | مدیریت مواد اولیه، افزودنی‌ها و تصاویر از Django Admin |
+| [Seed منوی GAIA ROOTS](08-operations/gaia-roots-seed.fa.md) | محدوده داده‌های نمایشی و نحوه اجرای Seed |
+
 ## خلاصه وضعیت ماژول‌ها
 
 | حوزه | وضعیت |

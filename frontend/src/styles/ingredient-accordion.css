@@ -1,0 +1,129 @@
+.ingredient-accordion {
+  overflow: hidden;
+  background: #fffdf8;
+  border: 1px solid #e9e5da;
+  border-radius: 20px;
+}
+
+.ingredient-accordion__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 66px;
+  padding: 13px 15px;
+  color: #193628;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-align: right;
+}
+
+.ingredient-accordion__heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.ingredient-accordion__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  color: #456b4e;
+  background: #eef2e9;
+  border-radius: 12px;
+}
+
+.ingredient-accordion__heading strong,
+.ingredient-accordion__heading small {
+  display: block;
+}
+
+.ingredient-accordion__heading strong {
+  color: #193628;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.ingredient-accordion__heading small {
+  margin-top: 3px;
+  color: #92978d;
+  font-size: 10px;
+}
+
+.ingredient-accordion__chevron {
+  flex: 0 0 auto;
+  color: #829477;
+  transition: transform 180ms ease;
+}
+
+.ingredient-accordion__chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.ingredient-accordion__list {
+  padding: 0 15px 7px;
+  margin: 0;
+  list-style: none;
+}
+
+.ingredient-accordion__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 2px;
+  border-top: 1px solid #efede5;
+}
+
+.ingredient-accordion__item-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ingredient-accordion__item-info strong {
+  color: #344638;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ingredient-accordion__item-info small {
+  color: #92978d;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.ingredient-accordion__item-info em {
+  padding: 2px 7px;
+  color: #8b7145;
+  background: #f7f0df;
+  border-radius: 20px;
+  font-size: 9px;
+  font-style: normal;
+}
+
+.ingredient-accordion__quantity {
+  flex: 0 0 auto;
+  color: #667366;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ingredient-accordion__trigger:focus-visible {
+  outline: 2px solid #829477;
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ingredient-accordion__chevron {
+    transition: none;
+  }
+}

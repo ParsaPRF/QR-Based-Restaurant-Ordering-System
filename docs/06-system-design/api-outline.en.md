@@ -1,7 +1,7 @@
 # API Outline — Current Runtime Routes
 
 **API base:** `/api/v1/`
-**Source of truth:** `backend/config/urls.py` and each app's `urls.py` at `main` commit `f8f9c74`.
+**Source of truth:** `backend/config/urls.py` and each app's `urls.py` in the Backend.
 
 This file lists routes currently registered in Django. It is not a proposed endpoint wishlist. Request/response serializers remain the contract for detailed field validation.
 
@@ -9,8 +9,10 @@ This file lists routes currently registered in Django. It is not a proposed endp
 
 | Method | Path | Purpose | Access |
 |---|---|---|---|
-| GET | `/catalog/menu/` | Return active categories and available menu items | Public |
-| GET | `/catalog/items/{id}/` | Return one available menu item and permitted add-ons | Public |
+| GET | `/catalog/menu/` | Return active categories and available menu items, including each item's active add-ons and ingredients | Public |
+| GET | `/catalog/items/{id}/` | Return one available menu item, its permitted add-ons, and its active ingredients | Public |
+
+Both endpoints include ingredients in each menu item's `ingredients` field. Each ingredient entry contains `id`, `name`, `slug`, `description`, `image_url`, `quantity`, `unit`, and `is_optional`. Inactive ingredients are omitted from public responses. No public or separate ingredient-management endpoint has been added; ingredient management is performed through Django Admin.
 
 ## Tables
 

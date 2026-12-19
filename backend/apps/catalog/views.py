@@ -5,7 +5,12 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Category, MenuItem, MenuItemAddon
+from .models import (
+    Category,
+    MenuItem,
+    MenuItemAddon,
+    MenuItemIngredient,
+)
 from .serializers import CategorySerializer, MenuItemSerializer
 
 
@@ -19,6 +24,12 @@ def get_public_menu_items():
         .select_related("addon")
         .order_by("sort_order", "addon__name")
     )
+    active_ingredients = (
+        MenuItemIngredient.objects
+        .filter(ingredient__is_active=True)
+        .select_related("ingredient")
+        .order_by("sort_order", "ingredient__name")
+    )
 
     return (
         MenuItem.objects
@@ -31,7 +42,11 @@ def get_public_menu_items():
             Prefetch(
                 "addon_links",
                 queryset=available_addons,
-            )
+            ),
+            Prefetch(
+                "ingredient_links",
+                queryset=active_ingredients,
+            ),
         )
     )
 
@@ -41,25 +56,16 @@ class PublicMenuView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
-        categories = Category.objects.filter(
-            is_active=True,
-        )
-
+        categories = Category.objects.filter(is_active=True)
         items = get_public_menu_items()
-
         data = {
-            "categories": CategorySerializer(
-                categories,
-                many=True,
-            ).data,
-
+            "categories": CategorySerializer(categories, many=True).data,
             "items": MenuItemSerializer(
                 items,
                 many=True,
                 context={"request": request},
             ).data,
         }
-
         return Response(data)
 
 
@@ -68,14 +74,9 @@ class PublicMenuItemDetailView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request, pk):
-        item = get_object_or_404(
-            get_public_menu_items(),
-            pk=pk,
-        )
-
+        item = get_object_or_404(get_public_menu_items(), pk=pk)
         serializer = MenuItemSerializer(
             item,
             context={"request": request},
         )
-
         return Response(serializer.data)

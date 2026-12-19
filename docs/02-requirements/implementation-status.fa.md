@@ -1,8 +1,8 @@
-# وضعیت پیاده‌سازی — ۱۷ دسامبر ۲۰۲۶
+# وضعیت پیاده‌سازی — ۱۹ دسامبر ۲۰۲۶
 
-**مبنای بررسی:** Commit ادغام `f8f9c74` از Branch `main` (شامل قابلیت‌های کارکنان و گردش تحویل سفارش).
+**مبنای بررسی:** قابلیت‌های موجود در `main` تا Commit `2776889` به‌علاوه قابلیت Ingredient Management در شاخه `feature/ingredient-management`؛ پیاده‌سازی در Commit `11c7916` و تست‌های تکمیلی در Commit `8b5f759`.
 
-این سند آنچه را که در کد مخزن وجود دارد گزارش می‌کند. وضعیت نیازمندی (`Confirmed` / `Proposed` / `TBD`) تصمیم محصول است؛ وضعیت پیاده‌سازی ارزیابی کد و مسیرهای API است. این دو نباید با هم اشتباه گرفته شوند.
+این سند آنچه را که در کد مخزن وجود دارد گزارش می‌کند. وضعیت نیازمندی (`Confirmed` / `Proposed` / `TBD`) تصمیم محصول است؛ وضعیت پیاده‌سازی ارزیابی کد و مسیرهای API است. این دو نباید با هم اشتباه شوند.
 
 ## معنی وضعیت اجرایی
 
@@ -16,10 +16,11 @@
 
 | قابلیت / شناسه | وضعیت فعلی | شواهد و محدودیت |
 |---|---|---|
-| منوی عمومی و جزئیات غذا (FR-001 تا FR-004) | پیاده‌سازی شده | `GET /api/v1/catalog/menu/` و `GET /api/v1/catalog/items/{id}/` |
+| منوی عمومی و جزئیات غذا (FR-001 تا FR-004) | پیاده‌سازی شده | `GET /api/v1/catalog/menu/` و `GET /api/v1/catalog/items/{id}/`؛ پاسخ‌ها شامل مواد اولیه فعال هر غذا نیز هستند |
 | شناسایی میز با QR یا ورود دستی (FR-001، FR-002، FR-043 تا FR-046) | پیاده‌سازی شده | Resolve QR، بررسی کد دستی، چرخش Token در Admin و تولید PNG |
 | نشست میز و اتصال مشتری | پیاده‌سازی شده | `TableSession` و Header با نام `X-Table-Session`؛ نشست مشتری دیگر قابل تصاحب نیست |
 | مدیریت منو، دسته و افزودنی (FR-037 تا FR-042) | پیاده‌سازی شده | Django Admin؛ کلید آیکون Category و تصویر `MenuItem.image` |
+| مدیریت مواد اولیه غذا | پیاده‌سازی شده در Backend؛ نمایش مشتری در UI باقی است | مدل‌های `Ingredient` و `MenuItemIngredient`؛ مدیریت مستقل و Inline در Django Admin؛ مواد اولیه فعال در API منو و جزئیات غذا برگردانده می‌شوند و مواد غیرفعال پنهان‌اند |
 | حساب مشتری و OTP (FR-014 تا FR-017) | پیاده‌سازی شده | Custom User در `identity` و OTP شش‌رقمی، یک‌بارمصرف |
 | Rate Limiting OTP | پیاده‌سازی شده | شمارنده Fixed Window در Redis؛ شماره ۵ درخواست در ۱۵ دقیقه، IP برابر ۵۰ درخواست در ۱۵ دقیقه و Cooldown برابر ۶۰ ثانیه |
 | بازیابی نشست مشتری | پیاده‌سازی شده | Access JWT ده‌دقیقه‌ای، Refresh Cookie هفت‌روزه HttpOnly با Rotation، CSRF، Token Version و ابطال Access Token |
@@ -67,16 +68,17 @@
 
 ## موارد باز
 
-۱. شرایط واجد شرایط بودن لغو، مرجع تصمیم‌گیر، جریان Refund و Audit History.
-۲. سیاست انقضای پرداخت معلق، آزادسازی منابع و تطبیق تراکنش نامعلوم.
-۳. پنل مدیریتی React و Permissionهای مدیریتی فراتر از عملیات Kitchen/Service؛ مدیریت حساب کارکنان فعلاً از Django Admin انجام می‌شود.
-۴. آزمون واقعی حساب Sandbox زرین‌پال و حساب/Template کاوه‌نگار.
-۵. HTTPS، Cookie امن، Backup، مانیتورینگ، نگهداری داده و Deployment Production.
-۶. تنظیم امن تشخیص IP کاربر پشت Reverse Proxy؛ Viewها اکنون از `REMOTE_ADDR` استفاده می‌کنند، درحالی‌که Nginx هدرهای IP را Forward می‌کند.
+۱. تکمیل نمایش مواد اولیه در رابط کاربری مشتری؛ داده آن در API عمومی موجود است.
+۲. شرایط واجد شرایط بودن لغو، مرجع تصمیم‌گیر، جریان Refund و Audit History.
+۳. سیاست انقضای پرداخت معلق، آزادسازی منابع و تطبیق تراکنش نامعلوم.
+۴. پنل مدیریتی React و Permissionهای مدیریتی فراتر از عملیات Kitchen/Service؛ مدیریت حساب کارکنان فعلاً از Django Admin انجام می‌شود.
+۵. آزمون واقعی حساب Sandbox زرین‌پال و حساب/Template کاوه‌نگار.
+۶. HTTPS، Cookie امن، Backup، مانیتورینگ، نگهداری داده و Deployment Production.
+۷. تنظیم امن تشخیص IP کاربر پشت Reverse Proxy؛ Viewها اکنون از `REMOTE_ADDR` استفاده می‌کنند، درحالی‌که Nginx هدرهای IP را Forward می‌کند.
 
 ## مرز اعتبارسنجی
 
-روی نسخه فعلی `main`، دستور هدفمند `python backend/manage.py test apps.orders apps.customer_auth --verbosity 1` اجرا شده و ۹۱ تست موفق گزارش شده است. این نتیجه به معنی اجرای Full Backend Suite یا تست تمام Appها نیست.
+روی نسخه مبنای `main`، دستور هدفمند `python backend/manage.py test apps.orders apps.customer_auth --verbosity 1` اجرا شده و ۹۱ تست موفق گزارش شده است. این نتیجه به معنی اجرای Full Backend Suite یا تست تمام Appها نیست. در شاخه `feature/ingredient-management`، دستور `python manage.py test apps.catalog` از مسیر `backend` اجرا شده و ۲۳ تست Catalog موفق گزارش شده‌اند.
 
 Frontend با `npm --prefix frontend run lint` و `npm --prefix frontend run build` اعتبارسنجی شده است. Docker imageهای Backend و Frontend نیز ساخته شده‌اند و سرویس‌های DB، Redis و Backend در اجرای بررسی‌شده Healthy بوده‌اند. گردش کارکنان از ورود OTP تا آماده‌سازی و تأیید تحویل به‌صورت دستی آزمایش شده است.
 
