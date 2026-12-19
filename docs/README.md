@@ -2,7 +2,7 @@
 
 This documentation describes the product requirements, current implementation, architecture, domain models, API routes, decisions, and local operations.
 
-> **Implementation snapshot:** 2026-12-17, based on `main` commit `f8f9c74`. In addition to customer ordering, staff OTP sign-in, Kitchen/Service/Manager operational roles, kitchen queue, delivery confirmation, and order activity history are implemented. The repository is a local MVP/demo, not a production-ready deployment.
+> **Implementation snapshot:** 2026-12-19, based on `feature/api-documentation-openapi` commit `b5928ac` (branched from `main` at `55f0f12`). Customer ordering, staff OTP sign-in, Kitchen/Service/Manager operational roles, kitchen queue, delivery confirmation, and order activity history are implemented. This branch adds generated OpenAPI schema support and development-only Swagger UI/ReDoc routes. The repository remains a local MVP/demo, not a production-ready deployment.
 
 [فارسی](README.fa.md)
 
@@ -15,7 +15,7 @@ This documentation describes the product requirements, current implementation, a
 | [Implementation status](02-requirements/implementation-status.en.md) | Implemented, partial, missing, and externally unverified capabilities |
 | [Requirements](02-requirements/README.en.md) | FR/BR/NFR reference |
 | [Architecture overview](04-architecture/architecture-overview.en.md) | Current components and boundaries |
-| [API outline](06-system-design/api-outline.en.md) | Routes that exist in the current URL configuration |
+| [API outline and OpenAPI reference](06-system-design/api-outline.en.md) | Runtime routes and generated Swagger UI/ReDoc endpoints (DEBUG only) |
 | [Docker demo runbook](08-operations/docker-strategy.en.md) | Local services and their operational behavior |
 | [MVP demo scenario (Persian)](08-operations/mvp-demo-runbook.fa.md) | Staff-role setup and customer-to-handover demo walkthrough |
 | [Git workflow](08-operations/git-workflow.en.md) | Branching, validation, and commits |
@@ -50,4 +50,5 @@ See the [implementation status matrix](02-requirements/implementation-status.en.
 - Internal monetary values use whole Toman amounts and Decimal.
 - An order becomes visible in the kitchen only after payment verification succeeds.
 - The Docker demo uses HTTP and `DJANGO_DEBUG=True`; it must not be exposed publicly.
+- The generated OpenAPI schema (/api/schema/), Swagger UI (/api/docs/), and ReDoc (/api/redoc/) routes are registered only when DJANGO_DEBUG=True.
 - Cancellation/refund and automated pending-payment expiry are design/future work, not current runtime capabilities.

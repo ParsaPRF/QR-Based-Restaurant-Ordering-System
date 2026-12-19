@@ -418,4 +418,21 @@ SPECTACULAR_SETTINGS = {
     ),
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "ENUM_NAME_OVERRIDES": {
+        "OrderStatusEnum": [
+            ("PENDING_PAYMENT", "Pending payment"),
+            ("QUEUED", "Queued"),
+            ("IN_PREPARATION", "In preparation"),
+            ("READY", "Ready"),
+            ("COMPLETED", "Completed"),
+            ("CANCELLATION_REQUESTED", "Cancellation requested"),
+            ("CANCELLED", "Cancelled"),
+            ("EXPIRED", "Expired"),
+        ],
+        "KitchenItemStatusEnum": [
+            ("QUEUED", "Queued"),
+            ("IN_PREPARATION", "In preparation"),
+            ("READY", "Ready"),
+        ],
+    },
 }

@@ -329,7 +329,18 @@ The repository includes detailed project and technical documentation in `docs/`.
 - [MVP Demo Runbook (Persian)](docs/08-operations/mvp-demo-runbook.fa.md)
 - [Docker Strategy (English)](docs/08-operations/docker-strategy.en.md)
 - [Git Workflow (English)](docs/08-operations/git-workflow.en.md)
+- [API Outline and OpenAPI Reference](docs/06-system-design/api-outline.en.md)
 - [Documentation Index](docs/README.md)
+
+### Interactive API documentation (development only)
+
+The Backend generates an OpenAPI schema and provides Swagger UI and ReDoc when `DJANGO_DEBUG=True`:
+
+- OpenAPI schema: `/api/schema/`
+- Swagger UI: `/api/docs/`
+- ReDoc: `/api/redoc/`
+
+For the default Docker demo port, open `http://localhost:8080/api/docs/` or `http://localhost:8080/api/redoc/`. Replace `8080` with the value of `APP_PORT` when using a different host port. These routes are registered only in Django debug mode and are not available when `DJANGO_DEBUG=False`.
 
 ## Important Business Rules
 

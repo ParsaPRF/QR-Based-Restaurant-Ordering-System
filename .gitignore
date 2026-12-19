@@ -229,6 +229,14 @@ node_modules/
 
 # Uploaded media files
 /backend/media/
+/backend/staticfiles/
+
+# Temporary OpenAPI documentation patch artifacts
+/Apply-Api-Documentation-Patch.ps1
+/api-documentation-openapi.patch
+/PATCH-MANIFEST.txt
+/PATCH-README.txt
+/QRRS-OpenAPI-Documentation-Patch.zip
 # Local Docker environment
 .env.docker
 # Temporary assistant patch artifacts

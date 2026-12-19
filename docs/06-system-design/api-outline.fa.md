@@ -5,6 +5,20 @@
 
 این سند فقط Routeهایی را فهرست می‌کند که در Django ثبت شده‌اند؛ فهرست قابلیت‌های پیشنهادی آینده نیست. جزئیات دقیق فیلدهای Request/Response در Serializerهای Backend قرار دارد.
 
+## مرجع تولیدشده OpenAPI (فقط محیط توسعه)
+
+Backend با استفاده از `drf-spectacular`، Schema از نوع OpenAPI را بر اساس پیکربندی API در Django و Annotationهای Schema تولید می‌کند. وقتی `DJANGO_DEBUG=True` باشد، مسیرهای زیر روی Host برنامه ثبت می‌شوند:
+
+| منبع | مسیر | کاربرد |
+|---|---|---|
+| OpenAPI Schema | `/api/schema/` | Schema تولیدشده API |
+| Swagger UI | `/api/docs/` | مشاهده تعاملی API و آزمایش درخواست‌ها |
+| ReDoc | `/api/redoc/` | مرجع خوانا و مستند API |
+
+در Docker Demo با پورت پیش‌فرض، نشانی‌های مرورگر `http://localhost:8080/api/docs/` و `http://localhost:8080/api/redoc/` هستند. اگر مقدار `APP_PORT` متفاوت است، `8080` را با همان مقدار جایگزین کن. این Routeها عمداً داخل شرط `DEBUG` در Django ثبت شده‌اند؛ بنابراین با `DJANGO_DEBUG=False` در دسترس نیستند و نباید به‌عنوان Endpoint عمومی Production معرفی شوند.
+
+Schema تولیدشده مکمل این فهرست است: برای تعریف دقیق Operationها و ساختار Request/Response از آن استفاده کن و این سند را به‌عنوان نمای خلاصه و دستی مسیرها در نظر بگیر.
+
 ## Catalog — عمومی
 
 | روش | مسیر | کاربرد | دسترسی |
