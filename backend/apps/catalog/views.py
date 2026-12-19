@@ -11,8 +11,13 @@ from .models import (
     MenuItemAddon,
     MenuItemIngredient,
 )
-from .serializers import CategorySerializer, MenuItemSerializer
+from .serializers import (
+    CategorySerializer,
+    MenuItemSerializer,
+    PublicMenuSerializer,
+)
 
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 
 def get_public_menu_items():
     available_addons = (
@@ -55,6 +60,11 @@ class PublicMenuView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        operation_id="catalog_public_menu_retrieve",
+        tags=["Catalog"],
+        responses={200: PublicMenuSerializer},
+    )
     def get(self, request):
         categories = Category.objects.filter(is_active=True)
         items = get_public_menu_items()
@@ -72,7 +82,7 @@ class PublicMenuView(APIView):
 class PublicMenuItemDetailView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
-
+    @extend_schema(operation_id="catalog_public_menu_item_detail_retrieve",responses={200: MenuItemSerializer},)
     def get(self, request, pk):
         item = get_object_or_404(get_public_menu_items(), pk=pk)
         serializer = MenuItemSerializer(

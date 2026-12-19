@@ -19,6 +19,10 @@ from apps.payments.models import Payment
 
 from django.db.models import Q
 
+from drf_spectacular.utils import (
+    OpenApiResponse,
+    extend_schema,
+)
 def _order_queryset():
     return (
         Order.objects.select_related('customer', 'table', 'payment')
@@ -40,6 +44,16 @@ def _serialize_kitchen_order(order, request):
 class CustomerOrderListView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        operation_id="orders_customer_list",
+        tags=["Orders - Customer"],
+        responses={
+            200: OrderSerializer(many=True),
+            401: OpenApiResponse(
+                description="احراز هویت انجام نشده است.",
+            ),
+        },
+    )
     def get(self, request):
         orders = _order_queryset().filter(customer=request.user)
         return Response(OrderSerializer(orders, many=True).data)
@@ -48,6 +62,15 @@ class CustomerOrderListView(APIView):
 class CustomerOrderDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        operation_id="orders_customer_detail",
+        tags=["Orders - Customer"],
+        responses={
+            200: OrderSerializer,
+            401: OpenApiResponse(description="Authentication is required."),
+            404: OpenApiResponse(description="Order not found for this customer."),
+        },
+    )
     def get(self, request, order_id):
         order = get_object_or_404(
             _order_queryset(),
@@ -60,6 +83,15 @@ class CustomerOrderDetailView(APIView):
 class KitchenOrdersView(APIView):
     permission_classes = [IsKitchenStaff]
 
+    @extend_schema(
+        operation_id="orders_kitchen_list",
+        tags=["Orders - Kitchen"],
+        responses={
+            200: KitchenOrderSerializer(many=True),
+            401: OpenApiResponse(description="Authentication is required."),
+            403: OpenApiResponse(description="Kitchen staff access is required."),
+        },
+    )
     def get(self, request):
         today = timezone.localdate()
 
@@ -90,6 +122,19 @@ class KitchenOrdersView(APIView):
 class KitchenItemStatusView(APIView):
     permission_classes = [IsKitchenStaff]
 
+    @extend_schema(
+        operation_id="orders_kitchen_item_update_status",
+        tags=["Orders - Kitchen"],
+        request=KitchenItemStatusSerializer,
+        responses={
+            200: KitchenOrderSerializer,
+            400: OpenApiResponse(description="Invalid request data."),
+            401: OpenApiResponse(description="Authentication is required."),
+            403: OpenApiResponse(description="Kitchen staff access is required."),
+            404: OpenApiResponse(description="Order item not found."),
+            409: OpenApiResponse(description="The requested status transition is not allowed."),
+        },
+    )
     def patch(self, request, item_id):
         serializer = KitchenItemStatusSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -195,6 +240,15 @@ class KitchenItemStatusView(APIView):
 class ServiceReadyOrdersView(APIView):
     permission_classes = [IsServiceStaff]
 
+    @extend_schema(
+        operation_id="orders_service_ready_list",
+        tags=["Orders - Service"],
+        responses={
+            200: KitchenOrderSerializer(many=True),
+            401: OpenApiResponse(description="Authentication is required."),
+            403: OpenApiResponse(description="Service staff access is required."),
+        },
+    )
     def get(self, request):
         orders = _kitchen_order_queryset().filter(
             status=Order.Status.READY,
@@ -213,6 +267,18 @@ class ServiceReadyOrdersView(APIView):
 class ServiceDeliveryView(APIView):
     permission_classes = [IsServiceStaff]
 
+    @extend_schema(
+        operation_id="orders_service_deliver",
+        tags=["Orders - Service"],
+        request=None,
+        responses={
+            200: KitchenOrderSerializer,
+            401: OpenApiResponse(description="Authentication is required."),
+            403: OpenApiResponse(description="Service staff access is required."),
+            404: OpenApiResponse(description="Order not found."),
+            409: OpenApiResponse(description="The order is not eligible for delivery."),
+        },
+    )
     def post(self, request, order_id):
         with transaction.atomic():
             order = get_object_or_404(

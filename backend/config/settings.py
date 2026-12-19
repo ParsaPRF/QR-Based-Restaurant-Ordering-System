@@ -70,6 +70,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "rest_framework_simplejwt.token_blacklist",
     "django_extensions",
+    "drf_spectacular",
 
     # Project applications will be added here
     "apps.identity.apps.IdentityConfig",
@@ -319,6 +320,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
 SIMPLE_JWT = {
@@ -406,3 +408,14 @@ ZARINPAL_API_BASE_URL = (
 ZARINPAL_STARTPAY_BASE_URL = (
     os.getenv('ZARINPAL_STARTPAY_BASE_URL', '').strip() or _default_zarinpal_startpay
 ).rstrip('/')
+
+
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "QR-Based Restaurant Ordering System API",
+    "DESCRIPTION": (
+        "مستندات API سامانه سفارش‌گیری رستوران مبتنی بر QR."
+    ),
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+}

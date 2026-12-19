@@ -103,3 +103,36 @@ class TokenVersionRefreshSerializer(TokenRefreshSerializer):
 
         # Continue with SimpleJWT's normal refresh and rotation process.
         return super().validate(attrs)
+
+# OpenAPI response serializers
+
+class DetailResponseSerializer(serializers.Serializer):
+    detail = serializers.CharField()
+
+
+class OTPRequestRateLimitedResponseSerializer(serializers.Serializer):
+    detail = serializers.CharField()
+    retry_after = serializers.IntegerField()
+
+
+class OTPVerifyResponseSerializer(serializers.Serializer):
+    detail = serializers.CharField()
+    access = serializers.CharField()
+    token_type = serializers.ChoiceField(
+        choices=("Bearer",),
+    )
+
+
+class AccessTokenResponseSerializer(serializers.Serializer):
+    access = serializers.CharField()
+    token_type = serializers.ChoiceField(
+        choices=("Bearer",),
+    )
+
+
+class StaffProfileResponseSerializer(serializers.Serializer):
+    staff_role = serializers.ChoiceField(
+        choices=("KITCHEN", "SERVICE", "MANAGER"),
+    )
+    first_name = serializers.CharField(allow_blank=True)
+    last_name = serializers.CharField(allow_blank=True)

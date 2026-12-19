@@ -31,3 +31,6 @@ Pillow==13.0.0
 # Production WSGI server for the Docker demo
 gunicorn==27.0.1
 qrcode[pil]==8.2
+
+# API Documentation
+drf-spectacular==0.30.0

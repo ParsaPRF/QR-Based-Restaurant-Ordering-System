@@ -3,10 +3,18 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    OpenApiResponse,
+    extend_schema,
+)
+
 from apps.orders.serializers import (
     CheckoutInputSerializer,
     OrderSerializer,
     PaymentSummarySerializer,
+    CheckoutResponseSerializer,
+    OrderErrorResponseSerializer,
 )
 from apps.orders.services import (
     IdempotencyConflict,
@@ -19,6 +27,37 @@ from apps.tables.services.sessions import InvalidTableSession
 class CheckoutView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        operation_id="orders_checkout",
+        tags=["Orders - Checkout"],
+        request=CheckoutInputSerializer,
+        parameters=[
+            OpenApiParameter(
+                name="Idempotency-Key",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+                description="Unique key used to prevent duplicate checkout creation.",
+            ),
+            OpenApiParameter(
+                name="X-Table-Session",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+                description="Valid table-session token.",
+            ),
+        ],
+        responses={
+            200: CheckoutResponseSerializer,
+            201: CheckoutResponseSerializer,
+            400: OpenApiResponse(description="Invalid checkout data or Idempotency-Key."),
+            401: OrderErrorResponseSerializer,
+            403: OpenApiResponse(
+                description="The table session is not attached to the authenticated customer.",
+            ),
+            409: OrderErrorResponseSerializer,
+        },
+    )
     def post(self, request):
         idempotency_key = request.headers.get("Idempotency-Key", "").strip()
         if not idempotency_key or len(idempotency_key) > 128:

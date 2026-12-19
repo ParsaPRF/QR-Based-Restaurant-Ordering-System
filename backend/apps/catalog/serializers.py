@@ -108,3 +108,7 @@ class MenuItemSerializer(serializers.ModelSerializer):
             "addons",
             "ingredients",
         )
+
+class PublicMenuSerializer(serializers.Serializer):
+    categories = CategorySerializer(many=True)
+    items = MenuItemSerializer(many=True)
