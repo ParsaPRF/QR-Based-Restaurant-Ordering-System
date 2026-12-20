@@ -11,6 +11,8 @@
 | مواد اولیه و افزودنی‌ها | `docs/05-domain-model/catalog-ingredients-and-addons.fa.md` / `.en.md` | ترکیب مواد اولیه، MenuItemIngredient، MenuItemAddon و نمایش عمومی Catalog |
 | ERD | `docs/05-modeling/erd.fa.md` | موجودیت‌های رابطه‌ای موجود و مدل‌های آینده |
 | چرخه سفارش | `docs/05-modeling/status-lifecycle.fa.md` | وضعیت واقعی Order/OrderItem/Payment و لغو/Refund آینده |
+| طراحی کلاس‌های مدیریت | `docs/05-modeling/management-class-design.fa.md` | کلاس‌های Dashboard، DTO و مرز APIهای Domain |
+| طراحی پنل مدیریت | `docs/06-system-design/management-panel-design.fa.md` | صفحات React، احراز هویت، API و جریان دسترسی مدیر |
 | مؤلفه‌ها | `docs/06-system-design/component-diagrams.fa.md` | مسیر درخواست و مالکیت مؤلفه‌ها |
 | گردش‌کارها | `docs/06-system-design/workflows.fa.md` | QR، OTP، Checkout/Payment و آشپزخانه |
 

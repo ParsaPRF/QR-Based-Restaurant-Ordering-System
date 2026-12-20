@@ -55,6 +55,14 @@ Checkout validates customer, active table session, restaurant hours, menu availa
 - Raw QR and table-session tokens are not stored; only digests are persisted.
 - The OTP challenge is not a Django ORM model.
 
+## Target Management Architecture (Future Design; Not Current Runtime)
+
+The React management interface remains at `/management`. The planned Django app `management` provides the dashboard and cross-domain aggregations; write-capable APIs stay in their owning Domains (`catalog`, `tables`, `identity`, `orders`, and `restaurant_settings`) and are exposed under the shared `/api/v1/management/` namespace.
+
+Sign-in reuses the existing OTP/JWT flow. After reading the existing profile, the frontend accepts only the `MANAGER` role for the management interface; every management endpoint independently enforces the `MANAGER` permission on the backend. `MANAGER` is not the same as Django `is_staff`.
+
+Initially, the dashboard is a computed read model/DTO and requires no dedicated database table or migration. See [Management Panel Design](../06-system-design/management-panel-design.en.md), [Management Class Design](../05-modeling/management-class-design.en.md), and ADR-0009 for the target design.
+
 ## Known gaps
 
 - CancellationRequest, Refund, and independent notification history are not implemented. Coarse operational staff roles are implemented; fine-grained management permissions and a full React management portal are not.

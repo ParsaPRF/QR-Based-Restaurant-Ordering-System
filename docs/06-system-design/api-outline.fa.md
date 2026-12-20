@@ -85,6 +85,48 @@ Body مربوط به Checkout شامل `items` با فیلدهای `menu_item_id
 
 Callback فعلی، مسیر GET مخصوص بازگشت زرین‌پال است؛ Generic Webhook با مسیر `/webhooks/{provider}/` نیست. Redirect مرورگر به‌تنهایی اثبات پرداخت موفق نیست.
 
+## API هدف مدیریت (پیشنهادی؛ هنوز در Runtime ثبت نشده)
+
+مسیرهای زیر قرارداد هدف پنل React در `/management` هستند، نه Endpointهای قابل استفاده فعلی. ثبت آن‌ها باید همراه پیاده‌سازی هر Domain و به‌روزرسانی این سند انجام شود.
+
+| روش / خانواده مسیر | مالک Backend پیشنهادی | کاربرد | دسترسی هدف |
+|---|---|---|---|
+| `GET /management/dashboard/` | App جدید `management` | آمار تجمیعی و وضعیت عملیاتی | `MANAGER` |
+| `/management/catalog/...` | `catalog/management_api/` | دسته‌بندی، غذا، ماده اولیه، افزودنی و ارتباط‌ها | `MANAGER` |
+| `/management/tables/...` | `tables/management_api/` | میز، فعال/غیرفعال‌سازی، کد دسترسی و QR | `MANAGER` |
+| `/management/staff/...` | `identity/management_api/` | حساب‌های عملیاتی و نقش کارکنان | `MANAGER` با محدودیت Least Privilege |
+| `/management/orders/...` | `orders/management_api/` | جست‌وجو و مشاهده سفارش‌ها | `MANAGER` |
+| `/management/settings/...` | `restaurant_settings/management_api/` | اطلاعات و تنظیمات رستوران | `MANAGER` |
+
+پیشوند کامل همه مسیرها `/api/v1` است. فقط Dashboard در App `management` پیاده‌سازی می‌شود؛ View و Serializer و منطق تغییر داده برای سایر خانواده‌ها در Domain مالک خودشان می‌ماند. `management/urls.py` فقط آن‌ها را زیر Namespace یکپارچه متصل می‌کند.
+
+**احراز هویت:** ورود از OTP/JWT فعلی و پروفایل `GET /customer-auth/staff/me/` استفاده می‌کند؛ حساب Manager باید پیشاپیش Provision شده و فعال باشد و Frontend فقط `staff_role=MANAGER` را می‌پذیرد. تمام Endpointهای این جدول باید مجوز `MANAGER` را سمت Backend enforce کنند.
+
+### قرارداد پیشنهادی Staff Provisioning
+
+مسیرهای زیر طراحی پیشنهادی‌اند و هنوز در Runtime ثبت نشده‌اند. همه آن‌ها به Bearer JWT حساب فعال `MANAGER` و Permission مشترک `IsManager` نیاز دارند.
+
+| روش | مسیر پیشنهادی | کاربرد |
+|---|---|---|
+| GET | `/api/v1/management/staff/` | فهرست حساب‌های `KITCHEN` و `SERVICE` با جست‌وجو، فیلتر و Pagination سمت سرور |
+| POST | `/api/v1/management/staff/` | ایجاد حساب عملیاتی جدید برای شماره استفاده‌نشده |
+| GET | `/api/v1/management/staff/{user_id}/` | جزئیات یک حساب کارکنان مجاز |
+| PATCH | `/api/v1/management/staff/{user_id}/` | ویرایش نام، نام خانوادگی، نقش مجاز یا وضعیت فعال‌بودن |
+
+**POST — ورودی ایجاد حساب:** `phone_number`، `first_name`، `last_name` و `staff_role`؛ مقدار `staff_role` فقط `KITCHEN` یا `SERVICE` است. Backend یکتایی شماره را در کل `identity.User` بررسی می‌کند. حساب جدید با `is_active=true` و `phone_verified_at=null` ایجاد می‌شود؛ Password یا Credential جداگانه تولید/برگردانده نمی‌شود. پاسخ موفق `201 Created`، شناسه و مشخصات حساب ایجادشده و وضعیت تأییدنشده شماره را برمی‌گرداند.
+
+اگر شماره به هر حسابی با هر نقشی تعلق داشته باشد، پاسخ `409 Conflict` داده می‌شود و هیچ حسابی تبدیل یا تغییر نمی‌کند. به‌ویژه حساب `CUSTOMER` از طریق این API به Staff ارتقا نمی‌یابد. کارمند باید پس از Provision شدن، OTP موجود را تأیید کند؛ سرویس فعلی `phone_verified_at` را روی همان حساب ثبت می‌کند و سپس پروفایل Staff قابل دریافت است. بنابراین کارمند باید پیش از اولین درخواست OTP توسط این فرایند Provision شده باشد.
+
+**GET فهرست و جزئیات:** QuerySet سمت Backend باید از ابتدا به نقش‌های `KITCHEN` و `SERVICE` محدود شود؛ فیلترهای پیشنهادی `search`، `staff_role` و `is_active` همراه Pagination هستند. حساب `CUSTOMER`، `MANAGER` یا حساب خود مدیر نباید از طریق این API قابل مشاهده باشد. دسترسی به شناسه‌ای خارج از این دامنه باید مانند مورد ناموجود پاسخ داده شود.
+
+**PATCH — فیلدهای مجاز:** فقط `first_name`، `last_name`، `staff_role` با مقادیر `KITCHEN`/`SERVICE` و `is_active` از نوع Boolean. `phone_number`، `is_staff`، `is_superuser` و Permissionهای Django قابل تغییر نیستند. تغییر نقش یا `is_active` باید `token_version` را افزایش دهد تا Access/Refreshهای قبلی قابل استفاده مجدد نباشند.
+
+**چرخه عمر:** حذف فیزیکی حساب در این قرارداد وجود ندارد؛ خروج کارمند از عملیات با `PATCH is_active=false` انجام می‌شود. فعال‌سازی مجدد نیز باید `token_version` را افزایش دهد تا نشست‌های قدیمی دوباره معتبر نشوند. تغییر شماره موبایل در این API مجاز نیست و در صورت نیاز به فرایند جداگانه تغییر شماره و OTP نیاز دارد.
+
+**خطاهای مورد انتظار:** `400` برای ورودی/نقش نامعتبر، `401` برای نبود یا نامعتبر بودن احراز هویت، `403` برای نقش غیرمدیر یا حساب غیرفعال، `404` برای حساب خارج از دامنه Staff، و `409` برای شماره از قبل ثبت‌شده. جزئیات دقیق Schema، نام فیلدهای Pagination و متن خطا در زمان پیاده‌سازی نهایی می‌شود.
+
+برای مسیرهای دقیق CRUD سایر Domainها، روش‌های HTTP، فیلدهای Serializer، Pagination و رفتار خطا باید هنگام طراحی همان Domain قرارداد جداگانه ثبت شود؛ جزئیات پیاده‌سازی‌نشده نباید به‌عنوان مسیر Runtime معرفی شوند.
+
 ## مسیرهایی که فعلاً ثبت نشده‌اند
 
 مسیرهای زیر در نسخه‌های قدیمی طرح API دیده می‌شدند، اما در URLهای فعلی Django وجود ندارند؛ فعلاً نباید Client بر اساس آن‌ها نوشته شود:

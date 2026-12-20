@@ -178,6 +178,9 @@ infra/docker/  Docker Compose
 - [راهنمای QR میز](docs/08-operations/table-qr-admin-runbook.fa.md)
 - [راهنمای Git](docs/08-operations/git-workflow.fa.md)
 - [طرح API و مرجع OpenAPI](docs/06-system-design/api-outline.fa.md)
+- [طراحی پنل مدیریت](docs/06-system-design/management-panel-design.fa.md)
+- [طراحی کلاس‌های مدیریت](docs/05-modeling/management-class-design.fa.md)
+- [ADR-0009: مرز پنل مدیریت و Backend](docs/07-decisions/0009-management-interface-and-backend-boundaries.fa.md)
 
 ### مستندات تعاملی API (فقط محیط توسعه)
 

@@ -12,6 +12,8 @@ This document defines the expected quality attributes of the system. The busines
 - NFR-SEC-06: Production communication must use HTTPS.
 - NFR-SEC-07: Sensitive information must be stored in environment variables or a secret store and must not be committed to Git.
 - NFR-SEC-08: Customer, Kitchen Staff, and Manager access must be separated.
+- NFR-SEC-09: Every management endpoint must enforce its allowed role on the backend independently of frontend controls; client-submitted identity or role values are not trusted.
+- NFR-SEC-10: Staff-account management must not let an operational manager grant Superuser or Django Admin privileges.
 
 ## 2. Integrity and Correctness
 
@@ -48,6 +50,7 @@ This document defines the expected quality attributes of the system. The busines
 - NFR-UX-02: Errors relating to payment, OTP, unavailable food, and restaurant closure must be clear and actionable.
 - NFR-UX-03: The order page must display `READY` and current item statuses without requiring the customer to contact staff.
 - NFR-UX-04: Management and kitchen forms must clearly communicate successful and failed operations.
+- NFR-UX-05: The management portal must be Persian, right-to-left, and usable on desktop and mobile screen sizes.
 
 ## 6. Maintainability and Extensibility
 

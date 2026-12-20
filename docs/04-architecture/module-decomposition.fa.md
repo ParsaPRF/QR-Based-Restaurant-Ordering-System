@@ -25,3 +25,18 @@
 - Payments مالک Request/Verify مربوط به Provider و PaymentAttempt است؛ تبدیل واحد Provider نباید در Orders انجام شود.
 - Redis فقط Store موقت است؛ PostgreSQL مالک داده‌های دائمی کسب‌وکار است.
 - از Import دوری جلوگیری کن و هماهنگی بین Appها را در Service function با ورودی‌های صریح نگه دار.
+
+## مرز مدیریتی برنامه‌ریزی‌شده (هنوز پیاده‌سازی نشده)
+
+Django App پیشنهادی `management` مسئول Dashboard و قابلیت‌های واقعاً تجمیعی مدیریتی است؛ این App نباید مدل‌ها یا CRUD دامنه‌های دیگر را در خود تکرار کند. قرارداد Route یکپارچه زیر `/api/v1/management/` قرار می‌گیرد، اما مالکیت View، Serializer، اعتبارسنجی و Service هر قابلیت در Domain مربوط باقی می‌ماند.
+
+| بخش مدیریتی | مالک Backend | مسئولیت |
+|---|---|---|
+| Dashboard | `management` | تجمیع Read-only آمار Orders، Catalog، Tables و Restaurant Settings |
+| Catalog | `catalog/management_api/` | CRUD دسته‌بندی، غذا، مواد اولیه، افزودنی و روابط آن‌ها |
+| Tables | `tables/management_api/` | مدیریت میز، فعال‌سازی، کد دسترسی و عملیات QR |
+| Staff | `identity/management_api/` | مدیریت حساب و نقش‌های عملیاتی با محدودیت Least Privilege |
+| Orders | `orders/management_api/` | جست‌وجو و مشاهده مدیریتی سفارش‌ها؛ تغییر وضعیت فقط از گردش‌کار مجاز فعلی |
+| Settings | `restaurant_settings/management_api/` | تغییر تنظیمات و اطلاعات رستوران |
+
+`management/urls.py` می‌تواند URLهای Domainها را زیر یک Prefix مشترک تجمیع کند؛ تجمیع URL به معنی انتقال مالکیت منطق به App مدیریت نیست. مسیرهای بالا هدف طراحی‌اند و هنوز در Runtime ثبت نشده‌اند.

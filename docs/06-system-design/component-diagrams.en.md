@@ -74,3 +74,25 @@ sequenceDiagram
 - Callback browser redirects do not replace provider Verify.
 
 Cancellation/Refund sequence diagrams are intentionally omitted from the current runtime view because those workflows are not implemented.
+
+## Target Management Portal View (Future Design; Not Current Runtime)
+
+```mermaid
+flowchart LR
+    M[Manager: MANAGER role] --> FE[React: /management]
+    FE -->|REST + Bearer JWT| API[Namespace: /api/v1/management/]
+    API --> DASH[apps.management: Dashboard]
+    API --> CAT[catalog: management_api]
+    API --> TAB[tables: management_api]
+    API --> ID[identity: management_api]
+    API --> ORD[orders: management_api]
+    API --> SET[restaurant_settings: management_api]
+    DASH -->|Read-only aggregation| CAT
+    DASH -->|Read-only aggregation| TAB
+    DASH -->|Read-only aggregation| ORD
+    DASH -->|Read-only aggregation| SET
+    ID --> AUTH[Existing OTP / JWT]
+    API --> PERM[Backend IsManager permission]
+```
+
+This diagram describes the target architecture. `apps.management` owns the Dashboard and read aggregations; writes for each area are performed by that Domain's API. The design has no separate login system, User model, or Dashboard database table.

@@ -55,6 +55,14 @@ Checkout هویت مشتری، نشست فعال میز، ساعات رستور�
 - Token خام QR و TableSession ذخیره نمی‌شود؛ فقط Digest آن نگهداری می‌شود.
 - OTP Challenge مدل Django ORM نیست.
 
+## معماری هدف پنل مدیریت (طرح آینده؛ نه Runtime فعلی)
+
+رابط مدیریت در React در مسیر `/management` باقی می‌ماند. Django App برنامه‌ریزی‌شده `management` داشبورد و تجمیع‌های مدیریتی را ارائه می‌کند؛ APIهای تغییردهنده داده در Domain مالک خود (`catalog`، `tables`، `identity`، `orders` و `restaurant_settings`) قرار می‌گیرند و از Namespace مشترک `/api/v1/management/` منتشر می‌شوند.
+
+ورود از OTP/JWT موجود استفاده می‌کند. Frontend پس از خواندن پروفایل موجود، فقط نقش `MANAGER` را برای رابط مدیریت می‌پذیرد؛ هر Endpoint مدیریتی نیز باید در Backend مجوز `MANAGER` را مستقل بررسی کند. `MANAGER` با `is_staff` جنگو یکسان نیست.
+
+در شروع، Dashboard یک Read Model/DTO محاسباتی است و جدول دیتابیس مستقل یا Migration جدید لازم ندارد. جزئیات هدف در [طراحی پنل مدیریت](../06-system-design/management-panel-design.fa.md)، [طراحی کلاس‌های مدیریت](../05-modeling/management-class-design.fa.md) و ADR-0009 ثبت شده است.
+
 ## شکاف‌های شناخته‌شده
 
 - CancellationRequest، Refund و تاریخچه مستقل اعلان پیاده‌سازی نشده‌اند. نقش‌های عملیاتی کارکنان وجود دارند؛ Permissionهای جزئی مدیریت و پنل کامل React هنوز پیاده‌سازی نشده‌اند.

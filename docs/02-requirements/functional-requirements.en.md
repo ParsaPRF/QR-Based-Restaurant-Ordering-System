@@ -105,6 +105,22 @@
 | FR-056 | In the MVP, order-ready status must be shown on the order page; a `READY` SMS is not required. | Must | Confirmed |
 | FR-057 | The system should record SMS delivery-attempt results for troubleshooting without storing raw OTP values in logs. | Should | Proposed |
 
+## J. Dedicated Management Portal
+
+| ID | Requirement | Priority | Status |
+|---|---|---|---|
+| FR-058 | A manager must be able to sign in to the React interface at `/management` using the existing OTP flow. | Must | Proposed |
+| FR-059 | Every management API must enforce the exact `MANAGER` role on the backend; hiding a frontend page is insufficient. | Must | Proposed |
+| FR-060 | The dashboard must show operational counts for orders, active menu items, active tables, and order-intake state. | Should | Proposed |
+| FR-061 | A manager must be able to manage `KITCHEN` and `SERVICE` accounts; promoting an account to `MANAGER` or granting `is_staff`/`is_superuser` must remain outside this workflow. | Must | Proposed |
+| FR-062 | A manager account must be created in advance by a Superuser or trusted provisioning process, be active, and have the exact `MANAGER` role; OTP alone must never grant a management role. | Must | Proposed |
+| FR-063 | A manager must be able to create an active staff account using an unused phone number, first name, last name, and the `KITCHEN` or `SERVICE` role; `phone_verified_at` remains null until OTP verification. | Must | Proposed |
+| FR-064 | If a phone number already belongs to any `identity.User` account, staff creation must return `409 Conflict` and leave the existing account and role unchanged; automatic `CUSTOMER`-to-staff conversion is forbidden. | Must | Proposed |
+| FR-065 | A new staff member must verify the phone number through the existing OTP flow; successful verification sets `phone_verified_at` on the pre-provisioned account and enables the profile at `GET /customer-auth/staff/me/`. | Must | Proposed |
+| FR-066 | A manager may change only staff first name, last name, role between `KITCHEN` and `SERVICE`, and active state; the phone number cannot be changed through this workflow. | Must | Proposed |
+| FR-067 | Whenever a staff role or active state changes, the backend must increment `token_version` to invalidate existing sessions; deactivation must not physically delete the account. | Must | Proposed |
+| FR-068 | Staff list and detail APIs must return only `KITCHEN` and `SERVICE` accounts; reading or changing the manager's own account, any `CUSTOMER` or other `MANAGER`, and granting Django permissions are forbidden. | Must | Proposed |
+
 ## Additional Acceptance-Test Points
 
 - One customer can have multiple independent orders.

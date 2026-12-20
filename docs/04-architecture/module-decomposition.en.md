@@ -25,3 +25,18 @@ The module boundaries below describe the current Django application structure, n
 - Payments owns the provider-facing request/Verify and PaymentAttempt records; Orders does not perform provider conversion.
 - Redis is a temporary store; PostgreSQL owns persistent business records.
 - Avoid circular imports and keep cross-app coordination in service functions with explicit inputs.
+
+## Planned Management Boundary (Not Implemented)
+
+The proposed Django app `management` owns the dashboard and genuinely cross-domain management capabilities. It must not duplicate other domains' models or CRUD logic. The unified route contract lives under `/api/v1/management/`, while each capability's Views, Serializers, validation, and Services remain in the owning Domain.
+
+| Management area | Backend owner | Responsibility |
+|---|---|---|
+| Dashboard | `management` | Read-only aggregation of Orders, Catalog, Tables, and Restaurant Settings metrics |
+| Catalog | `catalog/management_api/` | CRUD for categories, foods, ingredients, add-ons, and associations |
+| Tables | `tables/management_api/` | Table management, activation, access codes, and QR operations |
+| Staff | `identity/management_api/` | Operational account and role management under least-privilege constraints |
+| Orders | `orders/management_api/` | Managerial search and order review; status changes remain within allowed workflows |
+| Settings | `restaurant_settings/management_api/` | Restaurant profile and operating-setting updates |
+
+`management/urls.py` may aggregate Domain URLs under a common prefix; URL aggregation does not transfer ownership of domain logic to the Management app. These paths are design targets and are not registered in the current runtime.
