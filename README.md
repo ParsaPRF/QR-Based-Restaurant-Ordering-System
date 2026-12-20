@@ -1,6 +1,6 @@
 # QR-Based Restaurant Ordering System
 
-A full-stack restaurant ordering and management application. Customers can browse the public menu, identify their table through a QR code or table number, verify their mobile number, build a cart, and pay online. Staff can manage kitchen preparation, while administrators manage the restaurant catalog, tables, orders, and operating settings.
+A full-stack restaurant ordering application. Customers can browse the public menu and ingredient details, identify their table through a QR code or table number, verify their mobile number, build a cart, and pay online. Operational staff use role-based Kitchen and Service workflows; catalog, table, staff-account, and restaurant-setting administration is handled through Django Admin.
 
 > **Project status:** The MVP application and a local Docker Compose demo environment are implemented. The payment integration supports ZarinPal Sandbox. A successful payment test requires valid Sandbox credentials. This project is intended for local demonstration and development; it is **not production-ready**.
 
@@ -27,6 +27,7 @@ A full-stack restaurant ordering and management application. Customers can brows
 - Public menu browsing without requiring authentication.
 - Table identification through QR code or manual table number.
 - Mobile-number authentication using one-time passwords (OTP).
+- Food details include active ingredient information and optional add-ons with independent quantities.
 - Cart management with optional add-ons and add-on quantities.
 - Server-side price and availability validation during checkout.
 - Online checkout with backend-side payment verification.
@@ -38,9 +39,10 @@ A full-stack restaurant ordering and management application. Customers can brows
 - Category, menu item, add-on, and price management.
 - Restaurant table and QR-code management.
 - Restaurant opening-hours and order-intake settings.
-- Kitchen order queue for authorized staff.
+- Kitchen order queue for `KITCHEN` and `MANAGER` roles.
 - Preparation status management for each order item.
-- Django Admin for management tasks.
+- Ready-order handover confirmation for `SERVICE` and `MANAGER` roles.
+- Django Admin for catalog, tables, staff accounts, and restaurant settings; the React management routes remain placeholders.
 
 ### Payment and security
 
@@ -178,7 +180,7 @@ Create a Django superuser:
 docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py createsuperuser
 ```
 
-Follow the prompts in the terminal. Use this account to access Django Admin and manage the demo data. A superuser has staff access; for a separate kitchen account, create or select a user and enable its `is_staff` flag in Django Admin.
+Follow the prompts in the terminal. Use this account to access Django Admin and manage the demo data. To create an operational staff account, add/select a user in Django Admin and set `staff_role` to `KITCHEN`, `SERVICE`, or `MANAGER`. The `is_staff` flag controls Django Admin access only; it is not required for the operational Kitchen/Service APIs.
 
 ### 6. Open the application
 
@@ -190,6 +192,7 @@ With the default configuration, the application is available at:
 | Django Admin | [http://localhost:8080/admin/](http://localhost:8080/admin/) |
 | REST API base path | `http://localhost:8080/api/v1/` |
 | Kitchen orders | `http://localhost:8080/staff/orders` |
+| Service handover queue | `http://localhost:8080/staff/service` |
 | Staff login | `http://localhost:8080/staff/login` |
 | PostgreSQL from the host | `127.0.0.1:5434` |
 
@@ -323,14 +326,24 @@ npm run build
 
 ## Documentation
 
-The repository includes detailed project and technical documentation in `docs/`. Useful starting points:
+The documentation is organized as a reading path: understand the product first, then its requirements, architecture, data model, runtime flows, decisions, and finally the operational runbooks. The maintained language-specific files use `.en.md` and `.fa.md` suffixes.
 
-- [Docker Demo Runbook (Persian)](docs/08-operations/docker-demo-runbook.fa.md)
-- [MVP Demo Runbook (Persian)](docs/08-operations/mvp-demo-runbook.fa.md)
-- [Docker Strategy (English)](docs/08-operations/docker-strategy.en.md)
-- [Git Workflow (English)](docs/08-operations/git-workflow.en.md)
-- [API Outline and OpenAPI Reference](docs/06-system-design/api-outline.en.md)
-- [Documentation Index](docs/README.md)
+**Documentation indexes:** [English index](docs/README.md) · [فهرست فارسی](docs/README.fa.md)
+
+### Recommended reading order
+
+1. **Product and scope** — [Project Overview](docs/01-project/overview.en.md), [Scope and MVP](docs/01-project/scope-and-mvp.en.md), and [Glossary](docs/01-project/glossary.en.md).
+2. **Requirements and implementation status** — [Requirements Index](docs/02-requirements/README.en.md), [Functional Requirements](docs/02-requirements/functional-requirements.en.md), [Business Rules](docs/02-requirements/business-rules.en.md), [Non-Functional Requirements](docs/02-requirements/non-functional-requirements.en.md), [Use Cases](docs/02-requirements/use-cases.en.md), and [Implementation Status](docs/02-requirements/implementation-status.en.md).
+3. **Architecture** — [Architecture Overview](docs/04-architecture/architecture-overview.en.md), [Module Decomposition](docs/04-architecture/module-decomposition.en.md), [Project Structure](docs/04-architecture/project-structure.en.md), [Technology Decisions](docs/04-architecture/technology-decisions.en.md), [Backend Configuration](docs/04-architecture/backend-configuration.en.md), and [User Model](docs/04-architecture/user-model.en.md).
+4. **Domain and data modeling** — [Domain Model](docs/05-modeling/domain-model.en.md), [ERD](docs/05-modeling/erd.en.md), [Class Diagrams](docs/05-modeling/class-diagrams.en.md), [Diagram Catalog](docs/05-modeling/diagram-catalog.en.md), [Catalog Class Design](docs/05-modeling/catalog-class-design.en.md), [Customer Access](docs/05-modeling/customer-access-class-design.en.md), [Orders](docs/05-modeling/orders-class-design.en.md), [Payments](docs/05-modeling/payments-class-design.en.md), [Tables and Settings](docs/05-modeling/tables-settings-class-design.en.md), [Staff Access](docs/05-modeling/staff-access-class-design.en.md), and [Ingredient / Add-on Model (Persian)](docs/05-domain-model/catalog-ingredients-and-addons.fa.md).
+5. **System design and API flows** — [System Workflows](docs/06-system-design/workflows.en.md), [Component Diagrams](docs/06-system-design/component-diagrams.en.md), and [API Outline / OpenAPI Reference](docs/06-system-design/api-outline.en.md).
+6. **Architecture decisions** — [ADR Index](docs/07-decisions/README.en.md), followed by [ADR 0001](docs/07-decisions/0001-modular-monolith.en.md), [0002](docs/07-decisions/0002-react-django-postgresql.en.md), [0003](docs/07-decisions/0003-payment-before-kitchen.en.md), [0004](docs/07-decisions/0004-polling-for-order-status.en.md), [0005](docs/07-decisions/0005-customer-account-otp.en.md), [0006](docs/07-decisions/0006-toman-money-unit-and-gateway-adapter.en.md), [0007](docs/07-decisions/0007-custom-user-model.en.md), and [0008](docs/07-decisions/0008-redis-for-otp-and-rate-limiting.en.md).
+7. **Operations and development** — [Docker Strategy](docs/08-operations/docker-strategy.en.md), [Docker Demo Runbook (Persian)](docs/08-operations/docker-demo-runbook.fa.md), [MVP Demo Runbook (Persian)](docs/08-operations/mvp-demo-runbook.fa.md), [Table QR Runbook](docs/08-operations/table-qr-admin-runbook.en.md), [Catalog Admin Guide (Persian)](docs/08-operations/catalog-admin-guide.fa.md), [CI Runbook](docs/08-operations/ci-runbook.en.md), [Git Workflow](docs/08-operations/git-workflow.en.md), [Versioning](docs/08-operations/versioning.en.md), and [GAIA ROOTS Seed Guide (Persian)](docs/08-operations/gaia-roots-seed.fa.md).
+
+### Runtime URL references
+
+- [Backend API and Admin URLs](backend/VALID_URLS.md) — registered Django endpoints, methods, permissions, and purpose.
+- [Frontend Routes](frontend/VALID_URLS.md) — React pages, staff screens, redirects, and management placeholders.
 
 ### Interactive API documentation (development only)
 
