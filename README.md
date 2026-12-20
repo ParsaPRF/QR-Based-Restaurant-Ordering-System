@@ -8,6 +8,7 @@ A full-stack restaurant ordering application. Customers can browse the public me
 
 ## Table of Contents
 
+- [Project Development History](#project-development-history)
 - [Features](#features)
 - [Technology Stack](#technology-stack)
 - [Run Locally with Docker Compose](#run-locally-with-docker-compose)
@@ -19,6 +20,55 @@ A full-stack restaurant ordering application. Customers can browse the public me
 - [Important Business Rules](#important-business-rules)
 - [Security Notes](#security-notes)
 - [License](#license)
+
+<!-- BEGIN AUTO-GENERATED PROJECT HISTORY -->
+## Project Development History
+
+The graph below is generated from the repository's Git history and includes commits reachable from local branches, remote-tracking branches, and tags. It is a snapshot of the refs available locally when the generator runs.
+
+![Git development graph](docs/assets/git-development-graph.svg)
+
+### Development milestones
+
+Milestones are selected from the first-parent history of `main` (mainline merges plus notable implementation commits). The list is generated automatically; descriptions follow the original commit messages.
+
+| Date | Development milestone | Commit |
+|---|---|---|
+| 2026-12-03 | Initial commit | [9f5c652](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/9f5c6520debc0dfd19f95465b280b116ae342fd2) |
+| 2026-12-04 | merge: add project documentation baseline | [45a70a6](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/45a70a6b172c4230f448a20c20557821f042d252) |
+| 2026-12-05 | merge: integrate backend foundation | [23570e2](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/23570e2df918aa7ff82f0b2040dff8045abfa7ba) |
+| 2026-12-09 | feat(auth): implement OTP and SMS services | [2c76a5a](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/2c76a5a8fe2a7564128ab95f91ed2c0002eb3e5a) |
+| 2026-12-09 | feat(auth): implement OTP authentication and JWT revocation | [6c2aa1e](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/6c2aa1ed1945f84a2499147f7e925500f06161d2) |
+| 2026-12-14 | merge: integrate frontend table flow | [b81bc64](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/b81bc64da97be5ce0f20e3a779dcf554f3722a55) |
+| 2026-12-14 | merge: integrate checkout and payments | [eb4c5d7](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/eb4c5d7232d6746d1246b9632b2e6f190e9dc49d) |
+| 2026-12-14 | merge: integrate MVP completion and Docker demo | [e28fd16](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/e28fd16da290788b17a9c714efdd9ff9e397b892) |
+| 2026-12-15 | merge: integrate vegan mobile UI | [462dbcc](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/462dbcc28c2907f3332961bbe8e14e4ca9161432) |
+| 2026-12-15 | merge: add table QR code generation | [017c5fc](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/017c5fc62873ce647303c29713cea5c3bb7dd1a6) |
+| 2026-12-15 | merge: update QR table documentation | [6f5ddc0](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/6f5ddc0b1dd9f986ca5c3d87f338041ad8946218) |
+| 2026-12-17 | fix: resolve customer session persistence - Closes #1 | [0c7c699](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/0c7c6998cbb9588c9b9e874bf375dbf84e5d4ac6) |
+| 2026-12-17 | docs: align documentation with current implementation | [bd21974](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/bd21974de0e74c3fdd050f82e34d883da0a70ec4) |
+| 2026-12-17 | merge: fix payment ownership CI | [022a8d5](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/022a8d579d900db104d903860a3f12a4760cdce1) |
+| 2026-12-17 | merge: kitchen and service workflows | [f8f9c74](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/f8f9c7465d5babf4e24fef76a5a49d9ea799fbe0) |
+| 2026-12-17 | merge: GAIA ROOTS branding and restaurant profile | [5bf788d](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/5bf788d8b08ddff6b987e86fe0a302167b8813b0) |
+| 2026-12-17 | merge: GAIA ROOTS dynamic about page | [2776889](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/277688954c87a4fc37969f85ce37317021a33a23) |
+| 2026-12-19 | merge: ingredient management and GAIA ROOTS catalog | [55f0f12](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/55f0f12a0d553162f122c48d297fcbfe7bdf2f88) |
+| 2026-12-19 | merge: finalize API documentation and OpenAPI schema | [d25c55d](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/d25c55d0e55428bbfce1381f93718554d32bc8e5) |
+
+### Recent activity
+
+| Date | Commit | Change |
+|---|---|---|
+| 2026-12-20 | [7b0975e](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/7b0975e5f8350719f4d054daf6f23b7021fbe51c) | docs: update project guide and URL references |
+| 2026-12-20 | [e885de8](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/e885de8a5b7549ebb060d5a57c80573860a316d0) | changed UI icon |
+| 2026-12-19 | [d25c55d](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/d25c55d0e55428bbfce1381f93718554d32bc8e5) | merge: finalize API documentation and OpenAPI schema |
+| 2026-12-19 | [b774fe1](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/b774fe1ed844208a133a4a0e9f88e3748fa35ec7) | docs: finalize API documentation and OpenAPI schema naming |
+| 2026-12-19 | [b5928ac](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/b5928ac876da47523e1dd4ee0fe5b3580528e20b) | feat(api): add OpenAPI documentation with Swagger and ReDoc |
+| 2026-12-19 | [55f0f12](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/55f0f12a0d553162f122c48d297fcbfe7bdf2f88) | merge: ingredient management and GAIA ROOTS catalog |
+| 2026-12-19 | [1b06872](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/1b068721ca09e26ec90dd1365ef0716841d8a57f) | feat(catalog): add Persian GAIA ROOTS seed and documentation |
+| 2026-12-19 | [1b45e94](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/1b45e94a03a73fb1cf17f136648b53e35b483833) | feat(catalog): add ingredient accordion to menu details |
+
+To refresh this section, run `git fetch --all --prune` and then `python scripts/update_project_history.py` from the repository root. The script updates this section and the SVG only; it does not create commits or push changes.
+<!-- END AUTO-GENERATED PROJECT HISTORY -->
 
 ## Features
 

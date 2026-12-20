@@ -1,0 +1,20 @@
+{
+  "graph_commit_limit": 100,
+  "recent_commit_limit": 8,
+  "milestone_limit": 20,
+  "milestones": {
+    "include_merge_commits": true,
+    "include_initial_commit": true,
+    "include_subject_keywords": [
+      "implement OTP",
+      "session persistence",
+      "checkout",
+      "Docker demo",
+      "QR code",
+      "kitchen and service",
+      "GAIA ROOTS",
+      "ingredient",
+      "OpenAPI"
+    ]
+  }
+}

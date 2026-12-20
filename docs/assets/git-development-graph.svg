@@ -1,0 +1,672 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="3822" viewBox="0 0 1400 3822">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#101b2b"/><stop offset="100%" stop-color="#17263a"/></linearGradient><linearGradient id="head" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#174b49"/><stop offset="100%" stop-color="#243d66"/></linearGradient></defs>
+<rect width="1400" height="3822" rx="20" fill="url(#bg)"/>
+<rect x="1" y="1" width="1398" height="3820" rx="20" fill="none" stroke="#34465e"/>
+<rect x="1" y="1" width="1398" height="83" rx="20" fill="url(#head)"/>
+<text x="34" y="39" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#f3f8ff">PROJECT DEVELOPMENT GRAPH</text>
+<text x="34" y="65" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#c2d3e6">Git history across local and remote-tracking refs · 95 commits shown</text>
+<text x="1120" y="43" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#c2d3e6">GENERATED FROM GIT</text>
+<rect x="20" y="106" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="120" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="111" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="125" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">7b0975e</text>
+<text x="276" y="125" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">HEAD -&gt; main, origin/main, origin/HEAD</text>
+<text x="666" y="125" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs: update project guide and URL references</text>
+<rect x="20" y="137" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="151" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="142" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="156" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">e885de8</text>
+<text x="666" y="156" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">changed UI icon</text>
+<rect x="20" y="168" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="182" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="173" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="187" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">d25c55d</text>
+<text x="666" y="187" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">merge: finalize API documentation and OpenAPI schema</text>
+<text x="34" y="210" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="210" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">\</text>
+<rect x="20" y="216" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="235" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="230" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="221" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="235" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">b774fe1</text>
+<text x="276" y="235" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/feature/api-documentation-openapi, feature/ap...</text>
+<text x="666" y="235" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs: finalize API documentation and OpenAPI schema naming</text>
+<rect x="20" y="247" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="266" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="261" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="252" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="266" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">b5928ac</text>
+<text x="666" y="266" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(api): add OpenAPI documentation with Swagger and ReDoc</text>
+<text x="34" y="289" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="289" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<rect x="20" y="295" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="309" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="300" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="314" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">55f0f12</text>
+<text x="666" y="314" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">merge: ingredient management and GAIA ROOTS catalog</text>
+<text x="34" y="337" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="337" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">\</text>
+<rect x="20" y="343" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="362" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="357" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="348" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="362" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">1b06872</text>
+<text x="276" y="362" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/feature/ingredient-management, feature/ingred...</text>
+<text x="666" y="362" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(catalog): add Persian GAIA ROOTS seed and documentation</text>
+<rect x="20" y="374" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="393" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="388" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="379" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="393" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">1b45e94</text>
+<text x="666" y="393" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(catalog): add ingredient accordion to menu details</text>
+<rect x="20" y="405" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="424" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="419" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="410" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="424" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">b3ad46d</text>
+<text x="666" y="424" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs(catalog): document ingredient management</text>
+<rect x="20" y="436" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="455" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="450" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="441" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="455" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">8b5f759</text>
+<text x="666" y="455" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">test(catalog): cover ingredient validation and visibility</text>
+<rect x="20" y="467" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="486" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="481" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="472" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="486" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">11c7916</text>
+<text x="666" y="486" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(catalog): add ingredient management</text>
+<text x="34" y="509" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="509" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<rect x="20" y="515" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="534" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="529" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="520" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="534" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">c056fff</text>
+<text x="276" y="534" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/feature/frontend-only-gh-pages, feature/front...</text>
+<text x="666" y="534" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">fix(frontend): fix mask paths without corrupting Persian text</text>
+<rect x="20" y="546" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="565" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="560" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="551" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="565" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">32f0fae</text>
+<text x="666" y="565" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">fix(frontend): resolve GAIA mask asset paths on GitHub Pages</text>
+<rect x="20" y="577" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="596" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="591" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="582" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="596" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">c34fcf6</text>
+<text x="666" y="596" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">ci: redeploy frontend to GitHub Pages</text>
+<rect x="20" y="608" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="627" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="622" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="613" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="627" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">2b43654</text>
+<text x="666" y="627" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">ci: redeploy frontend to GitHub Pages</text>
+<rect x="20" y="639" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="658" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="653" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="644" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="658" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">929ad99</text>
+<text x="666" y="658" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">ci(frontend): deploy prototype to GitHub Pages</text>
+<rect x="20" y="670" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="689" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="684" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="675" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="689" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">1d26d0f</text>
+<text x="666" y="689" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(frontend): add local demo checkout and order history</text>
+<rect x="20" y="701" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="720" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="715" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="706" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="720" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">5311c68</text>
+<text x="666" y="720" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(frontend): load prototype content from static JSON</text>
+<rect x="20" y="732" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="751" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="746" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="737" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="751" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">c6c498f</text>
+<text x="666" y="751" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(frontend): add GAIA ROOTS prototype mock data</text>
+<rect x="20" y="763" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="64" y="782" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#c69cff">|</text>
+<circle cx="40" cy="777" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="768" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="782" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">2776889</text>
+<text x="666" y="782" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">merge: GAIA ROOTS dynamic about page</text>
+<text x="34" y="805" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="805" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">\</text>
+<text x="64" y="805" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#c69cff">|</text>
+<rect x="20" y="811" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="830" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="825" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="816" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="830" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">8ebd96c</text>
+<text x="276" y="830" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/feature/restaurant-about-us, feature/restaura...</text>
+<text x="666" y="830" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(restaurant): add dynamic GAIA ROOTS about page</text>
+<text x="34" y="853" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="853" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<rect x="20" y="859" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="873" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="864" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="878" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">5bf788d</text>
+<text x="666" y="878" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">merge: GAIA ROOTS branding and restaurant profile</text>
+<text x="34" y="901" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="901" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">\</text>
+<rect x="20" y="907" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="926" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="921" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="912" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="926" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">79e81e1</text>
+<text x="276" y="926" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/feature/restaurant-branding-images-ux, featur...</text>
+<text x="666" y="926" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(frontend): integrate GAIA ROOTS branding</text>
+<rect x="20" y="938" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="957" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="952" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="943" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="957" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">9f1a26d</text>
+<text x="666" y="957" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(restaurant): extend public restaurant profile</text>
+<text x="34" y="980" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="980" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<rect x="20" y="986" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="1000" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="991" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1005" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">10b2313</text>
+<text x="666" y="1005" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs: update MVP handoff and staff workflow documentation</text>
+<rect x="20" y="1017" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="1031" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1022" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1036" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">f8f9c74</text>
+<text x="666" y="1036" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">merge: kitchen and service workflows</text>
+<text x="34" y="1059" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="1059" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">\</text>
+<rect x="20" y="1065" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="1084" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="1079" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1070" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1084" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">5fba85c</text>
+<text x="276" y="1084" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/feature/po-demo-readiness, feature/po-demo-re...</text>
+<text x="666" y="1084" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(staff): implement kitchen and service workflows</text>
+<text x="34" y="1107" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="1107" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<rect x="20" y="1113" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="1127" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1118" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1132" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">022a8d5</text>
+<text x="276" y="1132" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">tag: v0.5.0-alpha.1</text>
+<text x="666" y="1132" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">merge: fix payment ownership CI</text>
+<text x="34" y="1155" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="1155" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">\</text>
+<rect x="20" y="1161" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="1180" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="1175" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1166" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1180" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">b553b90</text>
+<text x="276" y="1180" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/fix/payment-ownership-ci, fix/payment-ownersh...</text>
+<text x="666" y="1180" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">fix(payments): check payment ownership before gateway config</text>
+<text x="34" y="1203" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="1203" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<rect x="20" y="1209" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="1223" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1214" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1228" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">bd21974</text>
+<text x="666" y="1228" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs: align documentation with current implementation</text>
+<text x="34" y="1251" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="1251" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">\</text>
+<rect x="20" y="1257" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="1276" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="1271" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1262" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1276" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">4d2efe1</text>
+<text x="276" y="1276" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/docs/implementation-alignment, docs/implement...</text>
+<text x="666" y="1276" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs: align documentation with current implementation</text>
+<text x="34" y="1299" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="1299" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<rect x="20" y="1305" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="1319" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1310" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1324" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">0c7c699</text>
+<text x="666" y="1324" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">fix: resolve customer session persistence - Closes #1</text>
+<text x="34" y="1347" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="1347" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">\</text>
+<rect x="20" y="1353" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="1372" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="1367" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1358" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1372" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">bf7f34b</text>
+<text x="276" y="1372" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/fix/customer-session-persistence, fix/custome...</text>
+<text x="666" y="1372" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">fix(sms): apply configured Kavenegar timeout</text>
+<rect x="20" y="1384" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="1403" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="1398" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1389" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1403" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">05a0de9</text>
+<text x="666" y="1403" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">fix(auth): preserve customer session between orders</text>
+<text x="34" y="1426" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="1426" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<rect x="20" y="1432" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="1446" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1437" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1451" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">6f5ddc0</text>
+<text x="666" y="1451" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">merge: update QR table documentation</text>
+<text x="34" y="1474" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="1474" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">\</text>
+<rect x="20" y="1480" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="1499" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="1494" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1485" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1499" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">6bb665c</text>
+<text x="276" y="1499" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/docs/system-design-baseline, docs/system-desi...</text>
+<text x="666" y="1499" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs(tables): document QR admin workflow</text>
+<text x="34" y="1522" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="1522" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<rect x="20" y="1528" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="1542" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1533" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1547" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">017c5fc</text>
+<text x="666" y="1547" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">merge: add table QR code generation</text>
+<text x="34" y="1570" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="1570" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">\</text>
+<rect x="20" y="1576" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="1595" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="1590" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1581" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1595" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">645ae2d</text>
+<text x="276" y="1595" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/feature/table-qr-admin, feature/table-qr-admin</text>
+<text x="666" y="1595" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(tables): generate downloadable table QR codes</text>
+<text x="34" y="1618" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="1618" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<rect x="20" y="1624" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="1638" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1629" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1643" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">462dbcc</text>
+<text x="666" y="1643" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">merge: integrate vegan mobile UI</text>
+<text x="34" y="1666" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="1666" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">\</text>
+<rect x="20" y="1672" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="1691" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="1686" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1677" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1691" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">076dbc8</text>
+<text x="276" y="1691" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/feature/vegan-mobile-ui, feature/vegan-mobile-ui</text>
+<text x="666" y="1691" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(frontend): improve vegan order details and cart UI</text>
+<rect x="20" y="1703" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="1722" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="1717" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1708" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1722" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">30f0a03</text>
+<text x="666" y="1722" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(frontend): add vegan mobile restaurant theme</text>
+<text x="34" y="1745" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="1745" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<rect x="20" y="1751" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="1765" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1756" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1770" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">2590482</text>
+<text x="666" y="1770" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs(readme): add Docker setup guide</text>
+<rect x="20" y="1782" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="1796" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1787" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1801" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">e28fd16</text>
+<text x="666" y="1801" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">merge: integrate MVP completion and Docker demo</text>
+<text x="34" y="1824" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="1824" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">\</text>
+<rect x="20" y="1830" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="1849" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="1844" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1835" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1849" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">576bfe9</text>
+<text x="276" y="1849" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">feature/mvp-completion</text>
+<text x="666" y="1849" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(mvp): complete checkout, payments, and Docker demo setup</text>
+<text x="34" y="1872" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="1872" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<rect x="20" y="1878" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="1892" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1883" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1897" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">eb4c5d7</text>
+<text x="666" y="1897" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">merge: integrate checkout and payments</text>
+<text x="34" y="1920" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="1920" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">\</text>
+<rect x="20" y="1926" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="1945" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="1940" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1931" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1945" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">a718620</text>
+<text x="276" y="1945" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/feature/orders-checkout, feature/orders-checkout</text>
+<text x="666" y="1945" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(orders): implement checkout, payments, and restaurant settings</text>
+<text x="34" y="1968" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="1968" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<rect x="20" y="1974" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="1988" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="1979" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="1993" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">b81bc64</text>
+<text x="666" y="1993" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">merge: integrate frontend table flow</text>
+<text x="34" y="2016" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="2016" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">\</text>
+<rect x="20" y="2022" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="2041" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="2036" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2027" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2041" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">50c881f</text>
+<text x="276" y="2041" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/feature/frontend-table-flow, feature/frontend...</text>
+<text x="666" y="2041" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat: connect customer auth and table session flow</text>
+<rect x="20" y="2053" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="2072" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="2067" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2058" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2072" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">4aad4d7</text>
+<text x="666" y="2072" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">Merge branch &#x27;feature/frontend-foundation&#x27; into feature/frontend-table-flow</text>
+<text x="34" y="2095" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="64" y="2095" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#c69cff">|</text>
+<text x="79" y="2095" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#ffbd69">\</text>
+<rect x="20" y="2101" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="2120" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<text x="94" y="2120" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#ff8196">|</text>
+<circle cx="70" cy="2115" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2106" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2120" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">2e7db3e</text>
+<text x="276" y="2120" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/feature/tables, feature/tables</text>
+<text x="666" y="2120" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(tables): implement table verification and sessions</text>
+<rect x="20" y="2132" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="2151" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<text x="94" y="2151" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#ff8196">|</text>
+<circle cx="70" cy="2146" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2137" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2151" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">03b8529</text>
+<text x="666" y="2151" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(tables): add secure table access and sessions</text>
+<text x="34" y="2174" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="2174" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<text x="79" y="2174" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#ffbd69">/</text>
+<rect x="20" y="2180" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="2199" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="2194" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2185" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2199" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">71033dd</text>
+<text x="276" y="2199" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/feature/frontend-foundation, feature/frontend...</text>
+<text x="666" y="2199" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(frontend): integrate catalog API</text>
+<rect x="20" y="2211" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="2230" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="2225" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2216" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2230" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">f9bb4d9</text>
+<text x="666" y="2230" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">Merge branch &#x27;main&#x27; into feature/frontend-foundation</text>
+<text x="34" y="2253" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="64" y="2253" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#c69cff">|</text>
+<text x="79" y="2253" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#ffbd69">\</text>
+<text x="34" y="2270" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="64" y="2270" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#c69cff">|</text>
+<text x="79" y="2270" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#ffbd69">/</text>
+<text x="34" y="2287" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="2287" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<text x="64" y="2287" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#c69cff">|</text>
+<rect x="20" y="2293" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="64" y="2312" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#c69cff">|</text>
+<circle cx="40" cy="2307" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2298" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2312" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">9f32cc4</text>
+<text x="276" y="2312" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/feature/catalog, feature/catalog</text>
+<text x="666" y="2312" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(catalog): add public catalog API</text>
+<rect x="20" y="2324" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="64" y="2343" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#c69cff">|</text>
+<circle cx="40" cy="2338" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2329" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2343" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">1c385d1</text>
+<text x="666" y="2343" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">chore(backend): initialize catalog and media support</text>
+<rect x="20" y="2355" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="64" y="2374" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#c69cff">|</text>
+<circle cx="40" cy="2369" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2360" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2374" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">9437853</text>
+<text x="666" y="2374" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">chore(git): ignore Node.js dependencies</text>
+<rect x="20" y="2386" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="2405" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="2400" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2391" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2405" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">00c9f33</text>
+<text x="666" y="2405" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(frontend): add initial React application foundation</text>
+<text x="34" y="2428" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="2428" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<rect x="20" y="2434" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="2448" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2439" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2453" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">fcf759c</text>
+<text x="276" y="2453" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/feature/customer-auth, feature/customer-auth</text>
+<text x="666" y="2453" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">chore(backend): finalize development dependencies and test formatting</text>
+<rect x="20" y="2465" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="2479" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2470" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2484" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">a96c0d5</text>
+<text x="666" y="2484" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs(modeling): remove legacy class design document</text>
+<rect x="20" y="2496" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="2510" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2501" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2515" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">d73fe40</text>
+<text x="666" y="2515" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">chore(dev): configure django extensions</text>
+<rect x="20" y="2527" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="2541" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2532" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2546" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">61b0ab7</text>
+<text x="666" y="2546" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(auth): add logout from all devices</text>
+<rect x="20" y="2558" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="2572" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2563" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2577" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">f96dc0c</text>
+<text x="666" y="2577" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs(auth): document OTP and session policies</text>
+<rect x="20" y="2589" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="2603" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2594" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2608" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">eef6d85</text>
+<text x="666" y="2608" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(auth): add current-session logout</text>
+<rect x="20" y="2620" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="2634" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2625" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2639" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">63e0bea</text>
+<text x="666" y="2639" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(auth): enforce JWT token versioning</text>
+<rect x="20" y="2651" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="2665" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2656" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2670" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">6c2aa1e</text>
+<text x="666" y="2670" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(auth): implement OTP authentication and JWT revocation</text>
+<rect x="20" y="2682" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="2696" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2687" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2701" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">2c76a5a</text>
+<text x="666" y="2701" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(auth): implement OTP and SMS services</text>
+<rect x="20" y="2713" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="2727" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2718" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2732" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">851592f</text>
+<text x="666" y="2732" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">build(backend): configure customer auth and SMS dependencies</text>
+<rect x="20" y="2744" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="2758" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2749" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2763" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">2129260</text>
+<text x="666" y="2763" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs(auth): clarify OTP rate limiting policy</text>
+<rect x="20" y="2775" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="2789" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2780" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2794" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">0cca881</text>
+<text x="666" y="2794" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">fix(infrastructure): validate Redis key components</text>
+<rect x="20" y="2806" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="2820" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2811" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2825" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">9b69fea</text>
+<text x="666" y="2825" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(infrastructure): add shared Redis client</text>
+<rect x="20" y="2837" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="2851" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2842" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2856" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">e15332f</text>
+<text x="666" y="2856" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(backend): configure Redis connection</text>
+<rect x="20" y="2868" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="2882" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2873" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2887" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">17563d1</text>
+<text x="666" y="2887" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">chore(infrastructure): add isolated Redis service</text>
+<rect x="20" y="2899" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="2913" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2904" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2918" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">e622bfd</text>
+<text x="666" y="2918" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs(infrastructure): document Redis integration strategy</text>
+<rect x="20" y="2930" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="2944" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2935" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2949" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">eae19dc</text>
+<text x="666" y="2949" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs(system-design): update components and workflows</text>
+<rect x="20" y="2961" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="2975" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2966" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="2980" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">93c78ee</text>
+<text x="666" y="2980" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs(architecture): align architecture documentation</text>
+<rect x="20" y="2992" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="3006" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="2997" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3011" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">22fe31d</text>
+<text x="666" y="3011" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs(adr): reorganize and document architectural decisions</text>
+<rect x="20" y="3023" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="3037" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3028" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3042" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">23570e2</text>
+<text x="666" y="3042" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">merge: integrate backend foundation</text>
+<text x="34" y="3065" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="3065" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">\</text>
+<rect x="20" y="3071" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="3090" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="3085" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3076" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3090" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">77c1565</text>
+<text x="276" y="3090" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">origin/feature/backend-foundation, feature/backend-f...</text>
+<text x="666" y="3090" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs(identity): document custom user model</text>
+<rect x="20" y="3102" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="3121" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="3116" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3107" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3121" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">7b13c22</text>
+<text x="666" y="3121" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs(identity): document custom user model</text>
+<rect x="20" y="3133" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="3152" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="3147" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3138" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3152" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">d34702b</text>
+<text x="666" y="3152" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">feat(identity): implement phone-based user model</text>
+<rect x="20" y="3164" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="3183" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="3178" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3169" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3183" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">69e2451</text>
+<text x="666" y="3183" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">build(backend): initialize Django project configuration</text>
+<rect x="20" y="3195" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="3214" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="3209" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3200" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3214" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">1cb5db7</text>
+<text x="666" y="3214" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">build(infra): add PostgreSQL service with Docker Compose</text>
+<rect x="20" y="3226" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="3245" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="3240" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3231" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3245" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">3ec4af3</text>
+<text x="666" y="3245" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs(backend): document Django configuration</text>
+<rect x="20" y="3257" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="3276" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="3271" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3262" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3276" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">30a795e</text>
+<text x="666" y="3276" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">build(backend): add initial Python dependencies</text>
+<rect x="20" y="3288" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="3307" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="3302" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3293" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3307" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">eb65316</text>
+<text x="666" y="3307" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">changed .env.example</text>
+<rect x="20" y="3319" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="3338" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="3333" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3324" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3338" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">56be4ec</text>
+<text x="666" y="3338" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">merge: sync main into backend foundation</text>
+<text x="34" y="3361" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="64" y="3361" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#c69cff">|</text>
+<text x="79" y="3361" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#ffbd69">\</text>
+<text x="34" y="3378" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="64" y="3378" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#c69cff">|</text>
+<text x="79" y="3378" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#ffbd69">/</text>
+<text x="34" y="3395" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="3395" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<text x="64" y="3395" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#c69cff">|</text>
+<rect x="20" y="3401" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="64" y="3420" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#c69cff">|</text>
+<circle cx="40" cy="3415" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3406" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3420" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">45a70a6</text>
+<text x="666" y="3420" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">merge: add project documentation baseline</text>
+<text x="34" y="3443" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="3443" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">\</text>
+<text x="79" y="3443" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#ffbd69">\</text>
+<rect x="20" y="3449" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="3468" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<text x="94" y="3468" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#ff8196">|</text>
+<circle cx="70" cy="3463" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3454" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3468" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">d206cab</text>
+<text x="666" y="3468" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs: add bilingual project README</text>
+<rect x="20" y="3480" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="3499" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<text x="94" y="3499" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#ff8196">|</text>
+<circle cx="70" cy="3494" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3485" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3499" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">7bd2904</text>
+<text x="666" y="3499" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs: finalize Toman money and gateway design</text>
+<rect x="20" y="3511" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="3530" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<text x="94" y="3530" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#ff8196">|</text>
+<circle cx="70" cy="3525" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3516" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3530" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">94949cd</text>
+<text x="666" y="3530" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs: add complete bilingual project documentation</text>
+<rect x="20" y="3542" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="3561" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<text x="94" y="3561" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#ff8196">|</text>
+<circle cx="70" cy="3556" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3547" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3561" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">0950abc</text>
+<text x="666" y="3561" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">docs: restore complete project documentation</text>
+<rect x="20" y="3573" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="3592" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<text x="94" y="3592" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#ff8196">|</text>
+<circle cx="70" cy="3587" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3578" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3592" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">315cb3e</text>
+<text x="666" y="3592" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">rename workdlows  to workflows</text>
+<rect x="20" y="3604" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="64" y="3623" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#c69cff">|</text>
+<text x="94" y="3623" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#ff8196">|</text>
+<circle cx="40" cy="3618" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3609" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3623" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">1d9d5da</text>
+<text x="666" y="3623" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">create project structre</text>
+<text x="34" y="3646" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="64" y="3646" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#c69cff">|</text>
+<text x="79" y="3646" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#ffbd69">/</text>
+<text x="34" y="3663" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="3663" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<text x="64" y="3663" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#c69cff">|</text>
+<rect x="20" y="3669" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<text x="34" y="3688" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="700" fill="#65d6ad">|</text>
+<circle cx="70" cy="3683" r="5.2" fill="#c69cff" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3674" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3688" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">0eb7278</text>
+<text x="666" y="3688" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">Initial Docs directory</text>
+<text x="34" y="3711" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#65d6ad">|</text>
+<text x="49" y="3711" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#77a9ff">/</text>
+<rect x="20" y="3717" width="1360" height="27" rx="7" fill="#1c2b40" stroke="#2b3c53"/>
+<circle cx="40" cy="3731" r="5.2" fill="#65d6ad" stroke="#e9f2ff" stroke-width="1.2"/>
+<rect x="164" y="3722" width="88" height="19" rx="9" fill="#273d58"/>
+<text x="174" y="3736" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#a9d0ff">9f5c652</text>
+<text x="276" y="3736" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#82d9ba">tag: docs-v0.1.0, origin/feature/payments, origin/fe...</text>
+<text x="666" y="3736" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#e4edf7">Initial commit</text>
+<line x1="30" y1="3764" x2="1370" y2="3764" stroke="#34465e"/>
+<circle cx="43" cy="3784" r="5" fill="#65d6ad"/>
+<text x="56" y="3788" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#b9c9dc">Commit</text>
+<circle cx="148" cy="3784" r="5" fill="#c69cff"/>
+<text x="161" y="3788" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#b9c9dc">Branch / merge lane</text>
+<text x="1100" y="3788" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#8296ae">Run the generator after fetching to refresh remote refs</text>
+</svg>
