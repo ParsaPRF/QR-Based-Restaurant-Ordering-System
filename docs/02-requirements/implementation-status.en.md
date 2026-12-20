@@ -1,6 +1,6 @@
 # Implementation Status — 2026-12-20
 
-**Source baseline:** `main` at `042ba36`. Capability statements below were checked against the repository tree and runtime code at this commit. Test results in the Validation Boundary are historical, time-bounded evidence; this documentation update does not claim that those suites were rerun.
+**Source baseline:** `main` at `1cefa35`. Capability statements below were checked against the repository tree and runtime code at this commit. Test results in the Validation Boundary are historical, time-bounded evidence; this documentation update does not claim that those suites were rerun.
 
 This document reports what is present in the repository. Requirement status (`Confirmed`/`Proposed`/`TBD`) is a product decision; implementation status is a source-code assessment. These are separate dimensions.
 
@@ -52,6 +52,7 @@ This document reports what is present in the repository. Requirement status (`Co
 | Staff account management | Implemented through Django Admin | Admin creates the name, phone number, and role; `is_staff` is a separate Django Admin permission and is not required for operational staff access |
 | Manager operational access | Implemented | `MANAGER` can use both Kitchen and Service workflows; a dedicated React management portal is outside this MVP |
 | React management portal | Not implemented | current management routes render placeholders; use Django Admin |
+| Django Management app and management APIs | Not implemented | The `management` app and `/api/v1/management/` namespace are documented as target design but do not exist in the runtime |
 | Cancellation request/review (FR-048–049) | Not implemented | no `CancellationRequest` model or API route |
 | Refund lifecycle (FR-050) | Not implemented | no `Refund` model, provider refund adapter, or refund route |
 | OTP SMS sending (FR-055) | Partially implemented / pending external verification | Kavenegar client exists; Docker demo defaults to `SMS_PROVIDER=console`; valid Kavenegar API key/template and live send test required |

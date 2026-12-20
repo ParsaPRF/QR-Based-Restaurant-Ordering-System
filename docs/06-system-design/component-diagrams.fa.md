@@ -74,3 +74,25 @@ sequenceDiagram
 - Redirect مرورگر جایگزین Verify Provider نیست.
 
 نمودار لغو/Refund در نمای Runtime فعلی نیامده است؛ چون این گردش‌کارها پیاده‌سازی نشده‌اند.
+
+## نمای هدف پنل مدیریت (طرح آینده؛ نه Runtime فعلی)
+
+```mermaid
+flowchart LR
+    M[مدیر با نقش MANAGER] --> FE[React: /management]
+    FE -->|REST + Bearer JWT| API[Namespace: /api/v1/management/]
+    API --> DASH[apps.management: Dashboard]
+    API --> CAT[catalog: management_api]
+    API --> TAB[tables: management_api]
+    API --> ID[identity: management_api]
+    API --> ORD[orders: management_api]
+    API --> SET[restaurant_settings: management_api]
+    DASH -->|Read-only aggregation| CAT
+    DASH -->|Read-only aggregation| TAB
+    DASH -->|Read-only aggregation| ORD
+    DASH -->|Read-only aggregation| SET
+    ID --> AUTH[OTP / JWT فعلی]
+    API --> PERM[IsManager در Backend]
+```
+
+این نمودار معماری هدف را نشان می‌دهد. `apps.management` مالک Dashboard و تجمیع‌های خواندنی است؛ تغییر داده‌های هر حوزه در API همان Domain انجام می‌شود. Login جداگانه، User model جداگانه یا جدول Dashboard در این طرح وجود ندارد.

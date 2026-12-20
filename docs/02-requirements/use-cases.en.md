@@ -131,6 +131,61 @@
 
 **Note:** Exact cancellation eligibility conditions, time limits, and partial-refund rules still require a decision.
 
+## UC-11 — Manager Sign-in and Management Dashboard
+
+**Primary actor:** Manager
+
+**Precondition:** The account is active and has `staff_role=MANAGER`.
+
+1. The manager enters a mobile number at `/management/login`.
+2. The application reuses the existing OTP and JWT flow; it does not create a separate manager account or token system.
+3. The frontend reads the existing staff profile endpoint and accepts only the exact `MANAGER` role.
+4. The manager opens `/management` and views the dashboard.
+5. The backend independently enforces the `MANAGER` permission on every management request, regardless of the frontend route guard.
+
+**Alternative flow:** Customers, Kitchen, and Service users must be denied even when they navigate directly to a URL or manually submit a management API request. Inactive accounts and invalid sessions are rejected.
+
+## UC-12 — Manage Staff Accounts
+
+**Primary actor:** Manager
+
+**Preconditions:** The manager is signed in with an active, pre-provisioned account whose `staff_role=MANAGER`. An employee's mobile number must be provisioned through this flow before the employee first requests an OTP.
+
+**Main flow:**
+1. The manager views and searches only staff accounts with the `KITCHEN` or `SERVICE` role. `CUSTOMER` and `MANAGER` accounts are not part of this list.
+2. To create a staff member, the manager submits the mobile number, first name, last name, and one of the roles `KITCHEN` or `SERVICE`.
+3. The backend checks phone-number uniqueness across the entire `identity.User` table, regardless of the role of any existing account.
+4. If the number is unused, the backend creates an active operational account with the selected role. `phone_verified_at` is null at creation, and no password or separate login credential is generated.
+5. The employee uses the existing OTP flow with that number. After successful OTP verification, the existing account is retrieved and `phone_verified_at` is set; the staff profile can then be read through `GET /customer-auth/staff/me/`.
+6. The manager may edit the name, change the role between `KITCHEN` and `SERVICE`, and change the account's active state. The phone number cannot be changed through this workflow.
+7. Whenever the role or active state changes, the backend increments `token_version` so previously issued sessions do not remain valid.
+8. Deactivation disables the account; the account and its history are not physically deleted.
+
+**Alternative and error flows:**
+- If the phone number belongs to any existing account (`CUSTOMER`, `KITCHEN`, `SERVICE`, or `MANAGER`), creation is rejected with `409 Conflict`; no role or account data is changed.
+- If the number used the OTP flow before staff provisioning, the current OTP flow may have created a `CUSTOMER` account. A manager cannot convert that account into staff. Any exception must be reviewed outside this API through a trusted Superuser process.
+- Invalid roles, invalid phone numbers, and fields outside the contract are rejected.
+- An inactive account or an account whose role is not `MANAGER` cannot use the staff-management APIs.
+
+**Security constraints:** An operational manager may view and manage only `KITCHEN` and `SERVICE` accounts. The manager's own account, `CUSTOMER` accounts, and other `MANAGER` accounts are out of scope. Assignable roles are limited to `KITCHEN` and `SERVICE`. Changing `phone_number`, granting `is_staff`, `is_superuser`, or Django permissions, and physically deleting an account are forbidden in this workflow. The backend must enforce all these constraints.
+
+## UC-13 — Manager Search and Review Orders
+
+**Primary actor:** Manager
+
+**Main flow:**
+1. The manager opens the Orders page in the portal.
+2. The backend returns orders using permitted status, date-range, and search filters.
+3. The manager views order details, items, price snapshots, payment state, and available activity history.
+
+**Operational and security constraints:**
+- The management Orders page is read-only in the initial release.
+- The manager cannot change order or item statuses, confirm delivery, cancel orders, or initiate refunds from this page.
+- Operational order transitions remain within the authorized Kitchen and Service workflows and the separate cancellation/refund capabilities.
+- Every management endpoint for this capability must enforce the Manager permission on the backend.
+
+**Implementation limitation:** No dedicated management order-list endpoint exists in the current runtime; this capability must be implemented in the `orders` Domain.
+
 ## Simplified Actor and Capability Diagram
 
 ```mermaid

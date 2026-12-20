@@ -2,7 +2,7 @@
 
 این مجموعه نیازمندی‌ها، وضعیت پیاده‌سازی فعلی، معماری، مدل دامنه، API، تصمیم‌های معماری و راهنماهای اجرای محلی را پوشش می‌دهد.
 
-> **مبنای وضعیت:** ۲۰ دسامبر ۲۰۲۶، شاخه `main` در Commit `042ba36`. مبنای فعلی شامل منوی عمومی و جزئیات مواد اولیه، احراز OTP مشتری، شناسایی میز با QR/ورود دستی، Checkout و Verify زرین‌پال، آماده‌سازی آشپزخانه، تحویل توسط Service، نقش‌های عملیاتی کارکنان و Routeهای توسعه‌ای OpenAPI/Swagger/ReDoc است. مسیرهای مدیریت React هنوز Placeholder هستند و مدیریت از Django Admin انجام می‌شود. مخزن همچنان MVP برای توسعه و Demo محلی است و Production-ready نیست.
+> **مبنای وضعیت:** ۲۰ دسامبر ۲۰۲۶، شاخه `main` در Commit `1cefa35`. مبنای فعلی شامل منوی عمومی و جزئیات مواد اولیه، احراز OTP مشتری، شناسایی میز با QR/ورود دستی، Checkout و Verify زرین‌پال، آماده‌سازی آشپزخانه، تحویل توسط Service، نقش‌های عملیاتی کارکنان و Routeهای توسعه‌ای OpenAPI/Swagger/ReDoc است. مسیرهای مدیریت React هنوز Placeholder هستند و مدیریت از Django Admin انجام می‌شود. مخزن همچنان MVP برای توسعه و Demo محلی است و Production-ready نیست.
 
 [English](README.md)
 
@@ -17,6 +17,8 @@
 | [نمای کلی معماری](04-architecture/architecture-overview.fa.md) | مؤلفه‌ها و مرزهای فعلی |
 | [طرح API و مرجع OpenAPI](06-system-design/api-outline.fa.md) | مسیرهای Runtime و نشانی Swagger UI/ReDoc (فقط در حالت DEBUG) |
 | [مدل دامنه مواد اولیه و افزودنی‌ها](05-domain-model/catalog-ingredients-and-addons.fa.md) | ترکیب غذا، رابطه‌های مواد اولیه، افزودنی‌ها و ساختار API عمومی |
+| [طراحی پنل مدیریت](06-system-design/management-panel-design.fa.md) | مرز Frontend، APIهای مدیریتی، نقش‌ها و صفحات هدف |
+| [طراحی کلاس‌های مدیریت](05-modeling/management-class-design.fa.md) | کلاس‌های پیشنهادی Dashboard و مرزهای Domain |
 | [راهنمای Demo با Docker](08-operations/docker-demo-runbook.fa.md) | اجرای محلی و عملیات سرویس‌ها |
 | [سناریوی Demo MVP](08-operations/mvp-demo-runbook.fa.md) | آماده‌سازی نقش‌ها و اجرای سناریوی مشتری تا تحویل سفارش |
 | [گردش‌کار Git](08-operations/git-workflow.fa.md) | Branch، اعتبارسنجی و Commit |

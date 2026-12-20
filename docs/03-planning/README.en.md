@@ -2,7 +2,7 @@
 
 ## Roadmap status
 
-The P0–P9 sequence below is the original planning baseline, not a list of work that is still waiting to start. It is retained for traceability and annotated with the state visible in `main` at `042ba36`.
+The P0–P9 sequence below is the original planning baseline, not a list of work that is still waiting to start. It is retained for traceability and annotated with the state visible in `main` at `1cefa35`.
 
 | Phase | Original deliverable | Current state |
 |---|---|---|
@@ -16,6 +16,19 @@ The P0–P9 sequence below is the original planning baseline, not a list of work
 | P7 — Kitchen & Tracking | Paid-order queue, item statuses, customer display | Delivered, including Service handover confirmation |
 | P8 — Management & Cancellation | Administration, cancellation, and Refund | Partially delivered; Django Admin and operational roles exist, while Cancellation/Refund and the React management portal are not implemented |
 | P9 — Frontend Integration & Hardening | QR-to-order workflow, tests, and failure handling | Core customer/staff flows delivered; production hardening and full React management remain |
+
+## Next Planned Delivery — Management Portal
+
+The current development branch for this feature is `feature/management-panel`. Proposed delivery order:
+
+1. Finalize ADR-0009, class design, API boundaries, and management requirements.
+2. Implement the shared `MANAGER` permission and the `management` dashboard app.
+3. Add management APIs in their owning Domains: Catalog, Tables, Identity, Orders, and Restaurant Settings.
+4. Build manager OTP sign-in, route guards, and the real React layout at `/management`.
+5. Add Dashboard, Catalog, Tables, Staff, Orders, and Settings pages.
+6. Test positive/negative permissions, API behavior, frontend lint/build, then update implementation status.
+
+This plan does not mean that any of these steps have been implemented yet.
 
 ## Historical first vertical slice
 

@@ -11,6 +11,8 @@ Diagrams in this repository are maintained as Mermaid source inside Markdown. Th
 | Ingredients and add-ons | `docs/05-domain-model/catalog-ingredients-and-addons.en.md` / `.fa.md` | Ingredient composition, MenuItemIngredient, MenuItemAddon, and public catalog representation |
 | ERD | `docs/05-modeling/erd.en.md` | Implemented relational entities and absent future models |
 | Order lifecycle | `docs/05-modeling/status-lifecycle.en.md` | Current Order/OrderItem/Payment states and future cancellation/refund |
+| Management class design | `docs/05-modeling/management-class-design.en.md` | Dashboard classes, DTO, and Domain API boundaries |
+| Management panel design | `docs/06-system-design/management-panel-design.en.md` | React pages, authentication, APIs, and manager access flow |
 | Components | `docs/06-system-design/component-diagrams.en.md` | Current request paths and component ownership |
 | Workflows | `docs/06-system-design/workflows.en.md` | QR, OTP, checkout/payment, kitchen operations |
 

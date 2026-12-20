@@ -10,6 +10,7 @@
 | 0006 | Toman internal unit and gateway adapter | Accepted; ZarinPal adapter implemented |
 | 0007 | Custom Django User model | Accepted / implemented |
 | 0008 | Redis for OTP and rate limiting | Accepted / implemented |
+| 0009 | React management portal and backend Management boundary | Accepted; not implemented |
 
 ## Open decisions
 

@@ -58,6 +58,7 @@ Actual folders include `authentication`, `catalog`, `customer`, `cart`, `checkou
 
 - `staff_access`: only if a real role/permission domain model is required beyond `is_staff`/Django Groups.
 - `notifications`: only if delivery history, templates, retries, and non-OTP messages are added.
+- `management`: a planned app for the dashboard and management-request orchestration; this app does not exist in the current repository tree. It will not own Catalog, Tables, Orders, or Identity models.
 - Cancellation/Refund domain models and APIs: required before those workflows are advertised as implemented.
 
 Do not create empty folders just to match a conceptual target diagram. Add a module when implementation starts and update this document in the same change.
