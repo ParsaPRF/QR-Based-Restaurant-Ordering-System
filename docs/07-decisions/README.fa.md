@@ -13,7 +13,7 @@
 
 ## تصمیم‌های باز
 
-- نقش‌ها و Permissionهای Least Privilege کارکنان و فرد مجاز ثبت تحویل.
+- Permissionهای Least Privilege و جزئی برای CRUD مدیریتی و پنل کامل React. مرجع ثبت تحویل مشخص و پیاده‌سازی شده است: `SERVICE` و `MANAGER`.
 - شرایط لغو و چرخه Refund و پشتیبانی Provider.
 - انقضای Pending Payment و سیاست تطبیق نتیجه نامعلوم.
 - Deployment، پایش، Backup/Restore و نگهداری داده در Production.

@@ -2,7 +2,7 @@
 
 این مجموعه نیازمندی‌ها، وضعیت پیاده‌سازی فعلی، معماری، مدل دامنه، API، تصمیم‌های معماری و راهنماهای اجرای محلی را پوشش می‌دهد.
 
-> **مبنای وضعیت:** ۱۹ دسامبر ۲۰۲۶، شاخه `feature/api-documentation-openapi` با Commit `b5928ac` (منشعب‌شده از `main` در Commit `55f0f12`). جریان مشتری، احراز OTP کارکنان، نقش‌های عملیاتی Kitchen/Service/Manager، صف آشپزخانه، ثبت تحویل و تاریخچه فعالیت سفارش پیاده‌سازی شده‌اند. این شاخه پشتیبانی تولید Schema از نوع OpenAPI و Routeهای توسعه‌ای Swagger UI و ReDoc را اضافه می‌کند. مخزن همچنان MVP برای توسعه و Demo محلی است و Production-ready نیست.
+> **مبنای وضعیت:** ۲۰ دسامبر ۲۰۲۶، شاخه `main` در Commit `042ba36`. مبنای فعلی شامل منوی عمومی و جزئیات مواد اولیه، احراز OTP مشتری، شناسایی میز با QR/ورود دستی، Checkout و Verify زرین‌پال، آماده‌سازی آشپزخانه، تحویل توسط Service، نقش‌های عملیاتی کارکنان و Routeهای توسعه‌ای OpenAPI/Swagger/ReDoc است. مسیرهای مدیریت React هنوز Placeholder هستند و مدیریت از Django Admin انجام می‌شود. مخزن همچنان MVP برای توسعه و Demo محلی است و Production-ready نیست.
 
 [English](README.md)
 
@@ -16,12 +16,11 @@
 | [نیازمندی‌ها](02-requirements/README.fa.md) | مرجع FR/BR/NFR |
 | [نمای کلی معماری](04-architecture/architecture-overview.fa.md) | مؤلفه‌ها و مرزهای فعلی |
 | [طرح API و مرجع OpenAPI](06-system-design/api-outline.fa.md) | مسیرهای Runtime و نشانی Swagger UI/ReDoc (فقط در حالت DEBUG) |
+| [مدل دامنه مواد اولیه و افزودنی‌ها](05-domain-model/catalog-ingredients-and-addons.fa.md) | ترکیب غذا، رابطه‌های مواد اولیه، افزودنی‌ها و ساختار API عمومی |
 | [راهنمای Demo با Docker](08-operations/docker-demo-runbook.fa.md) | اجرای محلی و عملیات سرویس‌ها |
 | [سناریوی Demo MVP](08-operations/mvp-demo-runbook.fa.md) | آماده‌سازی نقش‌ها و اجرای سناریوی مشتری تا تحویل سفارش |
 | [گردش‌کار Git](08-operations/git-workflow.fa.md) | Branch، اعتبارسنجی و Commit |
 | [راهنمای CI](08-operations/ci-runbook.fa.md) | بررسی و تست خودکار Backend و Frontend |
-
-| [مدل مواد اولیه و افزودنی‌ها](05-domain-model/catalog-ingredients-and-addons.fa.md) | ساختار مدل‌ها، روابط و API کاتالوگ |
 | [راهنمای مدیریت کاتالوگ](08-operations/catalog-admin-guide.fa.md) | مدیریت مواد اولیه، افزودنی‌ها و تصاویر از Django Admin |
 | [Seed منوی GAIA ROOTS](08-operations/gaia-roots-seed.fa.md) | محدوده داده‌های نمایشی و نحوه اجرای Seed |
 
@@ -30,7 +29,7 @@
 | حوزه | وضعیت |
 |---|---|
 | Identity / Customer Auth | پیاده‌سازی شده: User سفارشی، OTP، Rate Limit در Redis، Refresh Cookie، CSRF و ابطال Token |
-| Catalog | پیاده‌سازی شده: API منوی عمومی، افزودنی‌ها و بارگذاری تصویر در Django Admin |
+| Catalog | پیاده‌سازی شده: API منوی عمومی، نمایش مواد اولیه فعال، افزودنی‌ها و بارگذاری تصویر در Django Admin |
 | Tables | پیاده‌سازی شده: QR/ورود دستی، TableSession، اتصال مشتری، انقضا و ابطال |
 | Restaurant Settings | پیاده‌سازی شده: تنظیمات تک‌نمونه و ساعت کاری مشترک؛ ساعت عبوری از نیمه‌شب رد می‌شود |
 | Orders | پیاده‌سازی شده: Checkout، Idempotency، Snapshot، گردش Kitchen/Service، تحویل و OrderActivity |

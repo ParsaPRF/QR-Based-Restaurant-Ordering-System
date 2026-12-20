@@ -26,7 +26,7 @@ stateDiagram-v2
     QUEUED --> IN_PREPARATION: شروع حداقل یک آیتم
     IN_PREPARATION --> READY: آماده‌شدن تمام آیتم‌ها
     QUEUED --> READY: همه آیتم‌ها از ابتدا READY هستند
-    READY --> COMPLETED: تکمیل توسط Staff
+    READY --> COMPLETED: تأیید تحویل واقعی توسط SERVICE یا MANAGER
 ```
 
 موفقیت مالی در `Payment.status` ذخیره می‌شود، نه در وضعیت جداگانه `PAID` برای Order. Query آشپزخانه موفق‌بودن Payment را نیز بررسی می‌کند.
@@ -82,4 +82,4 @@ stateDiagram-v2
 
 ## ۶. نکته دسترسی
 
-APIهای وضعیت آشپزخانه و تکمیل سفارش از `IsAdminUser` جنگو (`is_staff`) استفاده می‌کنند. نقش‌های تفکیک‌شده Kitchen/Manager و ثبت Actor در History برای آینده‌اند.
+API تغییر وضعیت آیتم‌های آشپزخانه از `IsKitchenStaff` استفاده می‌کند و فقط نقش‌های `KITCHEN` یا `MANAGER` را می‌پذیرد. صف READY سرویس و API تحویل به `IsServiceStaff` و نقش‌های `SERVICE` یا `MANAGER` نیاز دارند. Kitchen نمی‌تواند سفارش را تکمیل کند. تحویل فقط برای سفارش پرداخت‌شده READY با تمام آیتم‌های READY مجاز است و `delivered_at`، `delivered_by` و `OrderActivity.ORDER_DELIVERED` ثبت می‌شوند. `is_staff` فقط دسترسی Django Admin را کنترل می‌کند.

@@ -28,6 +28,14 @@ The generated schema complements this route outline: use it for operation-level 
 
 Both endpoints include ingredients in each menu item's `ingredients` field. Each ingredient entry contains `id`, `name`, `slug`, `description`, `image_url`, `quantity`, `unit`, and `is_optional`. Inactive ingredients are omitted from public responses. No public or separate ingredient-management endpoint has been added; ingredient management is performed through Django Admin.
 
+## Restaurant Settings — public
+
+| Method | Path | Purpose | Access |
+|---|---|---|---|
+| GET | `/restaurant/public-info/` | Return public restaurant profile and presentation settings | Public (`AllowAny`) |
+
+Full runtime path: `/api/v1/restaurant/public-info/`.
+
 ## Tables
 
 | Method | Path | Purpose | Access / headers |

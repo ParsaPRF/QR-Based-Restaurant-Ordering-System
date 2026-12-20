@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
     Customer[مرورگر مشتری] --> FE[React + Vite]
-    Staff[مرورگر کارکنان] --> FE
+    Staff[مرورگر Kitchen / Service] --> FE
     FE -->|REST / JSON| NGINX[Nginx]
     NGINX -->|/api/| API[Django REST Framework]
     NGINX -->|/admin/| ADMIN[Django Admin]
@@ -15,7 +15,7 @@ flowchart LR
     API --> ZP[ZarinPal REST API v4]
 ```
 
-Django Appهای فعلی عبارت‌اند از `identity`، `customer_auth`، `catalog`، `tables`، `restaurant_settings`، `orders` و `payments`. دسترسی کارکنان فعلاً با `is_staff` جنگو انجام می‌شود و SMS یک Service در Customer Auth است. Django App مستقل Staff Access یا Notifications وجود ندارد.
+Django Appهای فعلی عبارت‌اند از `identity`، `customer_auth`، `catalog`، `tables`، `restaurant_settings`، `orders` و `payments`. نقش عملیاتی در `identity.User.staff_role` ذخیره می‌شود: API آشپزخانه از `IsKitchenStaff` با نقش‌های `KITCHEN`/`MANAGER` و API تحویل از `IsServiceStaff` با نقش‌های `SERVICE`/`MANAGER` استفاده می‌کنند. `is_staff` فقط دسترسی Django Admin را کنترل می‌کند. SMS یک Service در Customer Auth است و App مستقل Staff Access یا Notifications وجود ندارد.
 
 ## توالی احراز هویت مشتری
 
@@ -69,7 +69,8 @@ sequenceDiagram
 - POSTهای احراز هویت از CSRF محافظت می‌شوند.
 - OTP و شمارنده Rate Limit در Redis قرار دارند؛ Fallback ناامن وجود ندارد.
 - Checkout قیمت معتبر را دوباره محاسبه و TableSession متصل را بررسی می‌کند.
-- Query آشپزخانه موفق‌بودن Payment را سمت سرور enforce می‌کند.
+- Query آشپزخانه هم موفق‌بودن Payment و هم نقش عملیاتی را سمت سرور enforce می‌کند؛ ثبت تحویل فقط برای `SERVICE`/`MANAGER` مجاز است.
+- `OrderActivity` تغییر وضعیت‌های عملیاتی و تحویل را همراه User ثبت‌کننده نگهداری می‌کند.
 - Redirect مرورگر جایگزین Verify Provider نیست.
 
 نمودار لغو/Refund در نمای Runtime فعلی نیامده است؛ چون این گردش‌کارها پیاده‌سازی نشده‌اند.

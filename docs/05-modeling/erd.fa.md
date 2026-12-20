@@ -8,12 +8,17 @@ erDiagram
     CATEGORY ||--o{ MENU_ITEM : groups
     MENU_ITEM ||--o{ MENU_ITEM_ADDON : offers
     ADDON ||--o{ MENU_ITEM_ADDON : linked
+    MENU_ITEM ||--o{ MENU_ITEM_INGREDIENT : composed_of
+    INGREDIENT ||--o{ MENU_ITEM_INGREDIENT : used_in
     RESTAURANT_TABLE ||--o{ TABLE_SESSION : creates
     USER o|--o{ TABLE_SESSION : attached_to
     RESTAURANT_TABLE ||--o{ ORDER : identifies
     TABLE_SESSION ||--o{ ORDER : context_for
     ORDER ||--|{ ORDER_ITEM : contains
     MENU_ITEM ||--o{ ORDER_ITEM : source
+    ORDER ||--o{ ORDER_ACTIVITY : records
+    USER ||--o{ ORDER_ACTIVITY : acts
+    ORDER_ITEM o|--o{ ORDER_ACTIVITY : context_item
     ORDER_ITEM ||--o{ ORDER_ITEM_ADDON : selects
     ORDER ||--|| PAYMENT : has
     PAYMENT ||--o{ PAYMENT_ATTEMPT : attempts
@@ -22,7 +27,7 @@ erDiagram
 
 ## موجودیت‌های پیاده‌سازی‌شده
 
-`identity.User`، `customer_auth.RevokedAccessToken`، `catalog.Category`، `catalog.MenuItem`، `catalog.Addon`، `catalog.MenuItemAddon`، `tables.RestaurantTable`، `tables.TableSession`، `restaurant_settings.RestaurantSettings`، `orders.Order`، `orders.OrderItem`، `orders.OrderItemAddon`، `payments.Payment` و `payments.PaymentAttempt`.
+`identity.User` (همراه `staff_role`)، `customer_auth.RevokedAccessToken`، `catalog.Category`، `catalog.MenuItem`، `catalog.Addon`، `catalog.MenuItemAddon`، `catalog.Ingredient`، `catalog.MenuItemIngredient`، `tables.RestaurantTable`، `tables.TableSession`، `restaurant_settings.RestaurantSettings`، `orders.Order`، `orders.OrderItem`، `orders.OrderItemAddon`، `orders.OrderActivity`، `payments.Payment` و `payments.PaymentAttempt`.
 
 ## Constraintهای مهم
 
@@ -35,6 +40,6 @@ erDiagram
 
 ## مفهوم‌های آینده که جدول فعلی ندارند
 
-`CancellationRequest`، `Refund`، موجودیت‌های تاریخچه وضعیت، Role/Permission کارکنان و تاریخچه Notification در Schema فعلی وجود ندارند. `OTPChallenge` داده Redis است، نه جدول رابطه‌ای.
+`CancellationRequest`، `Refund`، مدل‌های مستقل تاریخچه وضعیت، جدول‌های جداگانه Role/Permission کارکنان و تاریخچه Notification در Schema فعلی وجود ندارند. نقش‌های عملیاتی کارکنان مستقیماً در `identity.User.staff_role` ذخیره می‌شوند. `OTPChallenge` داده Redis است، نه جدول رابطه‌ای.
 
 قبل از استفاده از ERD مفهومی به‌عنوان برنامه Migration، آن را با `backend/apps/*/models.py` و Migrationها تطبیق بده.

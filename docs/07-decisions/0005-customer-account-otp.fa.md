@@ -32,4 +32,4 @@
 
 ## پیامدها و کار باقی‌مانده
 
-Refresh Cookie معتبر بعد از Reload یا انقضای Access، نشست را بدون ذخیره Access JWT در localStorage بازیابی می‌کند. APIهای Logout وجود دارند؛ کنترل خروج مشتری در Frontend فعلی نیست. کارکنان نیز OTP را استفاده می‌کنند و با `is_staff` مجاز می‌شوند؛ نقش‌های تفصیلی برای آینده‌اند.
+Refresh Cookie معتبر بعد از Reload یا انقضای Access، نشست را بدون ذخیره Access JWT در localStorage بازیابی می‌کند. APIهای Logout وجود دارند؛ کنترل خروج مشتری در Frontend فعلی نیست. کارکنان همان جریان OTP مشترک را استفاده می‌کنند. فیلد `identity.User.staff_role` مقادیر `CUSTOMER`، `KITCHEN`، `SERVICE` یا `MANAGER` را مشخص می‌کند و `IsKitchenStaff`/`IsServiceStaff` دسترسی عملیاتی را enforce می‌کنند. `is_staff` فقط دسترسی Django Admin را کنترل می‌کند. Permissionهای جزئی برای CRUD مدیریتی همچنان کار آینده‌اند.

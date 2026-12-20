@@ -26,7 +26,7 @@ stateDiagram-v2
     QUEUED --> IN_PREPARATION: at least one item starts
     IN_PREPARATION --> READY: all items become READY
     QUEUED --> READY: all items are already READY
-    READY --> COMPLETED: staff completes order
+    READY --> COMPLETED: SERVICE or MANAGER confirms actual handover
 ```
 
 Payment success is stored in `Payment.status`, not in a separate `PAID` Order state. Kitchen queries require `Payment.Status.SUCCESS`.
@@ -82,4 +82,4 @@ Do not describe cancellation or refund APIs as available until models, authoriza
 
 ## 6. Authorization note
 
-Kitchen status and completion APIs use Django `IsAdminUser` (`is_staff`). A dedicated kitchen/manager role and actor audit trail are future work.
+Kitchen item-status APIs require `KITCHEN` or `MANAGER` through `IsKitchenStaff`. The Service ready queue and delivery API require `SERVICE` or `MANAGER` through `IsServiceStaff`. Kitchen cannot complete an order. Delivery is allowed only for a paid READY order whose items are all READY; the API records `delivered_at`, `delivered_by`, and `OrderActivity.ORDER_DELIVERED`. Django `is_staff` controls Django Admin access only.

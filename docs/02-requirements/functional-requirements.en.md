@@ -62,7 +62,7 @@
 | FR-033 | Staff must be able to update the preparation status of each `OrderItem` independently. | Must | Confirmed |
 | FR-034 | A customer must be able to view the current statuses of their order items. | Must | Confirmed |
 | FR-035 | `READY` must mean that an item is ready for customer collection. | Must | Confirmed |
-| FR-036 | `COMPLETED` must be recorded only after the food has actually been handed over. The exact authorized role is TBD. | Should | TBD |
+| FR-036 | `COMPLETED` may be recorded only after all order items are READY and a `SERVICE` or `MANAGER` user confirms the actual handover. | Should | Confirmed |
 
 ## F. Menu and Add-on Management
 

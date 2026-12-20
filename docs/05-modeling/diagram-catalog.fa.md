@@ -8,6 +8,7 @@
 | ساختار پروژه | `docs/04-architecture/project-structure.fa.md` | ساختار واقعی Repository و ماژول‌های آینده |
 | نمای یکپارچه کلاس | `docs/05-modeling/class-diagrams.fa.md` | Entityهای اصلی موجود در برابر کلاس‌های مفهومی آینده |
 | مدل دامنه | `docs/05-modeling/domain-model.fa.md` | Entityها و روابط فعلی |
+| مواد اولیه و افزودنی‌ها | `docs/05-domain-model/catalog-ingredients-and-addons.fa.md` / `.en.md` | ترکیب مواد اولیه، MenuItemIngredient، MenuItemAddon و نمایش عمومی Catalog |
 | ERD | `docs/05-modeling/erd.fa.md` | موجودیت‌های رابطه‌ای موجود و مدل‌های آینده |
 | چرخه سفارش | `docs/05-modeling/status-lifecycle.fa.md` | وضعیت واقعی Order/OrderItem/Payment و لغو/Refund آینده |
 | مؤلفه‌ها | `docs/06-system-design/component-diagrams.fa.md` | مسیر درخواست و مالکیت مؤلفه‌ها |

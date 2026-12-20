@@ -1,4 +1,4 @@
-﻿# Business Rules
+# Business Rules
 
 These rules are independent of implementation details and must be enforced by the backend and automated tests.
 
@@ -21,7 +21,7 @@ These rules are independent of implementation details and must be enforced by th
 | BR-015 | An inactive or unavailable food must not be accepted at checkout. | Confirmed |
 | BR-016 | Each order item has its own preparation status; the overall order status must not replace item-level statuses. | Confirmed |
 | BR-017 | `READY` means ready for customer collection; `COMPLETED` means the food has actually been handed over. | Confirmed |
-| BR-018 | The role authorized to record `COMPLETED` has not yet been determined. | TBD |
+| BR-018 | Only an active `SERVICE` or `MANAGER` user may record `COMPLETED`, and only for a paid order whose items are all READY. | Confirmed |
 | BR-019 | The customer submits a cancellation request; an authorized staff member decides whether to approve or reject it. | Confirmed |
 | BR-020 | Cancellation and Refund have separate status lifecycles. Approval of a cancellation can start a refund, but does not mean that the refund has succeeded. | Confirmed |
 | BR-021 | The MVP uses one shared business-hours window for all days; separate daily schedules and holiday calendars are out of scope. | Confirmed |

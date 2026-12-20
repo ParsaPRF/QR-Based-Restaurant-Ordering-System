@@ -34,16 +34,14 @@ AUTH_USER_MODEL = "identity.User"
 - email:
   ایمیل اختیاری
 
+- staff_role:
+  نقش عملیاتی با مقادیر `CUSTOMER`، `KITCHEN`، `SERVICE` و `MANAGER` که توسط Permissionهای DRF در سطح برنامه enforce می‌شود.
+
 سایر فیلدهای استاندارد AbstractUser حفظ می‌شوند.
 
 ## 4. احراز هویت
 
-شماره موبایل با استفاده از OTP شناسه ورود مشتری است.
-
-مدل از ایجاد حساب بدون رمز عبور قابل استفاده پشتیبانی می‌کند.
-
-پیاده‌سازی جریان ارسال و اعتبارسنجی OTP در ماژول
-Customer Access انجام خواهد شد.
+مشتری و کارکنان عملیاتی با شماره موبایل و جریان OTP مشترک وارد می‌شوند. ارسال و اعتبارسنجی OTP در اپلیکیشن `customer_auth` پیاده‌سازی شده است. پس از تأیید موفق، حساب مشترک `identity.User` ایجاد یا بازیابی می‌شود.
 
 ## 5. مدیریت کاربران و مجوزها
 
@@ -55,8 +53,7 @@ is_staff:
 is_superuser:
 دسترسی مدیریتی کامل Django
 
-نقش‌های تجاری مانند Restaurant Manager و Staff
-از مجوزها و گروه‌ها مدیریت خواهند شد.
+فیلد `staff_role` نقش عملیاتی سطح بالا را مشخص می‌کند. `IsKitchenStaff` نقش‌های `KITCHEN` و `MANAGER` و `IsServiceStaff` نقش‌های `SERVICE` و `MANAGER` را می‌پذیرد. `is_staff` فقط اجازه ورود به Django Admin می‌دهد و `is_superuser` همه مجوزهای Django را اعطا می‌کند؛ هیچ‌کدام جایگزین `staff_role` نیستند.
 
 ## 6. مسئولیت‌های خارج از User Model
 

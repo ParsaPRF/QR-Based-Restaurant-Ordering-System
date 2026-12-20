@@ -8,7 +8,7 @@ Implemented in `backend/apps/orders/models.py`.
 - Customer FK, RestaurantTable FK, TableSession FK.
 - `status`, `subtotal`, `total`, `currency` (`TOMAN`), `customer_note`.
 - `idempotency_key` and `checkout_fingerprint` support safe checkout retries.
-- `created_at`, `updated_at`.
+- `ready_at`, `delivered_at`, `delivered_by`, `created_at`, and `updated_at`. `delivered_by` identifies the staff user who confirmed handover.
 - One logical Payment is linked through `Payment.order` OneToOne.
 
 Current Order status choices: `PENDING_PAYMENT`, `QUEUED`, `IN_PREPARATION`, `READY`, `COMPLETED`, `CANCELLATION_REQUESTED`, `CANCELLED`, `EXPIRED`. The last three enum values do not have a working cancellation or automatic-expiry workflow yet.
@@ -38,7 +38,11 @@ The Order, items, snapshots and initial Payment are persisted atomically. Gatewa
 
 ## Kitchen APIs
 
-Only payments with `Payment.Status.SUCCESS` are eligible for the kitchen queue. Staff APIs use Django `IsAdminUser` (`is_staff`). Item transitions are `QUEUED → IN_PREPARATION → READY`. The Order becomes READY when all items are READY; a staff user may then complete the Order.
+Only payments with `Payment.Status.SUCCESS` are eligible for the kitchen queue. Kitchen APIs use `IsKitchenStaff` (`KITCHEN` or `MANAGER`); item transitions are `QUEUED → IN_PREPARATION → READY`. The Order becomes READY when all items are READY. Service delivery APIs use `IsServiceStaff` (`SERVICE` or `MANAGER`) and record the actual handover by setting `COMPLETED`, `delivered_at`, and `delivered_by`. Kitchen users cannot complete an order.
+
+## `OrderActivity`
+
+`OrderActivity` is implemented as an audit event with an actor User, Order, optional OrderItem, action, previous/next status, and creation timestamp. Current actions are `ITEM_STATUS_CHANGED`, `ORDER_READY`, and `ORDER_DELIVERED`.
 
 ## Not implemented
 

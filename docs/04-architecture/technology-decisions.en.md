@@ -11,7 +11,7 @@
 | Customer authentication | Phone OTP, custom User, JWT Access + HttpOnly Refresh cookie |
 | Token policy | Access 10 min, Refresh 7 days, rotation, blacklist, token-version checks, access JTI revocation |
 | CSRF | CSRF cookie/token for auth POST requests using credentials |
-| Staff access | Same phone OTP flow, then `is_staff` permission gate; detailed roles remain future work |
+| Staff access | Shared phone OTP flow plus `identity.User.staff_role`; `IsKitchenStaff` allows KITCHEN/MANAGER and `IsServiceStaff` allows SERVICE/MANAGER. `is_staff` is only for Django Admin. |
 | Order status | REST polling; current customer order and kitchen pages poll every 5 seconds |
 | SMS | Kavenegar Verify Lookup adapter; Docker demo defaults to Console provider |
 | Payment | ZarinPal REST API v4 adapter with Sandbox/Production URL configuration |
@@ -35,7 +35,7 @@ All internal values are whole Toman amounts stored/calculated with Decimal. Zari
 
 - Cancellation and refund lifecycle, provider refund API, and audit history.
 - Expiry/reconciliation policy for pending/unknown payments.
-- Staff roles and least-privilege permission model.
+- Fine-grained least-privilege permissions for management CRUD operations and the full React management portal; operational Kitchen/Service role gates already exist.
 - Background jobs (only if an actual scheduled/async need is introduced).
 - Production observability, backups, retention, deployment, and security settings.
 - Whether polling remains sufficient at expected usage.

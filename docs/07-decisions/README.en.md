@@ -13,7 +13,7 @@
 
 ## Open decisions
 
-- Staff least-privilege roles/permissions and who may record handover.
+- Fine-grained least-privilege permissions for management CRUD operations and the full React management portal. Operational handover authority is implemented: `SERVICE` and `MANAGER`.
 - Cancellation eligibility and Refund lifecycle/provider support.
 - Pending-payment expiry and unknown-payment reconciliation policy.
 - Production deployment, observability, backup/restore and retention.

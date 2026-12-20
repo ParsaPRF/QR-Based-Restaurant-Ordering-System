@@ -7,6 +7,7 @@ Custom Django `AbstractUser` with:
 - `phone_number`: required, unique, validated E.164-style identifier; `USERNAME_FIELD`.
 - `phone_verified_at`: timestamp set after successful OTP verification.
 - `token_version`: integer generation used to invalidate previously issued JWTs.
+- `staff_role`: `CUSTOMER`, `KITCHEN`, `SERVICE`, or `MANAGER`; the value is checked by operational DRF permission classes.
 - Standard Django fields, groups, permissions, `is_staff`, and `is_superuser` remain available.
 
 ## OTP challenge — Redis state, not a Django model
@@ -34,4 +35,4 @@ Rate limits: 5 requests per phone per 15-minute fixed window; 50 per IP per 15-m
 
 - OTP challenges and resend/rate-limit state are not persisted as relational audit records.
 - Customer logout backend APIs exist, but no customer logout control was found in the current UI.
-- Staff uses the same OTP flow; role-specific authentication and fine-grained permissions are not implemented.
+- Staff uses the same OTP authentication flow as customers; there is no separate staff credential system. Operational authorization is implemented through `staff_role`, `IsKitchenStaff`, and `IsServiceStaff`. Fine-grained management CRUD permissions remain outside the current implementation.

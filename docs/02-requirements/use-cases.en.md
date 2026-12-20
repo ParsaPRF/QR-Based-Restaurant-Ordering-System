@@ -76,16 +76,19 @@
 4. The status of each `OrderItem` is displayed.
 5. In the MVP, the page retrieves updates through Polling.
 
-## UC-06 — Kitchen Operations
+## UC-06 — Kitchen Preparation and Service Handover
 
-**Primary actor:** Kitchen Staff
+**Primary actors:** Kitchen Staff and Service Staff (`MANAGER` may access both workflows).
 
-1. The staff member signs in.
-2. The backend returns only paid orders eligible for preparation.
-3. The staff member views item details.
-4. The staff member updates each item through an allowed status transition.
-5. The status change becomes visible to the customer.
-6. Once prepared, an item is `READY`; the role allowed to record final handover as `COMPLETED` remains TBD.
+1. The staff member signs in through the shared OTP flow.
+2. The Kitchen API returns paid orders eligible for preparation to `KITCHEN` and `MANAGER` users.
+3. Kitchen staff view each order item and its quantity, add-ons, and instructions.
+4. Kitchen staff move each item through the allowed transitions `QUEUED → IN_PREPARATION → READY`.
+5. The order becomes `READY` when every order item is READY; the customer can see the item/order status.
+6. Service staff or a Manager opens the Service queue, which contains paid READY orders.
+7. After physically handing the order to the customer, the Service/Manager user confirms delivery. The backend sets `COMPLETED`, `delivered_at`, and `delivered_by`, and creates an `ORDER_DELIVERED` `OrderActivity`.
+
+**Authorization:** `IsKitchenStaff` allows `KITCHEN` and `MANAGER`; `IsServiceStaff` allows `SERVICE` and `MANAGER`. Kitchen users cannot record final delivery.
 
 ## UC-07 — Manage the Catalog
 
@@ -138,7 +141,8 @@ flowchart LR
     C --> HIST[Order history and tracking]
     C --> CAN[Request cancellation]
     K[Kitchen Staff] --> KQ[View paid orders]
-    K --> KS[Update item status]
+    K[Kitchen Staff] --> KS[Update item status]
+    S[Service Staff] --> SQ[View READY orders and confirm handover]
     M[Manager] --> CAT[Manage Catalog]
     M --> TAB[Manage tables and QR]
     M --> SET[Configure hours and order intake]
