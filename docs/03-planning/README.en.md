@@ -1,25 +1,27 @@
 # Planning and Delivery Roadmap
 
-## Goal
+## Roadmap status
 
-Continue design only to the level required to start implementing the core ordering workflow without major ambiguity. Documentation will continue in parallel with implementation.
+The P0–P9 sequence below is the original planning baseline, not a list of work that is still waiting to start. It is retained for traceability and annotated with the state visible in `main` at `042ba36`.
 
-## Proposed Development Sequence
-
-| Phase | Deliverable | Prerequisite |
+| Phase | Original deliverable | Current state |
 |---|---|---|
-| P0 — Requirements and scope baseline | Referencable FR/BR/NFR/Use Cases | Product decisions |
-| P1 — Backend Foundation | Django, DRF, PostgreSQL, settings, health checks | P0 and Technology ADR |
-| P2 — Customer Access | OTP Request/Verify and persistent Customer account | P1, SMS contract |
-| P3 — Catalog | Category, Food, AddOn, and FoodAddOn API/Admin | P1 |
-| P4 — Tables & Settings | Table/QR, business-hours and order-intake settings | P1 |
-| P5 — Orders & Checkout | Order, OrderItem, snapshots, checkout validation | P2, P3, P4 |
-| P6 — Payments | Payment, PaymentAttempt, verification/callback, idempotency | P5, gateway contract |
-| P7 — Kitchen & Tracking | Paid-order queue, item statuses, customer display | P5, P6 |
-| P8 — Management & Cancellation | Order management, cancellation, and Refund | P5, P6 |
-| P9 — Frontend Integration & Hardening | Complete QR-to-READY flow, tests, and failure handling | Core phases |
+| P0 — Requirements and scope baseline | FR/BR/NFR/Use Cases | Delivered; maintained in `docs/02-requirements/` |
+| P1 — Backend Foundation | Django, DRF, PostgreSQL, settings, health checks | Delivered |
+| P2 — Customer Access | OTP Request/Verify and persistent User account | Delivered; shared customer/staff OTP |
+| P3 — Catalog | Category, MenuItem, AddOn, ingredients and Admin | Delivered; public ingredient details are also rendered in the customer UI |
+| P4 — Tables & Settings | Table/QR, business-hours and order-intake settings | Delivered |
+| P5 — Orders & Checkout | Order, OrderItem, snapshots, checkout validation | Delivered |
+| P6 — Payments | Payment, PaymentAttempt, verification/callback, idempotency | Implemented in code; real provider-account verification remains external |
+| P7 — Kitchen & Tracking | Paid-order queue, item statuses, customer display | Delivered, including Service handover confirmation |
+| P8 — Management & Cancellation | Administration, cancellation, and Refund | Partially delivered; Django Admin and operational roles exist, while Cancellation/Refund and the React management portal are not implemented |
+| P9 — Frontend Integration & Hardening | QR-to-order workflow, tests, and failure handling | Core customer/staff flows delivered; production hardening and full React management remain |
 
-## First Vertical Slice (Recommended)
+## Historical first vertical slice
+
+The following describes the initial implementation strategy and is kept as project history; it is not the next development task.
+
+### First vertical slice (original recommendation)
 
 To reach executable code quickly, start with a small vertical slice:
 
@@ -30,7 +32,7 @@ To reach executable code quickly, start with a small vertical slice:
 
 Customer OTP and checkout can then be added. This sequence allows the infrastructure and module organization to be tested in practice from the beginning.
 
-## Criteria for Starting Implementation
+### Original criteria for starting implementation
 
 - The MVP scope and actors are clear.
 - Payment-before-kitchen and item-level status rules are established.

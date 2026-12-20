@@ -8,7 +8,7 @@
 - Foreign Key به Customer، RestaurantTable و TableSession.
 - فیلدهای `status`، `subtotal`، `total`، `currency` با مقدار `TOMAN` و `customer_note`.
 - فیلدهای `idempotency_key` و `checkout_fingerprint` برای Retry امن Checkout.
-- زمان‌های `created_at` و `updated_at`.
+- زمان‌های `ready_at`، `delivered_at`، `created_at` و `updated_at`؛ فیلد `delivered_by` کاربری را مشخص می‌کند که تحویل را تأیید کرده است.
 - هر Order از طریق رابطه OneToOne در `Payment.order` یک Payment منطقی دارد.
 
 وضعیت‌های فعلی Order شامل `PENDING_PAYMENT`، `QUEUED`، `IN_PREPARATION`، `READY`، `COMPLETED`، `CANCELLATION_REQUESTED`، `CANCELLED` و `EXPIRED` است. سه مقدار آخر هنوز Workflow اجرایی لغو یا انقضای خودکار ندارند.
@@ -38,7 +38,11 @@ Order، آیتم‌ها، Snapshotها و Payment اولیه به‌صورت ا�
 
 ## API آشپزخانه
 
-فقط Payment دارای `Payment.Status.SUCCESS` برای صف آشپزخانه واجد شرایط است. APIهای کارکنان از Django `IsAdminUser` (`is_staff`) استفاده می‌کنند. انتقال وضعیت آیتم `QUEUED → IN_PREPARATION → READY` است. وقتی همه آیتم‌ها READY شوند، Order نیز READY می‌شود و Staff می‌تواند آن را تکمیل کند.
+فقط Payment دارای `Payment.Status.SUCCESS` برای صف آشپزخانه واجد شرایط است. APIهای Kitchen از `IsKitchenStaff` (نقش‌های `KITCHEN` یا `MANAGER`) استفاده می‌کنند؛ انتقال آیتم `QUEUED → IN_PREPARATION → READY` است. پس از READY شدن همه آیتم‌ها، Order نیز READY می‌شود. API تحویل Service از `IsServiceStaff` (نقش‌های `SERVICE` یا `MANAGER`) استفاده می‌کند و با ثبت `COMPLETED`، `delivered_at` و `delivered_by` تحویل واقعی را ذخیره می‌کند. نقش Kitchen مجاز به تکمیل سفارش نیست.
+
+## `OrderActivity`
+
+`OrderActivity` یک رویداد Audit پیاده‌سازی‌شده است و Actor از نوع User، Order، OrderItem اختیاری، Action، وضعیت قبلی/بعدی و زمان ایجاد را نگه می‌دارد. Actionهای فعلی عبارت‌اند از `ITEM_STATUS_CHANGED`، `ORDER_READY` و `ORDER_DELIVERED`.
 
 ## پیاده‌سازی‌نشده
 

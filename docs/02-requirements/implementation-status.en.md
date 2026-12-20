@@ -1,6 +1,6 @@
-# Implementation Status — 2026-12-19
+# Implementation Status — 2026-12-20
 
-**Baseline:** `main` through commit `2776889`, plus Ingredient Management on `feature/ingredient-management`; implementation commit `11c7916` and additional test commit `8b5f759`.
+**Source baseline:** `main` at `042ba36`. Capability statements below were checked against the repository tree and runtime code at this commit. Test results in the Validation Boundary are historical, time-bounded evidence; this documentation update does not claim that those suites were rerun.
 
 This document reports what is present in the repository. Requirement status (`Confirmed`/`Proposed`/`TBD`) is a product decision; implementation status is a source-code assessment. These are separate dimensions.
 
@@ -20,7 +20,7 @@ This document reports what is present in the repository. Requirement status (`Co
 | QR and manual table identification (FR-001–002, FR-043–046) | Implemented | QR resolve, manual verify, Admin token rotation and PNG generation |
 | Active table session and customer attachment | Implemented | `TableSession`; `X-Table-Session`; one customer cannot take over another's session |
 | Menu/category/add-on management (FR-037–042) | Implemented | Django Admin; category icon key and uploaded `MenuItem.image` |
-| Menu-item ingredient management | Backend implemented; customer UI pending | `Ingredient` and `MenuItemIngredient` models; standalone Ingredient Admin plus MenuItem inline; active ingredients are included in menu and item-detail API responses while inactive ingredients are hidden |
+| Menu-item ingredient management and customer display | Implemented | `Ingredient` and `MenuItemIngredient` models; Django Admin management; active ingredients are included in menu and item-detail API responses; `MenuItemDetailsPage` renders `IngredientAccordion` with ingredient name, quantity, unit, description, and optional marker |
 | Customer OTP account (FR-014–017) | Implemented | custom `identity.User`, six-digit, single-use OTP |
 | OTP rate limiting | Implemented | Redis fixed-window counters; phone 5/15 min, IP 50/15 min, 60-second cooldown |
 | Customer token restoration | Implemented | 10-minute Access JWT; 7-day rotating HttpOnly refresh cookie; CSRF; token version and access-token revocation |
@@ -68,10 +68,10 @@ This document reports what is present in the repository. Requirement status (`Co
 
 ## Items that remain open
 
-1. Customer-facing display of ingredient details; ingredient data is already available in the public API.
+1. Fine-grained management permissions for individual admin operations and a full React management portal; current operational Kitchen/Service roles are implemented.
 2. Cancellation eligibility, review authority, refund provider flow and audit history.
 3. Pending-payment expiry, resource release, and reconciliation policy.
-4. React management portal and management permissions beyond the Kitchen/Service operational roles; staff accounts are currently managed through Django Admin.
+4. React management portal and finer-grained permissions for catalog, table, and restaurant-settings administration; staff accounts are currently managed through Django Admin.
 5. Real ZarinPal Sandbox and Kavenegar account/template verification.
 6. Production HTTPS/cookie/security settings, backups, observability, retention and deployment.
 7. Trusted reverse-proxy client IP configuration for rate limiting; current views use `REMOTE_ADDR` while Nginx forwards proxy IP headers.

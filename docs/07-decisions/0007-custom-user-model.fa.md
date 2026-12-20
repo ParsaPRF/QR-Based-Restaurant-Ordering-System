@@ -1,50 +1,57 @@
 # ADR-0007: مدل کاربر سفارشی (Custom User Model)
 
-- Status: Accepted
-- Date: 2026-12-05
+- **وضعیت:** پذیرفته‌شده و پیاده‌سازی‌شده
+- **تاریخ:** ۵ دسامبر ۲۰۲۶؛ جزئیات نقش عملیاتی مطابق پیاده‌سازی فعلی تکمیل شده است.
 
-## Context
+## ۱. زمینه
 
-The application requires a shared identity system for
-customers, restaurant staff, and managers.
+سامانه به یک مدل هویت مشترک برای مشتریان، کارکنان رستوران و مدیران نیاز دارد. احراز هویت با شماره موبایل انجام می‌شود و مدل پیش‌فرض Django که بر `username` متکی است، مستقیماً با این نیاز مطابقت ندارد.
 
-Phone-number-based authentication is required for customers.
+## ۲. تصمیم
 
-Django's default User model uses username as its
-main identification field and does not directly
-represent the application's requirements.
+مدل سفارشی `identity.User` از `AbstractUser` ارث‌بری می‌کند. فیلد `username` حذف شده و `phone_number` شناسه ورود اصلی و یکتای کاربر است.
 
-## Decision
+```python
+AUTH_USER_MODEL = "identity.User"
+```
 
-We will extend Django's AbstractUser and implement
-a custom User model in the Identity application.
+شماره موبایل با اعتبارسنجی قالب E.164 نگهداری می‌شود. فیلد `phone_verified_at` زمان تأیید موفق شماره و `token_version` نسل اعتبار توکن‌های صادرشده را ثبت می‌کند.
 
-The phone_number field will be:
+## ۳. نقش‌ها و مجوزها
 
-- Required
-- Unique
-- Stored in E.164 format
+فیلد `staff_role` نقش عملیاتی سطح بالا را مشخص می‌کند و این مقادیر را می‌پذیرد:
 
-The username field will be removed.
+- `CUSTOMER`: حساب مشتری.
+- `KITCHEN`: دسترسی به صف و تغییر وضعیت آماده‌سازی آشپزخانه.
+- `SERVICE`: دسترسی به صف READY و ثبت تحویل سفارش.
+- `MANAGER`: دسترسی به گردش‌های Kitchen و Service.
 
-Phone number will be configured as USERNAME_FIELD.
+Permissionهای `IsKitchenStaff` و `IsServiceStaff` این نقش‌ها را در API enforce می‌کنند. این نقش‌ها مدل جداگانه Django نیستند؛ مستقیماً روی `identity.User` قرار دارند.
 
-The model will retain Django's built-in groups,
-permissions, and administrative fields.
+فیلدهای استاندارد Django معنای مستقل خود را حفظ می‌کنند:
 
-## Consequences
+- `is_staff`: اجازه ورود به Django Admin؛ برای دسترسی عملیاتی Kitchen/Service لازم نیست.
+- `is_superuser`: تمام Permissionهای Django را اعطا می‌کند.
+- `groups` و `user_permissions`: سازوکار استاندارد مجوزهای Django هستند.
 
-Positive:
+## ۴. مسئولیت‌ها
 
-- A shared identity model across user types.
-- Phone-number-based authentication.
-- Compatibility with Django's permission system.
-- Flexibility for future authentication requirements.
+اپلیکیشن `identity` مالک مدل User و فیلدهای اصلی هویت است. جریان OTP مشتری و کارکنان در اپلیکیشن `customer_auth` پیاده‌سازی شده و از حساب مشترک استفاده می‌کند. Challengeهای OTP داده موقت Redis هستند و به‌عنوان رکورد دائمی User ذخیره نمی‌شوند.
 
-Trade-offs:
+## ۵. پیامدها
 
-- A custom UserManager is required.
-- Authentication forms and administrative forms
-  must support the custom model.
-- The custom user model must be configured before
-  initial database migrations.
+**مزایا:**
+- یک مدل هویت مشترک برای مشتری و کارکنان.
+- ورود با شماره موبایل و سازگاری با سیستم Permission جنگو.
+- تفکیک نقش عملیاتی از دسترسی Django Admin.
+
+**ملاحظات:**
+- وجود UserManager سفارشی لازم است.
+- فرم‌های احراز هویت و مدیریت باید مدل سفارشی را پشتیبانی کنند.
+- `AUTH_USER_MODEL` باید پیش از Migration اولیه دیتابیس پروژه تنظیم شود.
+
+## ۶. محل پیاده‌سازی
+
+`backend/apps/identity/`
+
+فایل‌های اصلی: `models.py`، `managers.py`، `validators.py`، `admin.py` و `tests.py`.

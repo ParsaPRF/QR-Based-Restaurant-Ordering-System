@@ -58,6 +58,7 @@ Milestones are selected from the first-parent history of `main` (mainline merges
 
 | Date | Commit | Change |
 |---|---|---|
+| 2026-12-20 | [042ba36](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/042ba36a188986fa2202927975e930d2977afb6a) | docs: add automated project history and installation guide |
 | 2026-12-20 | [7b0975e](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/7b0975e5f8350719f4d054daf6f23b7021fbe51c) | docs: update project guide and URL references |
 | 2026-12-20 | [e885de8](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/e885de8a5b7549ebb060d5a57c80573860a316d0) | changed UI icon |
 | 2026-12-19 | [d25c55d](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/d25c55d0e55428bbfce1381f93718554d32bc8e5) | merge: finalize API documentation and OpenAPI schema |
@@ -65,7 +66,6 @@ Milestones are selected from the first-parent history of `main` (mainline merges
 | 2026-12-19 | [b5928ac](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/b5928ac876da47523e1dd4ee0fe5b3580528e20b) | feat(api): add OpenAPI documentation with Swagger and ReDoc |
 | 2026-12-19 | [55f0f12](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/55f0f12a0d553162f122c48d297fcbfe7bdf2f88) | merge: ingredient management and GAIA ROOTS catalog |
 | 2026-12-19 | [1b06872](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/1b068721ca09e26ec90dd1365ef0716841d8a57f) | feat(catalog): add Persian GAIA ROOTS seed and documentation |
-| 2026-12-19 | [1b45e94](https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System/commit/1b45e94a03a73fb1cf17f136648b53e35b483833) | feat(catalog): add ingredient accordion to menu details |
 
 To refresh this section, run `git fetch --all --prune` and then `python scripts/update_project_history.py` from the repository root. The script updates this section and the SVG only; it does not create commits or push changes.
 <!-- END AUTO-GENERATED PROJECT HISTORY -->

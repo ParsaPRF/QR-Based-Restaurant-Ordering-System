@@ -2,7 +2,7 @@
 
 This documentation describes the product requirements, current implementation, architecture, domain models, API routes, decisions, and local operations.
 
-> **Implementation snapshot:** 2026-12-19, based on `feature/api-documentation-openapi` commit `b5928ac` (branched from `main` at `55f0f12`). Customer ordering, staff OTP sign-in, Kitchen/Service/Manager operational roles, kitchen queue, delivery confirmation, and order activity history are implemented. This branch adds generated OpenAPI schema support and development-only Swagger UI/ReDoc routes. The repository remains a local MVP/demo, not a production-ready deployment.
+> **Implementation snapshot:** 2026-12-20, based on `main` at `042ba36`. The current baseline includes public menu and ingredient details, customer OTP, QR/manual table identification, Checkout and ZarinPal verification, Kitchen preparation, Service handover, operational staff roles, and development-only OpenAPI/Swagger/ReDoc routes. The React management routes remain placeholders; administration is handled through Django Admin. The repository is a local MVP/demo, not a production-ready deployment.
 
 [فارسی](README.fa.md)
 
@@ -16,7 +16,8 @@ This documentation describes the product requirements, current implementation, a
 | [Requirements](02-requirements/README.en.md) | FR/BR/NFR reference |
 | [Architecture overview](04-architecture/architecture-overview.en.md) | Current components and boundaries |
 | [API outline and OpenAPI reference](06-system-design/api-outline.en.md) | Runtime routes and generated Swagger UI/ReDoc endpoints (DEBUG only) |
-| [Docker demo runbook](08-operations/docker-strategy.en.md) | Local services and their operational behavior |
+| [Ingredients and add-ons domain model](05-domain-model/catalog-ingredients-and-addons.en.md) | Ingredient composition, menu-item associations, add-ons, and public API shape |
+| [Docker Strategy](08-operations/docker-strategy.en.md) | Local services and their operational behavior |
 | [MVP demo scenario (Persian)](08-operations/mvp-demo-runbook.fa.md) | Staff-role setup and customer-to-handover demo walkthrough |
 | [Git workflow](08-operations/git-workflow.en.md) | Branching, validation, and commits |
 | [CI runbook](08-operations/ci-runbook.en.md) | Automated backend and frontend checks |
@@ -26,7 +27,7 @@ This documentation describes the product requirements, current implementation, a
 | Area | State |
 |---|---|
 | Identity / Customer Auth | Implemented: custom User, OTP, Redis rate limiting, JWT refresh cookie, CSRF, revocation |
-| Catalog | Implemented: public menu API, add-ons, image upload through Django Admin |
+| Catalog | Implemented: public menu API, active ingredient details, add-ons, and image upload through Django Admin |
 | Tables | Implemented: QR/manual verification, TableSession, attach customer, expiry/revocation |
 | Restaurant Settings | Implemented: singleton settings and shared hours; overnight schedules rejected |
 | Orders | Implemented: Checkout, idempotency, snapshots, Kitchen/Service workflow, delivery, and OrderActivity |

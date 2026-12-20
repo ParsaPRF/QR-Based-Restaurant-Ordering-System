@@ -7,6 +7,7 @@
 - `phone_number`: شماره اجباری و یکتا با اعتبارسنجی E.164؛ مقدار `USERNAME_FIELD`.
 - `phone_verified_at`: زمان تأیید موفق شماره با OTP.
 - `token_version`: نسل Token برای نامعتبرکردن JWTهای قبلی.
+- `staff_role`: یکی از مقادیر `CUSTOMER`، `KITCHEN`، `SERVICE` یا `MANAGER` که Permissionهای عملیاتی DRF بررسی می‌کنند.
 - فیلدهای استاندارد Django، گروه‌ها، مجوزها، `is_staff` و `is_superuser` حفظ شده‌اند.
 
 ## OTP Challenge — وضعیت Redis، نه Django Model
@@ -34,4 +35,4 @@
 
 - OTP Challenge و وضعیت Rate Limit به‌عنوان سوابق Audit رابطه‌ای ذخیره نمی‌شوند.
 - APIهای Backend برای Logout وجود دارند، اما کنترل خروج مشتری در UI فعلی مشاهده نشد.
-- کارکنان نیز از همان OTP استفاده می‌کنند؛ احراز هویت اختصاصی نقش و Permissionهای تفصیلی پیاده‌سازی نشده است.
+- کارکنان همان جریان احراز هویت OTP مشتری را استفاده می‌کنند و سامانه اعتبارنامه جداگانه‌ای برای آن‌ها ندارد. مجوز عملیاتی با `staff_role` و کلاس‌های `IsKitchenStaff`/`IsServiceStaff` پیاده‌سازی شده است. Permissionهای جزئی برای CRUD مدیریتی هنوز خارج از پیاده‌سازی فعلی‌اند.

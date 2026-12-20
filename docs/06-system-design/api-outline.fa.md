@@ -28,6 +28,14 @@ Schema تولیدشده مکمل این فهرست است: برای تعریف �
 
 هر دو Endpoint مواد اولیه را در فیلد `ingredients` هر غذا برمی‌گردانند. اطلاعات هر ماده اولیه شامل `id`، `name`، `slug`، `description`، `image_url`، `quantity`، `unit` و `is_optional` است. مواد اولیه غیرفعال در پاسخ عمومی حذف می‌شوند. برای مدیریت مواد اولیه Endpoint عمومی یا مستقل جدیدی اضافه نشده است؛ مدیریت آن‌ها از طریق Django Admin انجام می‌شود.
 
+## Restaurant Settings — عمومی
+
+| روش | مسیر | کاربرد | دسترسی |
+|---|---|---|---|
+| GET | `/restaurant/public-info/` | دریافت اطلاعات عمومی و تنظیمات نمایشی پروفایل رستوران | عمومی (`AllowAny`) |
+
+مسیر کامل Runtime: `/api/v1/restaurant/public-info/`.
+
 ## Tables
 
 | روش | مسیر | کاربرد | دسترسی / Header |

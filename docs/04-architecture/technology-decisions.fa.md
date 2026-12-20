@@ -11,7 +11,7 @@
 | احراز مشتری | OTP موبایل، User سفارشی، JWT Access و Refresh Cookie از نوع HttpOnly |
 | سیاست Token | Access ده دقیقه، Refresh هفت روز، Rotation، Blacklist، بررسی Token Version و ابطال JTI برای Access |
 | CSRF | CSRF Cookie/Token برای درخواست‌های POST احراز هویت همراه Cookie |
-| دسترسی کارکنان | همان جریان OTP موبایل، سپس کنترل `is_staff`؛ نقش‌های تفصیلی برای آینده‌اند |
+| دسترسی کارکنان | OTP موبایل مشترک به‌همراه `identity.User.staff_role`؛ `IsKitchenStaff` نقش‌های KITCHEN/MANAGER و `IsServiceStaff` نقش‌های SERVICE/MANAGER را می‌پذیرد. `is_staff` فقط برای Django Admin است. |
 | وضعیت سفارش | REST Polling؛ صفحات فعلی مشتری و آشپزخانه هر پنج ثانیه Poll می‌کنند |
 | SMS | آداپتور Kavenegar Verify Lookup؛ Docker Demo به‌صورت پیش‌فرض Console است |
 | پرداخت | آداپتور ZarinPal REST API v4 با تنظیمات Sandbox/Production |
@@ -35,7 +35,7 @@
 
 - چرخه لغو و Refund، API بازپرداخت Provider و Audit History.
 - سیاست انقضا/تطبیق Paymentهای معلق و نامعلوم.
-- نقش‌های کارکنان و Permissionهای حداقلی.
+- Permissionهای حداقلی و جزئی برای CRUD مدیریتی و پنل کامل React؛ کنترل نقش‌های عملیاتی Kitchen/Service از قبل پیاده‌سازی شده است.
 - Background Job در صورت ایجاد نیاز واقعی زمان‌بندی/غیرهم‌زمان.
 - Observability، Backup، نگهداری داده، Deployment و تنظیمات امنیتی Production.
 - بررسی کفایت Polling در مقیاس مورد انتظار.

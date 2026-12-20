@@ -36,17 +36,14 @@ AUTH_USER_MODEL = "identity.User"
 - email:
   Optional email address.
 
+- staff_role:
+  Operational role with the choices `CUSTOMER`, `KITCHEN`, `SERVICE`, and `MANAGER`. It is enforced by application-level DRF permission classes.
+
 Other standard AbstractUser fields are retained.
 
 ## 4. Authentication
 
-Customers use their phone numbers as login identifiers
-through OTP-based authentication.
-
-The model supports accounts without a usable password.
-
-OTP delivery and verification workflows will be
-implemented in the Customer Access module.
+Customers and operational staff use their phone number through the shared OTP authentication flow. OTP delivery and verification are implemented in `customer_auth`. A successful verification creates or retrieves the shared `identity.User` account.
 
 ## 5. User Management and Permissions
 
@@ -59,8 +56,7 @@ Grants access to Django Admin.
 is_superuser:
 Grants all Django permissions.
 
-Business roles such as Restaurant Manager and Staff
-will be managed through groups and permissions.
+The `staff_role` field represents the coarse operational role. `KITCHEN` and `MANAGER` are accepted by `IsKitchenStaff`; `SERVICE` and `MANAGER` are accepted by `IsServiceStaff`. `is_staff` only grants Django Admin access, while `is_superuser` grants all Django permissions. These flags are not substitutes for `staff_role`.
 
 ## 6. Responsibilities Outside the User Model
 

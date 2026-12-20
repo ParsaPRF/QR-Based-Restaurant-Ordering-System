@@ -4,7 +4,7 @@
 
 | Django App | مالکیت | وابستگی/هماهنگی |
 |---|---|---|
-| `identity` | User سفارشی مشترک و فیلدهای هویتی | چارچوب Auth جنگو |
+| `identity` | User سفارشی مشترک، فیلدهای هویتی و `staff_role` عملیاتی | چارچوب Auth جنگو |
 | `customer_auth` | سیاست/اعتبارسنجی OTP، فراخوانی سرویس SMS، صدور/تمدید/خروج و ابطال Token | `identity` و Redis |
 | `catalog` | Category، MenuItem، Addon و MenuItemAddon | Django ORM و Media Storage |
 | `tables` | RestaurantTable، Credential QR/دستی و TableSession | `identity` و Rate Limiter در Redis |
@@ -14,7 +14,7 @@
 
 ## مفهوم‌هایی که مرز ماژول مستقل ندارند
 
-- **Staff Access:** App جدا نیست. Frontend کارکنان OTP را از مسیر مشترک استفاده می‌کند و API آشپزخانه `is_staff` جنگو (`IsAdminUser`) را بررسی می‌کند. Roleهای تفصیلی برای آینده‌اند.
+- **Staff Access:** App جدا نیست. کارکنان از جریان OTP مشترک استفاده می‌کنند و `identity.User.staff_role` یکی از مقادیر `CUSTOMER`، `KITCHEN`، `SERVICE` یا `MANAGER` را نگه می‌دارد. `IsKitchenStaff` نقش‌های `KITCHEN`/`MANAGER` و `IsServiceStaff` نقش‌های `SERVICE`/`MANAGER` را می‌پذیرند. `is_staff` فقط مجوز ورود به Django Admin است. Permissionهای جزئی برای عملیات CRUD مدیریتی هنوز کار آینده‌اند.
 - **Notifications:** App مستقل نیست. Customer Auth مستقیماً سرویس SMS خود را صدا می‌زند. تولید/اعتبارسنجی OTP همچنان مالکیت Customer Auth است.
 - **Cancellation/Refund:** مدل یا API فعلی ندارند. جداسازی مفهومی در اسناد مدل‌سازی، هدف طراحی آینده است.
 

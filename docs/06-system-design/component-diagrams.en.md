@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
     Customer[Customer browser] --> FE[React + Vite]
-    Staff[Staff browser] --> FE
+    Staff[Kitchen / Service browser] --> FE
     FE -->|REST / JSON| NGINX[Nginx]
     NGINX -->|/api/| API[Django REST Framework]
     NGINX -->|/admin/| ADMIN[Django Admin]
@@ -15,7 +15,7 @@ flowchart LR
     API --> ZP[ZarinPal REST API v4]
 ```
 
-The current backend apps are `identity`, `customer_auth`, `catalog`, `tables`, `restaurant_settings`, `orders`, and `payments`. Staff access is currently Django `is_staff`; SMS is a service inside Customer Auth. No separate Staff Access or Notifications Django app exists.
+The current backend apps are `identity`, `customer_auth`, `catalog`, `tables`, `restaurant_settings`, `orders`, and `payments`. Operational roles are stored in `identity.User.staff_role`: Kitchen APIs use `IsKitchenStaff` (`KITCHEN`, `MANAGER`) and Service handover APIs use `IsServiceStaff` (`SERVICE`, `MANAGER`). Django `is_staff` only gates Django Admin. SMS is a service inside Customer Auth; no separate Staff Access or Notifications Django app exists.
 
 ## Customer authentication sequence
 
@@ -69,7 +69,8 @@ sequenceDiagram
 - Auth POST requests use CSRF protection.
 - OTP state and rate-limit counters live in Redis; no fail-open fallback exists.
 - Checkout recalculates trusted prices and validates the attached TableSession.
-- Kitchen queries enforce successful Payment server-side.
+- Kitchen queries enforce successful Payment server-side and role-specific access; Service delivery is separately restricted to `SERVICE`/`MANAGER`.
+- `OrderActivity` records operational status and delivery events with the acting User.
 - Callback browser redirects do not replace provider Verify.
 
 Cancellation/Refund sequence diagrams are intentionally omitted from the current runtime view because those workflows are not implemented.

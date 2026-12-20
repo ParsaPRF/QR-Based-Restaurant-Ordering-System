@@ -20,14 +20,14 @@ Backend به‌صورت **Modular Monolith** و در قالب یک برنامه 
 
 | App | وضعیت و مالکیت |
 |---|---|
-| `identity` | پیاده‌سازی شده؛ مدل سفارشی `User` مبتنی بر `AbstractUser` و مالک شماره موبایل/Token Version |
+| `identity` | پیاده‌سازی شده؛ `User` سفارشی مبتنی بر `AbstractUser` با شماره موبایل، Token Version و `staff_role` عملیاتی (`CUSTOMER`، `KITCHEN`، `SERVICE`، `MANAGER`) |
 | `customer_auth` | پیاده‌سازی شده؛ OTP، ارسال SMS، Rate Limit در Redis، صدور/تمدید/خروج و ابطال JWT |
-| `catalog` | پیاده‌سازی شده؛ Category، MenuItem، Addon، MenuItemAddon و API منوی عمومی |
+| `catalog` | پیاده‌سازی شده؛ Category، MenuItem، Addon، MenuItemAddon، Ingredient، MenuItemIngredient و API منوی عمومی |
 | `tables` | پیاده‌سازی شده؛ RestaurantTable، TableSession، QR/ورود دستی و Rate Limit دسترسی میز |
 | `restaurant_settings` | پیاده‌سازی شده؛ تنظیمات تک‌نمونه، ساعت کاری، منطقه زمانی و پذیرش سفارش |
-| `orders` | پیاده‌سازی شده؛ Order، OrderItem، OrderItemAddon، Checkout، تاریخچه مشتری و عملیات آشپزخانه |
+| `orders` | پیاده‌سازی شده؛ Order، OrderItem، OrderItemAddon، OrderActivity، Checkout، تاریخچه مشتری، آماده‌سازی Kitchen و تحویل Service |
 | `payments` | پیاده‌سازی شده؛ Payment، PaymentAttempt و درخواست/Verify درگاه زرین‌پال |
-| `staff_access` | App/Model مستقل وجود ندارد؛ دسترسی فعلی کارکنان از User مشترک و `is_staff` استفاده می‌کند |
+| `staff_access` | App مستقل وجود ندارد؛ دسترسی عملیاتی با `identity.User.staff_role` و Permissionهای `IsKitchenStaff`/`IsServiceStaff` کنترل می‌شود. `is_staff` فقط دسترسی Django Admin را کنترل می‌کند. |
 | `notifications` | App/Model مستقل وجود ندارد؛ ارسال OTP در قالب Service داخل Customer Auth انجام می‌شود |
 
 ## جریان‌های اصلی درخواست
@@ -46,7 +46,7 @@ Backend به‌صورت **Modular Monolith** و در قالب یک برنامه 
 
 ### Checkout، پرداخت و آشپزخانه
 
-Checkout هویت مشتری، نشست فعال میز، ساعات رستوران، موجودبودن منو و قیمت جاری را بررسی می‌کند. Backend یک Order با Snapshot قیمت و یک Payment منطقی را در Transaction می‌سازد. آغاز پرداخت بعد از Commit و از طریق آداپتور زرین‌پال است. فقط Verify موفق سمت سرور سفارش را وارد وضعیت قابل مشاهده برای آشپزخانه می‌کند. Endpointهای آشپزخانه به `is_staff` نیاز دارند و فقط سفارش پرداخت‌شده را برمی‌گردانند.
+Checkout هویت مشتری، نشست فعال میز، ساعات رستوران، موجودبودن منو و قیمت جاری را بررسی می‌کند. Backend یک Order با Snapshot قیمت و یک Payment منطقی را در Transaction می‌سازد. آغاز پرداخت بعد از Commit و از طریق آداپتور زرین‌پال است. فقط Verify موفق سمت سرور سفارش را وارد وضعیت قابل مشاهده برای آشپزخانه می‌کند. `IsKitchenStaff` دسترسی Kitchen را به نقش‌های `KITCHEN`/`MANAGER` محدود می‌کند؛ `IsServiceStaff` صف READY و ثبت تحویل را فقط برای `SERVICE`/`MANAGER` مجاز می‌داند. زمان، ثبت‌کننده و رویداد `ORDER_DELIVERED` در `OrderActivity` ذخیره می‌شوند.
 
 ## مرزهای نگهداری داده
 
@@ -57,7 +57,7 @@ Checkout هویت مشتری، نشست فعال میز، ساعات رستور�
 
 ## شکاف‌های شناخته‌شده
 
-- CancellationRequest، Refund، تاریخچه مستقل اعلان و Role تفصیلی کارکنان پیاده‌سازی نشده‌اند.
+- CancellationRequest، Refund و تاریخچه مستقل اعلان پیاده‌سازی نشده‌اند. نقش‌های عملیاتی کارکنان وجود دارند؛ Permissionهای جزئی مدیریت و پنل کامل React هنوز پیاده‌سازی نشده‌اند.
 - انقضا و پاک‌سازی خودکار پرداخت معلق وجود ندارد.
 - کنترل Logout مشتری در UI و پنل کامل مدیریت React وجود ندارد.
 - Docker Compose فعلی Demo محلی HTTP با `DJANGO_DEBUG=True` است، نه زیرساخت Production.

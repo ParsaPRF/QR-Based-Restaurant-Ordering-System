@@ -1,25 +1,27 @@
 # برنامه‌ریزی و نقشه اجرا (Planning)
 
-## هدف
+## وضعیت نقشه راه
 
-طراحی را فقط تا سطحی ادامه می‌دهیم که توسعه هسته سفارش‌گیری بدون ابهام عمده آغاز شود. مستندسازی موازی با پیاده‌سازی ادامه می‌یابد.
+توالی P0 تا P9 زیر، برنامه اولیه پروژه است؛ نه فهرست کارهایی که هنوز شروع نشده‌اند. برای حفظ تاریخچه نگه داشته شده و با وضعیت قابل مشاهده در `main@042ba36` تکمیل شده است.
 
-## توالی پیشنهادی توسعه
-
-| مرحله | خروجی | پیش‌نیاز |
+| مرحله | خروجی اولیه | وضعیت فعلی |
 |---|---|---|
-| P0 — تثبیت نیازمندی و دامنه | FR/BR/NFR/Use Case قابل ارجاع | تصمیم‌های محصول |
-| P1 — Backend Foundation | Django، DRF، PostgreSQL، تنظیمات، Health Check | P0 و Technology ADR |
-| P2 — Customer Access | OTP Request/Verify و حساب دائمی Customer | P1، قرارداد SMS |
-| P3 — Catalog | Category، Food، AddOn و FoodAddOn API/Admin | P1 |
-| P4 — Tables & Settings | Table/QR، تنظیم ساعت و پذیرش | P1 |
-| P5 — Orders & Checkout | Order، OrderItem، Snapshot، اعتبارسنجی Checkout | P2، P3، P4 |
-| P6 — Payments | Payment، PaymentAttempt، Verify/Callback، Idempotency | P5، قرارداد Gateway |
-| P7 — Kitchen & Tracking | صف پرداخت‌شده، وضعیت هر آیتم، نمایش مشتری | P5، P6 |
-| P8 — Management & Cancellation | مدیریت سفارش، لغو و Refund | P5، P6 |
-| P9 — Frontend Integration & Hardening | جریان کامل QR تا READY، تست و خطاپذیری | مراحل اصلی |
+| P0 — تثبیت نیازمندی و دامنه | FR/BR/NFR/Use Case | تحویل‌شده؛ مستندات در `docs/02-requirements/` نگهداری می‌شوند |
+| P1 — Backend Foundation | Django، DRF، PostgreSQL، تنظیمات و Health Check | تحویل‌شده |
+| P2 — Customer Access | OTP و حساب دائمی User | تحویل‌شده؛ OTP بین مشتری و کارکنان مشترک است |
+| P3 — Catalog | Category، MenuItem، AddOn، مواد اولیه و Admin | تحویل‌شده؛ مواد اولیه در رابط مشتری نیز نمایش داده می‌شوند |
+| P4 — Tables & Settings | Table/QR، ساعت کاری و پذیرش سفارش | تحویل‌شده |
+| P5 — Orders & Checkout | Order، OrderItem، Snapshot و اعتبارسنجی Checkout | تحویل‌شده |
+| P6 — Payments | Payment، PaymentAttempt، Verify/Callback و Idempotency | کد پیاده‌سازی شده؛ آزمون حساب واقعی Provider جداگانه لازم است |
+| P7 — Kitchen & Tracking | صف پرداخت‌شده، وضعیت آیتم‌ها و نمایش مشتری | تحویل‌شده، همراه با تأیید تحویل Service |
+| P8 — Management & Cancellation | مدیریت، لغو و Refund | بخشی تحویل شده؛ Django Admin و نقش‌های عملیاتی وجود دارند، اما Cancellation/Refund و پنل React پیاده‌سازی نشده‌اند |
+| P9 — Frontend Integration & Hardening | جریان QR تا سفارش، تست و مدیریت خطا | جریان‌های اصلی مشتری و کارکنان تحویل شده‌اند؛ Hardening عملیاتی و پنل کامل مدیریت باقی است |
 
-## برش عمودی اول (پیشنهاد)
+## برش عمودی اول تاریخی
+
+این بخش راهبرد اولیه شروع پیاده‌سازی را ثبت می‌کند و کار بعدی پروژه محسوب نمی‌شود.
+
+### برش عمودی اول (پیشنهاد اولیه)
 
 برای زود رسیدن به کد قابل اجرا، در ابتدا یک Slice کوچک می‌سازیم:
 
@@ -30,7 +32,7 @@
 
 پس از آن Customer OTP و Checkout اضافه می‌شوند. این ترتیب به ما امکان می‌دهد از ابتدا زیرساخت و الگوی ماژول‌بندی را در عمل آزمایش کنیم.
 
-## معیار عبور به کدنویسی
+### معیارهای اولیه شروع پیاده‌سازی
 
 - دامنه MVP و بازیگران روشن باشند.
 - قانون پرداخت پیش از آشپزخانه و مرز وضعیت آیتم‌ها قطعی باشد.

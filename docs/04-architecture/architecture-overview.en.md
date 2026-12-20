@@ -20,14 +20,14 @@ The backend is a **Modular Monolith**: one Django deployment with domain Django 
 
 | App | State and ownership |
 |---|---|
-| `identity` | Implemented; custom `User` extends `AbstractUser`, owns phone and token version |
+| `identity` | Implemented; custom `User` extends `AbstractUser`, owns phone, token version, and operational `staff_role` (`CUSTOMER`, `KITCHEN`, `SERVICE`, `MANAGER`) |
 | `customer_auth` | Implemented; OTP, SMS dispatch, Redis rate limiting, JWT issue/refresh/logout/revocation |
-| `catalog` | Implemented; Category, MenuItem, Addon, MenuItemAddon, public menu API |
+| `catalog` | Implemented; Category, MenuItem, Addon, MenuItemAddon, Ingredient, MenuItemIngredient, and public menu API |
 | `tables` | Implemented; RestaurantTable, TableSession, QR/manual validation and access rate limiting |
 | `restaurant_settings` | Implemented; singleton opening hours, timezone and order intake |
-| `orders` | Implemented; Order, OrderItem, OrderItemAddon, Checkout, customer history and kitchen operations |
+| `orders` | Implemented; Order, OrderItem, OrderItemAddon, OrderActivity, Checkout, customer history, Kitchen preparation, and Service handover |
 | `payments` | Implemented; Payment, PaymentAttempt and ZarinPal gateway request/Verify |
-| `staff_access` | No separate app/model; staff access currently uses shared User and Django `is_staff` |
+| `staff_access` | No separate app; operational access uses `identity.User.staff_role` and the `IsKitchenStaff` / `IsServiceStaff` permission classes. Django `is_staff` controls Django Admin access only. |
 | `notifications` | No separate app/model; OTP delivery is a service within Customer Auth |
 
 ## Main request flows
@@ -46,7 +46,7 @@ QR or manual verification creates `TableSession`. The raw token is returned to t
 
 ### Checkout/payment/kitchen
 
-Checkout validates customer, active table session, restaurant hours, menu availability and current prices. The backend creates an Order with price snapshots and one logical Payment inside a database transaction. Payment initiation then calls the ZarinPal adapter. Only successful server-side Verify moves the order to a kitchen-visible state. Kitchen endpoints require Django `is_staff` and only return paid orders.
+Checkout validates customer, active table session, restaurant hours, menu availability and current prices. The backend creates an Order with price snapshots and one logical Payment inside a database transaction. Payment initiation then calls the ZarinPal adapter. Only successful server-side Verify moves the order to a kitchen-visible state. `IsKitchenStaff` restricts kitchen APIs to `KITCHEN`/`MANAGER`; `IsServiceStaff` restricts the READY queue and delivery confirmation to `SERVICE`/`MANAGER`. Delivery persists `delivered_at`, `delivered_by`, and an `ORDER_DELIVERED` `OrderActivity` event.
 
 ## Persistence boundaries
 
@@ -57,7 +57,7 @@ Checkout validates customer, active table session, restaurant hours, menu availa
 
 ## Known gaps
 
-- CancellationRequest, Refund, notification history, and detailed staff roles are not implemented.
+- CancellationRequest, Refund, and independent notification history are not implemented. Coarse operational staff roles are implemented; fine-grained management permissions and a full React management portal are not.
 - Pending-payment expiration/cleanup is not implemented.
 - Customer-facing logout control and a full React management panel are absent.
 - Current Docker Compose is a local HTTP demo (`DJANGO_DEBUG=True`), not production topology.

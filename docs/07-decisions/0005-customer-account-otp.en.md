@@ -32,4 +32,4 @@ The shared custom User model is `identity.User`, based on Django `AbstractUser`,
 
 ## Consequences and remaining work
 
-A valid refresh cookie restores authentication after reload/Access expiry without persisting the Access JWT in localStorage. The backend logout APIs exist; a customer-facing logout control is not present in the current frontend. Staff reuses OTP and is authorized through `is_staff`; detailed roles remain future work.
+A valid refresh cookie restores authentication after reload/Access expiry without persisting the Access JWT in localStorage. The backend logout APIs exist; a customer-facing logout control is not present in the current frontend. Staff reuses the same OTP flow. The shared `identity.User.staff_role` field defines `CUSTOMER`, `KITCHEN`, `SERVICE`, or `MANAGER`; `IsKitchenStaff` and `IsServiceStaff` enforce operational access. Django `is_staff` controls Django Admin only. Fine-grained permissions for management CRUD operations remain future work.
