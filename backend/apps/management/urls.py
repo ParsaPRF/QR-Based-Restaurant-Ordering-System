@@ -1,6 +1,11 @@
 from django.urls import path
 
 from apps.management.views import ManagementDashboardView
+from apps.identity.management_api.views import (
+    StaffDetailView,
+    StaffListCreateView,
+)
+
 from apps.management.views.catalog import (
     ManagementCatalogItemDetailView,
     ManagementCatalogItemListCreateView,
@@ -13,6 +18,12 @@ app_name = "management"
 
 urlpatterns = [
     path("dashboard/", ManagementDashboardView.as_view(), name="dashboard"),
+    path("staff/", StaffListCreateView.as_view(), name="staff-list"),
+    path(
+        "staff/<int:user_id>/",
+        StaffDetailView.as_view(),
+        name="staff-detail",
+    ),
     path(
         "catalog/items/",
         ManagementCatalogItemListCreateView.as_view(),
