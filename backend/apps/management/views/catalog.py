@@ -4,9 +4,10 @@ from rest_framework import generics
 from rest_framework.exceptions import ValidationError
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 
-from apps.catalog.models import Category, MenuItem
+from apps.catalog.models import Addon, Category, MenuItem
 from apps.identity.permissions import IsManager
 from apps.management.catalog_serializers import (
+    ManagementAddonSerializer,
     ManagementCategorySerializer,
     ManagementMenuItemSerializer,
 )
@@ -89,6 +90,54 @@ class ManagementCatalogItemDetailView(generics.RetrieveUpdateAPIView):
     @extend_schema(tags=["Management - Catalog"])
     def put(self, request, *args, **kwargs):
         return super().put(request, *args, **kwargs)
+
+
+class ManagementAddonListCreateView(generics.ListCreateAPIView):
+    permission_classes = [IsManager]
+    serializer_class = ManagementAddonSerializer
+    pagination_class = None
+    queryset = Addon.objects.all().order_by("name", "pk")
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        search = self.request.query_params.get("search", "").strip()
+        if search:
+            queryset = queryset.filter(
+                Q(name__icontains=search) | Q(description__icontains=search)
+            )
+
+        is_active = self.request.query_params.get("is_active")
+        if is_active is not None:
+            normalized = is_active.strip().lower()
+            if normalized not in {"true", "false"}:
+                raise ValidationError(
+                    {"is_active": "مقدار باید true یا false باشد."}
+                )
+            queryset = queryset.filter(is_active=(normalized == "true"))
+        return queryset
+
+    @extend_schema(tags=["Management - Catalog"])
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+    @extend_schema(tags=["Management - Catalog"])
+    def post(self, request, *args, **kwargs):
+        return super().post(request, *args, **kwargs)
+
+
+class ManagementAddonDetailView(generics.RetrieveUpdateAPIView):
+    permission_classes = [IsManager]
+    serializer_class = ManagementAddonSerializer
+    http_method_names = ["get", "patch", "head", "options"]
+    queryset = Addon.objects.all()
+
+    @extend_schema(tags=["Management - Catalog"])
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+    @extend_schema(tags=["Management - Catalog"])
+    def patch(self, request, *args, **kwargs):
+        return super().patch(request, *args, **kwargs)
 
 
 class ManagementCategoryListCreateView(generics.ListCreateAPIView):

@@ -20,6 +20,8 @@ from apps.identity.management_api.views import (
 )
 
 from apps.management.views.catalog import (
+    ManagementAddonDetailView,
+    ManagementAddonListCreateView,
     ManagementCatalogItemDetailView,
     ManagementCatalogItemListCreateView,
     ManagementCategoryDetailView,
@@ -73,6 +75,16 @@ urlpatterns = [
         "staff/<int:user_id>/",
         StaffDetailView.as_view(),
         name="staff-detail",
+    ),
+    path(
+        "catalog/addons/",
+        ManagementAddonListCreateView.as_view(),
+        name="catalog-addons",
+    ),
+    path(
+        "catalog/addons/<int:pk>/",
+        ManagementAddonDetailView.as_view(),
+        name="catalog-addon-detail",
     ),
     path(
         "catalog/items/",

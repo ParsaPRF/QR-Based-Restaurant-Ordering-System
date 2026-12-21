@@ -117,6 +117,19 @@ class PublicCatalogAPITests(APITestCase):
         self.assertNotIn(inactive_category.pk, category_ids)
         self.assertNotIn(inactive_item.pk, item_ids)
 
+    def test_unavailable_item_addon_links_are_hidden(self):
+        unavailable_addon = Addon.objects.create(name="افزودنی ناموجود")
+        MenuItemAddon.objects.create(
+            menu_item=self.item,
+            addon=unavailable_addon,
+            price=Decimal("15000"),
+            is_available=False,
+        )
+
+        response = self.client.get(reverse("catalog:public-menu"))
+        addon_ids = [row["id"] for row in response.data["items"][0]["addons"]]
+        self.assertNotIn(unavailable_addon.pk, addon_ids)
+
     def test_inactive_addons_are_hidden(self):
         inactive_addon = Addon.objects.create(
             name="افزودنی غیرفعال",

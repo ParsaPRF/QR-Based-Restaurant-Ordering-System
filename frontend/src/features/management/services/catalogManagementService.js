@@ -52,6 +52,9 @@ function buildQuery(filters = {}) {
   if (filters.is_available !== undefined && filters.is_available !== '') {
     params.set('is_available', filters.is_available)
   }
+  if (filters.is_active !== undefined && filters.is_active !== '') {
+    params.set('is_active', filters.is_active)
+  }
 
   const query = params.toString()
   return query ? `?${query}` : ''
@@ -59,6 +62,26 @@ function buildQuery(filters = {}) {
 
 export function getManagementMenuItems(filters) {
   return request(`/management/catalog/items/${buildQuery(filters)}`)
+}
+
+export function getManagementAddons(filters = {}) {
+  return request(`/management/catalog/addons/${buildQuery(filters)}`)
+}
+
+export function createManagementAddon(payload) {
+  return request('/management/catalog/addons/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+}
+
+export function updateManagementAddon(addonId, payload) {
+  return request(`/management/catalog/addons/${encodeURIComponent(addonId)}/`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
 }
 
 export function getManagementCategories(search = '') {
