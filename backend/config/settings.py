@@ -80,6 +80,7 @@ INSTALLED_APPS = [
     "apps.restaurant_settings.apps.RestaurantSettingsConfig",
     "apps.orders.apps.OrdersConfig",
     "apps.payments.apps.PaymentsConfig",
+    "apps.management.apps.ManagementConfig",
 
 ]
 

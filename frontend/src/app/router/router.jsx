@@ -6,6 +6,8 @@ import NotFoundPage from '../pages/NotFoundPage.jsx'
 import CustomerLayout from '../../features/customer/layouts/CustomerLayout.jsx'
 import StaffLayout from '../../features/staff/layouts/StaffLayout.jsx'
 import ManagementLayout from '../../features/management/layouts/ManagementLayout.jsx'
+import ManagementDashboardPage from '../../features/management/pages/ManagementDashboardPage.jsx'
+import ManagerLoginPage from '../../features/management/pages/ManagerLoginPage.jsx'
 import MenuItemDetailsPage from '../../features/catalog/pages/MenuItemDetailsPage.jsx'
 import MenuPage from '../../features/catalog/pages/MenuPage.jsx'
 import AboutUsPage from '../../features/restaurant/pages/AboutUsPage.jsx'
@@ -54,19 +56,16 @@ export const router = createBrowserRouter([
           { path: 'service', Component: ServiceOrdersPage },
         ],
       },
-      {
-        path: 'management/login',
-        element: <PlaceholderPage title="ورود مدیر" description="برای مدیریت از Django Admin استفاده کن." />,
-      },
+      { path: 'management/login', Component: ManagerLoginPage },
       {
         path: 'management',
         Component: ManagementLayout,
         children: [
-          { index: true, element: <PlaceholderPage title="مدیریت رستوران" description="مدیریت کامل از Django Admin انجام می‌شود." /> },
-          { path: 'catalog', element: <PlaceholderPage title="مدیریت منو" description="برای مدیریت غذاها و افزودنی‌ها از Django Admin استفاده کن." /> },
-          { path: 'tables', element: <PlaceholderPage title="مدیریت میزها" description="برای مدیریت میزها و QR از Django Admin استفاده کن." /> },
-          { path: 'staff', element: <PlaceholderPage title="مدیریت پرسنل" description="حساب کارکنان را در Django Admin مدیریت کن." /> },
-          { path: 'settings', element: <PlaceholderPage title="تنظیمات رستوران" description="تنظیمات ساعات کاری در Django Admin قرار دارد." /> },
+          { index: true, Component: ManagementDashboardPage },
+          { path: 'catalog', element: <PlaceholderPage title="مدیریت منو" description="مدیریت دسته‌بندی‌ها، غذاها و افزودنی‌ها در مرحله بعد پیاده‌سازی می‌شود." /> },
+          { path: 'tables', element: <PlaceholderPage title="مدیریت میزها" description="مدیریت میزها و QR در مرحله بعد پیاده‌سازی می‌شود." /> },
+          { path: 'staff', element: <PlaceholderPage title="مدیریت پرسنل" description="ایجاد و مدیریت حساب کارکنان در مرحله بعد پیاده‌سازی می‌شود." /> },
+          { path: 'settings', element: <PlaceholderPage title="تنظیمات رستوران" description="تنظیمات رستوران در مرحله بعد پیاده‌سازی می‌شود." /> },
         ],
       },
       { path: '*', Component: NotFoundPage },
