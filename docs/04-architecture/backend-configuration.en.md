@@ -61,7 +61,9 @@ OTP policy: six digits, 120-second challenge TTL, five verification attempts, 60
 
 ## Table and payment settings
 
-- `TABLE_SESSION_TTL_SECONDS` defaults to 14400 (4 hours).
+- `TABLE_SESSION_TTL_SECONDS` defaults to 14400 (4 hours) and controls table-session lifetime.
+- `TABLE_QR_TOKEN_TTL_SECONDS` defaults to 2592000 (30 days), must be greater than zero, and controls the lifetime of newly issued or rotated table QR tokens. It is independent of the table-session TTL. Changing this setting does not rewrite expiry timestamps already stored for existing QR tokens.
+- Migration `tables.0002_restauranttable_qr_token_expires_at` adds the QR expiry timestamp and assigns the configured lifetime to QR tokens that existed when the migration ran.
 - Table-access rate-limit settings are `TABLE_ACCESS_*`.
 - ZarinPal configuration uses `ZARINPAL_SANDBOX`, `ZARINPAL_MERCHANT_ID`, `ZARINPAL_TIMEOUT_SECONDS`, optional API base URL, and StartPay base URL.
 - Internal amounts use whole Toman `Decimal`; ZarinPal receives Rial through the payment adapter (10 Rial per Toman).

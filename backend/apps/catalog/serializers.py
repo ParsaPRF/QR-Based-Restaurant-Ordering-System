@@ -37,6 +37,7 @@ class MenuItemAddonSerializer(serializers.ModelSerializer):
             "name",
             "price",
             "is_available",
+            "sort_order",
         )
 
 

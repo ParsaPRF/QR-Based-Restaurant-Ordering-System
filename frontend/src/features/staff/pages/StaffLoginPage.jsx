@@ -5,7 +5,7 @@ import { requestOtp, verifyOtp, getStaffProfile } from '../../authentication/ser
 import { normalizeDigits } from '../../customer/services/tableService.js'
 import '../../orders/pages/workflow.css'
 
-export default function StaffLoginPage() {
+export default function StaffLoginPage({ expectedRole = null, managerMode = false }) {
   const navigate = useNavigate()
   const [phone, setPhone] = useState('')
   const [otp, setOtp] = useState('')
@@ -34,15 +34,21 @@ export default function StaffLoginPage() {
     setError('')
     try {
       await verifyOtp(phone, normalizeDigits(otp).trim())
-
       const profile = await getStaffProfile()
 
-      if (profile.staff_role === 'SERVICE') {
+      if (expectedRole && profile.staff_role !== expectedRole) {
+        throw new Error(
+          managerMode
+            ? 'این حساب دسترسی مدیر رستوران ندارد.'
+            : 'این حساب اجازه ورود به این بخش را ندارد.',
+        )
+      }
+
+      if (profile.staff_role === 'MANAGER') {
+        navigate('/management', { replace: true })
+      } else if (profile.staff_role === 'SERVICE') {
         navigate('/staff/service', { replace: true })
-      } else if (
-        profile.staff_role === 'KITCHEN' ||
-        profile.staff_role === 'MANAGER'
-      ) {
+      } else if (profile.staff_role === 'KITCHEN') {
         navigate('/staff/orders', { replace: true })
       } else {
         throw new Error('این حساب اجازه ورود به پنل کارکنان را ندارد.')
@@ -56,26 +62,37 @@ export default function StaffLoginPage() {
 
   return (
     <section className="workflow-page">
-      <h1>ورود کارکنان</h1>
-      <p className="workflow-muted">ورود با شماره‌ای انجام می‌شود که قبلاً در Django Admin به حساب کارکنان متصل شده باشد.</p>
+      <h1>{managerMode ? 'ورود مدیر رستوران' : 'ورود کارکنان'}</h1>
+      <p className="workflow-muted">
+        {managerMode
+          ? 'ورود مدیر با شماره موبایل ثبت‌شده و کد یک‌بارمصرف انجام می‌شود.'
+          : 'ورود با شماره‌ای انجام می‌شود که قبلاً برای حساب کارکنان ثبت شده باشد.'}
+      </p>
       {step === 'phone' ? (
         <form className="workflow-card" onSubmit={handleRequest}>
           <label className="workflow-field">شماره موبایل
-            <input dir="ltr" type="tel" value={phone} onChange={event => setPhone(event.target.value)} required />
+            <input dir="ltr" type="tel" autoComplete="tel" value={phone} onChange={event => setPhone(event.target.value)} required />
           </label>
-          <button className="workflow-button workflow-button--primary" disabled={loading}>{loading ? 'در حال ارسال...' : 'دریافت کد ورود'}</button>
+          <button className="workflow-button workflow-button--primary" disabled={loading}>
+            {loading ? 'در حال ارسال...' : 'دریافت کد ورود'}
+          </button>
         </form>
       ) : (
         <form className="workflow-card" onSubmit={handleVerify}>
           <p>کد شش‌رقمی ارسال‌شده برای {phone} را وارد کن.</p>
           <label className="workflow-field">کد تأیید
-            <input dir="ltr" inputMode="numeric" maxLength={6} value={otp} onChange={event => setOtp(event.target.value)} required />
+            <input dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={event => setOtp(event.target.value)} required />
           </label>
-          <button className="workflow-button workflow-button--primary" disabled={loading || normalizeDigits(otp).length !== 6}>{loading ? 'در حال بررسی...' : 'ورود به صف آشپزخانه'}</button>
+          <button className="workflow-button workflow-button--primary" disabled={loading || normalizeDigits(otp).length !== 6}>
+            {loading ? 'در حال بررسی...' : 'تأیید و ورود'}
+          </button>
+          <button className="workflow-button" type="button" disabled={loading} onClick={() => { setStep('phone'); setOtp(''); setError('') }}>
+            تغییر شماره موبایل
+          </button>
         </form>
       )}
       {error && <p className="workflow-error" role="alert">{error}</p>}
-      <Link to="/">بازگشت به منوی مشتری</Link>
+      <Link to={managerMode ? '/staff/login' : '/'}>{managerMode ? 'ورود کارکنان' : 'بازگشت به منوی مشتری'}</Link>
     </section>
   )
 }

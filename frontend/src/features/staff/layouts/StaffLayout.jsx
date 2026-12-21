@@ -16,7 +16,14 @@ export default function StaffLayout() {
 
     getStaffProfile()
       .then(data => {
-        if (active) setProfile(data)
+        if (!active) return
+        if (!['KITCHEN', 'SERVICE'].includes(data.staff_role)) {
+          setError(data.staff_role === 'MANAGER'
+            ? 'حساب مدیر به پنل مدیریت دسترسی دارد، نه پنل عملیاتی کارکنان.'
+            : 'این حساب اجازه ورود به پنل کارکنان را ندارد.')
+          return
+        }
+        setProfile(data)
       })
       .catch(err => {
         if (active) setError(err.message)
@@ -62,18 +69,11 @@ export default function StaffLayout() {
         <p className="workflow-error" role="alert">
           {error || 'دسترسی به پنل کارکنان امکان‌پذیر نیست.'}
         </p>
+        {error.includes('مدیر') && <p><Link to="/management">ورود به پنل مدیریت</Link></p>}
         <Link to="/staff/login">ورود کارکنان</Link>
       </section>
     )
   }
-
-  const isKitchen =
-    profile.staff_role === 'KITCHEN' ||
-    profile.staff_role === 'MANAGER'
-
-  const isService =
-    profile.staff_role === 'SERVICE' ||
-    profile.staff_role === 'MANAGER'
 
   const fullName = [profile.first_name, profile.last_name]
     .filter(Boolean)
@@ -82,16 +82,12 @@ export default function StaffLayout() {
   return (
     <div className="staff-layout">
       <header className="staff-header">
-        <strong>
-          {fullName || 'پنل کارکنان'}
-        </strong>
-
+        <strong>{fullName || 'پنل کارکنان'}</strong>
         <nav aria-label="ناوبری پرسنل">
-          {isKitchen && <Link to="/staff/orders">آشپزخانه</Link>}
-          {isService && <Link to="/staff/service">تحویل سفارش</Link>}
+          {profile.staff_role === 'KITCHEN' && <Link to="/staff/orders">آشپزخانه</Link>}
+          {profile.staff_role === 'SERVICE' && <Link to="/staff/service">تحویل سفارش</Link>}
         </nav>
       </header>
-
       <main className="staff-main">
         <Outlet />
       </main>

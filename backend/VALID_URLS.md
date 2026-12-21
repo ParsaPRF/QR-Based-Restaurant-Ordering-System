@@ -1,10 +1,10 @@
 # فهرست URLهای معتبر Backend
 
-**مبنای بررسی:** شاخه `main`، کامیت `e885de8`
+**مبنای بررسی:** محتوای فعلی `backend/config/urls.py` و URL configuration برنامه‌ها در شاخه `feature/management-implementation`، در تاریخ ۲۲ دسامبر ۲۰۲۶
 **مرجع ثبت مسیرها:** `backend/config/urls.py` و فایل `urls.py` هر Django App
 **پیشوند API:** `/api/v1/`
 
-این فهرست فقط مسیرهایی را شامل می‌شود که در URL configuration فعلی Django ثبت شده‌اند. `{id}` و `{uuid}` پارامتر مسیر هستند و باید با مقدار واقعی جایگزین شوند.
+این فهرست فقط مسیرهایی را شامل می‌شود که در URL configuration فعلی Django ثبت شده‌اند. `{id}`، `{user_id}` و `{table_id}` پارامتر مسیر هستند و باید با مقدار واقعی جایگزین شوند.
 
 ## پنل و مستندات توسعه
 
@@ -29,26 +29,79 @@
 
 نقش‌های عملیاتی `KITCHEN`، `SERVICE` و `MANAGER` در `identity.User.staff_role` تعریف شده‌اند. این نقش‌ها مجوزهای عملیاتی‌اند و با `is_staff` که دسترسی به Django Admin را کنترل می‌کند یکی نیستند.
 
-## منو و کاتالوگ — `catalog`
+## منو و کاتالوگ عمومی — `catalog`
 
 | روش | مسیر کامل | کاربرد | دسترسی |
 |---|---|---|---|
 | GET | `/api/v1/catalog/menu/` | دریافت دسته‌های فعال و غذاهای قابل سفارش، همراه AddOnها و مواد اولیه فعال | عمومی |
 | GET | `/api/v1/catalog/items/{id}/` | دریافت جزئیات یک غذای قابل نمایش، مواد اولیه فعال و افزودنی‌های مجاز آن | عمومی |
 
-برای Ingredient یا AddOn، API عمومی CRUD وجود ندارد؛ مدیریت کاتالوگ از Django Admin انجام می‌شود.
+API عمومی کاتالوگ فقط خواندنی است. عملیات مدیریتی کاتالوگ از مسیرهای Management API در بخش بعد انجام می‌شود.
+
+## مدیریت — `management`
+
+تمام مسیرهای این بخش به Bearer Access JWT و نقش عملیاتی `MANAGER` نیاز دارند. APIهای مدیریت زیر پیشوند یکپارچه `/api/v1/management/` قرار دارند.
+
+### داشبورد
+
+| روش | مسیر کامل | کاربرد | دسترسی |
+|---|---|---|---|
+| GET | `/api/v1/management/dashboard/` | دریافت خلاصه شاخص‌های عملیاتی داشبورد مدیریت | مدیر (`MANAGER`) |
+
+### مدیریت کاتالوگ
+
+| روش | مسیر کامل | کاربرد | دسترسی |
+|---|---|---|---|
+| GET, POST | `/api/v1/management/catalog/categories/` | فهرست دسته‌بندی‌ها یا ایجاد دسته‌بندی | مدیر (`MANAGER`) |
+| GET, PUT, PATCH | `/api/v1/management/catalog/categories/{id}/` | دریافت یا ویرایش دسته‌بندی | مدیر (`MANAGER`) |
+| GET, POST | `/api/v1/management/catalog/items/` | فهرست اقلام منو یا ایجاد قلم منو | مدیر (`MANAGER`) |
+| GET, PUT, PATCH | `/api/v1/management/catalog/items/{id}/` | دریافت یا ویرایش قلم منو | مدیر (`MANAGER`) |
+
+### مدیریت کارکنان
+
+| روش | مسیر کامل | کاربرد | دسترسی |
+|---|---|---|---|
+| GET, POST | `/api/v1/management/staff/` | فهرست کارکنان عملیاتی یا ایجاد حساب کارمند | مدیر (`MANAGER`)؛ نقش‌های قابل مدیریت `KITCHEN` و `SERVICE` |
+| GET, PATCH | `/api/v1/management/staff/{user_id}/` | دریافت یا ویرایش مشخصات، نقش عملیاتی و وضعیت فعال‌بودن کارمند | مدیر (`MANAGER`)؛ حذف حساب در این قرارداد وجود ندارد |
+
+### تنظیمات رستوران
+
+| روش | مسیر کامل | کاربرد | دسترسی / نکته |
+|---|---|---|---|
+| GET, PATCH | `/api/v1/management/settings/` | دریافت و ویرایش پروفایل برند، تصاویر، اطلاعات تماس، ساعات کاری، منطقه زمانی و وضعیت پذیرش سفارش | مدیر (`MANAGER`)؛ ویرایش تصویر با `multipart/form-data`، حذف تصویر با `clear_logo`، `clear_hero_image` یا `clear_about_image` |
+
+این API رکورد Singleton تنظیمات رستوران را ویرایش می‌کند و Migration جدیدی لازم ندارد. اعتبار منطقه زمانی IANA و ترتیب ساعت شروع/پایان در Backend بررسی می‌شود. بازه کاری عبوری از نیمه‌شب در نسخه فعلی پشتیبانی نمی‌شود. `currently_accepting_orders` فقط‌خواندنی است و نشان می‌دهد در لحظه پاسخ، هم کلید پذیرش روشن است و هم زمان محلی داخل بازه کاری قرار دارد.
+
+### مدیریت میزها و QR
+
+| روش | مسیر کامل | کاربرد | دسترسی / نکته |
+|---|---|---|---|
+| GET, POST | `/api/v1/management/tables/` | فهرست میزها یا ایجاد میز؛ پاسخ ایجاد می‌تواند اطلاعات یک‌باره کد دسترسی و QR را برگرداند | مدیر (`MANAGER`) |
+| GET, PATCH | `/api/v1/management/tables/{table_id}/` | دریافت اطلاعات میز یا ویرایش شماره میز | مدیر (`MANAGER`)؛ `table_id` از نوع UUID |
+| POST | `/api/v1/management/tables/{table_id}/access-code/` | تنظیم مجدد کد دسترسی شش‌رقمی | مدیر (`MANAGER`)؛ کد جدید فقط در پاسخ عملیات برگردانده می‌شود |
+| POST | `/api/v1/management/tables/{table_id}/activate/` | فعال‌سازی میز | مدیر (`MANAGER`) |
+| POST | `/api/v1/management/tables/{table_id}/deactivate/` | غیرفعال‌سازی میز و لغو نشست‌های فعال آن | مدیر (`MANAGER`) |
+| POST | `/api/v1/management/tables/{table_id}/qr/rotate/` | صدور QR جدید و بی‌اعتبارکردن توکن قبلی همان میز | مدیر (`MANAGER`)؛ توکن خام فقط در پاسخ تولید برگردانده می‌شود |
+| POST | `/api/v1/management/tables/{table_id}/qr/revoke/` | ابطال QR یک میز بدون لغو نشست‌های فعال آن | مدیر (`MANAGER`) |
+| POST | `/api/v1/management/tables/qr/revoke-all/` | ابطال همه QRهای صادرشده میزها بدون لغو نشست‌های فعال | مدیر (`MANAGER`)؛ عملیات سراسری و نیازمند تأیید در UI |
+
+پاسخ فهرست میزها وضعیت QR را با `qr_status` و زمان انقضا را با `qr_token_expires_at` گزارش می‌کند. وضعیت QR می‌تواند `active`، `expired` یا `inactive` باشد. مقدار `has_qr_code` به‌تنهایی جایگزین بررسی وضعیت و انقضا نیست.
 
 ## شناسایی میز و نشست — `tables`
 
 | روش | مسیر کامل | کاربرد | دسترسی / ورودی مهم |
 |---|---|---|---|
-| POST | `/api/v1/tables/qr/resolve/` | اعتبارسنجی توکن QR و ایجاد `TableSession` | عمومی؛ بدنه شامل `token` |
+| POST | `/api/v1/tables/qr/resolve/` | اعتبارسنجی توکن QR و ایجاد `TableSession` | عمومی؛ بدنه شامل `token`؛ QR باید صادرشده، منقضی‌نشده و متعلق به میز فعال باشد |
 | POST | `/api/v1/tables/manual/verify/` | اعتبارسنجی شماره میز و کد دسترسی و ایجاد نشست | عمومی؛ بدنه شامل `table_number` و `access_code`؛ دارای Rate Limit |
 | GET | `/api/v1/tables/sessions/current/` | دریافت خلاصه نشست میز فعلی | هدر `X-Table-Session` |
 | DELETE | `/api/v1/tables/sessions/current/` | ابطال نشست میز فعلی | هدر `X-Table-Session` |
 | POST | `/api/v1/tables/sessions/current/attach-customer/` | اتصال مشتری احراز‌شده به نشست میز | Bearer Access Token + `X-Table-Session` |
 
 توکن نشست میز با Header به نام `X-Table-Session` ارسال می‌شود. این توکن جایگزین احراز هویت مشتری نیست.
+
+توکن QR با `secrets.token_urlsafe(32)` تولید می‌شود. فقط SHA-256 digest و زمان انقضا در دیتابیس نگهداری می‌شوند. مدت اعتبار پیش‌فرض QR برابر ۳۰ روز (`TABLE_QR_TOKEN_TTL_SECONDS=2592000`) و مستقل از مدت نشست میز (`TABLE_SESSION_TTL_SECONDS`، پیش‌فرض چهار ساعت) است. انقضای QR هنگام Resolve در Backend بررسی می‌شود و به Job زمان‌بندی‌شده نیاز ندارد. تغییر TTL محیطی بر QRهای صادرشده قبلی اثر بازنگرانه ندارد؛ برای تمدید QR قبلی باید آن را Rotate کرد.
+
+ابطال QR به‌تنهایی نشست‌های فعال را لغو نمی‌کند. غیرفعال‌سازی میز، مطابق رفتار مستقل میز، نشست‌های فعال آن میز را لغو می‌کند.
 
 ## سفارش‌ها — `orders`
 

@@ -6,6 +6,12 @@ import NotFoundPage from '../pages/NotFoundPage.jsx'
 import CustomerLayout from '../../features/customer/layouts/CustomerLayout.jsx'
 import StaffLayout from '../../features/staff/layouts/StaffLayout.jsx'
 import ManagementLayout from '../../features/management/layouts/ManagementLayout.jsx'
+import ManagementDashboardPage from '../../features/management/pages/ManagementDashboardPage.jsx'
+import ManagementCatalogPage from '../../features/management/pages/ManagementCatalogPage.jsx'
+import ManagementTablesPage from '../../features/management/pages/ManagementTablesPage.jsx'
+import ManagementStaffPage from '../../features/management/pages/ManagementStaffPage.jsx'
+import ManagementSettingsPage from '../../features/management/pages/ManagementSettingsPage.jsx'
+import ManagerLoginPage from '../../features/management/pages/ManagerLoginPage.jsx'
 import MenuItemDetailsPage from '../../features/catalog/pages/MenuItemDetailsPage.jsx'
 import MenuPage from '../../features/catalog/pages/MenuPage.jsx'
 import AboutUsPage from '../../features/restaurant/pages/AboutUsPage.jsx'
@@ -19,7 +25,6 @@ import OrderDetailPage from '../../features/orders/pages/OrderDetailPage.jsx'
 import PaymentResultPage from '../../features/orders/pages/PaymentResultPage.jsx'
 import KitchenOrdersPage from '../../features/orders/pages/KitchenOrdersPage.jsx'
 import StaffLoginPage from '../../features/staff/pages/StaffLoginPage.jsx'
-import PlaceholderPage from '../../shared/components/PlaceholderPage.jsx'
 import ServiceOrdersPage from '../../features/staff/pages/ServiceOrdersPage.jsx'
 
 export const router = createBrowserRouter([
@@ -54,19 +59,16 @@ export const router = createBrowserRouter([
           { path: 'service', Component: ServiceOrdersPage },
         ],
       },
-      {
-        path: 'management/login',
-        element: <PlaceholderPage title="ورود مدیر" description="برای مدیریت از Django Admin استفاده کن." />,
-      },
+      { path: 'management/login', Component: ManagerLoginPage },
       {
         path: 'management',
         Component: ManagementLayout,
         children: [
-          { index: true, element: <PlaceholderPage title="مدیریت رستوران" description="مدیریت کامل از Django Admin انجام می‌شود." /> },
-          { path: 'catalog', element: <PlaceholderPage title="مدیریت منو" description="برای مدیریت غذاها و افزودنی‌ها از Django Admin استفاده کن." /> },
-          { path: 'tables', element: <PlaceholderPage title="مدیریت میزها" description="برای مدیریت میزها و QR از Django Admin استفاده کن." /> },
-          { path: 'staff', element: <PlaceholderPage title="مدیریت پرسنل" description="حساب کارکنان را در Django Admin مدیریت کن." /> },
-          { path: 'settings', element: <PlaceholderPage title="تنظیمات رستوران" description="تنظیمات ساعات کاری در Django Admin قرار دارد." /> },
+          { index: true, Component: ManagementDashboardPage },
+          { path: 'catalog', Component: ManagementCatalogPage },
+          { path: 'tables', Component: ManagementTablesPage },
+          { path: 'staff', Component: ManagementStaffPage },
+          { path: 'settings', Component: ManagementSettingsPage },
         ],
       },
       { path: '*', Component: NotFoundPage },

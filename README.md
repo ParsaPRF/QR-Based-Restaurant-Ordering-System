@@ -1,13 +1,14 @@
 # QR-Based Restaurant Ordering System
 
-A full-stack restaurant ordering application. Customers can browse the public menu and ingredient details, identify their table through a QR code or table number, verify their mobile number, build a cart, and pay online. Operational staff use role-based Kitchen and Service workflows; catalog, table, staff-account, and restaurant-setting administration is handled through Django Admin.
+A full-stack QR-based restaurant ordering system built with React/Vite, Django REST Framework, PostgreSQL and Redis. Customers browse the public menu, identify their table by QR code or table credentials, authenticate with OTP, place orders and pay online. Kitchen and Service staff use role-based operational workflows. The manager-only React portal currently includes the dashboard, catalog, table, and staff workflows; Orders and Settings pages remain in development.
 
-> **Project status:** The MVP application and a local Docker Compose demo environment are implemented. The payment integration supports ZarinPal Sandbox. A successful payment test requires valid Sandbox credentials. This project is intended for local demonstration and development; it is **not production-ready**.
+> **Project status (2026-12-21):** The MVP and local Docker Compose demo are implemented. On `feature/management-implementation`, the Manager login/dashboard, category and menu-item management, staff provisioning, and table/QR administration are implemented. QR tokens expire after 30 days by default and can be rotated or revoked per table or globally. The Orders and Settings pages remain placeholders. The current branch passed 246 Django tests, frontend lint/build, OpenAPI validation with one non-blocking enum naming warning, and Docker image/runtime checks. The local table page and QR expiry display were smoke-checked; phone-camera scanning and physical printing remain external/manual checks. This project is for local development and demonstration and is **not production-ready**.
 
 ---
 
 ## Table of Contents
 
+- [Current implementation status](#current-implementation-status)
 - [Project Development History](#project-development-history)
 - [Features](#features)
 - [Technology Stack](#technology-stack)
@@ -20,6 +21,25 @@ A full-stack restaurant ordering application. Customers can browse the public me
 - [Important Business Rules](#important-business-rules)
 - [Security Notes](#security-notes)
 - [License](#license)
+
+## Current implementation status
+
+The repository contains a working MVP and a local Docker Compose environment. The status below describes the `feature/management-implementation` branch snapshot validated on 2026-12-21; remaining manual/provider checks are called out separately.
+
+| Area | Current status | Notes |
+|---|---|---|
+| Customer ordering | Implemented | Public menu, table identification, OTP authentication, cart, checkout, order history and order tracking. |
+| Payments | Implemented in code; real Sandbox transaction pending | ZarinPal integration; valid provider credentials and an external Sandbox transaction are required for live verification. |
+| Kitchen and Service workflows | Implemented | Role-scoped order queues and operational actions. |
+| Management authentication | Implemented | `/management/login` reuses OTP and staff-profile endpoints; manager-only access is enforced in the backend. |
+| Management dashboard API/UI | Implemented and validated | `GET /api/v1/management/dashboard/`; active `MANAGER` only; no revenue metric. |
+| Management catalog | Implemented with scoped coverage | Category and menu-item management UI/API; advanced ingredient/add-on administration remains in Django Admin. |
+| Management staff | Implemented and tested | Manager can provision and manage `KITCHEN`/`SERVICE` staff only. |
+| Management tables and QR | Implemented and tested | Table UI/API, access-code reset, activation, QR download/print, 30-day default QR expiry, rotate, single revoke and global revoke. |
+| Management Orders and Settings | Not implemented yet | These React routes remain placeholders and their manager APIs are not registered. |
+| Production deployment | Not ready | The current Compose configuration is for local development/demo, not direct public deployment. |
+
+Recent validation on the management implementation branch: 190 Django tests passed; frontend ESLint and Vite production build passed; Docker image checks, Django system check, migration check and OpenAPI validation passed. Live manager OTP login and the authenticated dashboard request remain part of the manual integration checklist.
 
 <!-- BEGIN AUTO-GENERATED PROJECT HISTORY -->
 ## Project Development History
@@ -75,7 +95,7 @@ To refresh this section, run `git fetch --all --prune` and then `python scripts/
 ### Customer experience
 
 - Public menu browsing without requiring authentication.
-- Table identification through QR code or manual table number.
+- Table identification through QR code or manual table number and access code.
 - Mobile-number authentication using one-time passwords (OTP).
 - Food details include active ingredient information and optional add-ons with independent quantities.
 - Cart management with optional add-ons and add-on quantities.
@@ -86,21 +106,24 @@ To refresh this section, run `git fetch --all --prune` and then `python scripts/
 
 ### Restaurant operations
 
-- Category, menu item, add-on, and price management.
-- Restaurant table and QR-code management.
+- Category, menu item, ingredient, add-on and price management in the catalog domain.
+- Restaurant table, access-code and QR-code management.
 - Restaurant opening-hours and order-intake settings.
-- Kitchen order queue for `KITCHEN` and `MANAGER` roles.
-- Preparation status management for each order item.
-- Ready-order handover confirmation for `SERVICE` and `MANAGER` roles.
-- Django Admin for catalog, tables, staff accounts, and restaurant settings; the React management routes remain placeholders.
+- Kitchen order queue and preparation workflow for `KITCHEN` staff.
+- Ready-order handover workflow for `SERVICE` staff.
+- Manager-only dashboard with business-day order counts, current workflow counts, active menu-item/table counts, order-intake state and operating hours.
+- Dedicated manager OTP login and a role-protected `/management` route.
+- The Manager portal currently supports dashboard, category/menu-item catalog operations, staff provisioning, and table/QR administration. Orders and Settings remain placeholders; advanced ingredient/add-on setup is still handled through Django Admin.
 
 ### Payment and security
 
 - ZarinPal payment gateway integration with Sandbox support.
 - Orders are released to the kitchen only after successful backend payment verification.
 - OTP rate limiting backed by Redis.
-- JWT-based customer authentication with refresh-cookie and CSRF protection.
+- JWT-based authentication with refresh-cookie and CSRF protection.
+- Revocation-aware access tokens.
 - Payment amounts are recalculated by the backend; client-submitted totals are not trusted.
+- Manager API authorization is enforced by the backend, not only by frontend route guards.
 
 ## Technology Stack
 
@@ -116,41 +139,28 @@ To refresh this section, run `git fetch --all --prune` and then `python scripts/
 
 ## Run Locally with Docker Compose
 
-Docker Compose is the recommended way to run the complete demo. The frontend, backend, PostgreSQL, and Redis services are started together. You do not need to install Python, Node.js, PostgreSQL, or Redis directly on your host machine.
+Docker Compose is the recommended way to run the complete local demo. The frontend, backend, PostgreSQL and Redis services run as containers. You do not need Python, Node.js, PostgreSQL or Redis installed directly on the host machine; Docker Desktop and PowerShell (on Windows) are sufficient for normal operation.
 
 ### Prerequisites
 
-Install the following tools:
-
-- [Git](https://git-scm.com/)
+- [Git](https://git-scm.com/).
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) on Windows or macOS, or Docker Engine with the Docker Compose v2 plugin on Linux.
-
-Make sure Docker is running and that the `docker compose` command is available.
+- Docker must be running and the `docker compose` command must be available.
 
 ### 1. Clone the repository
 
-Run these commands in a terminal:
-
-```bash
+```powershell
 git clone https://github.com/parhamIH/QR-Based-Restaurant-Ordering-System.git
 cd QR-Based-Restaurant-Ordering-System
 ```
 
 ### 2. Create the Docker environment file
 
-Copy the example configuration:
-
-```bash
-cp .env.docker.example .env.docker
-```
-
-On Windows PowerShell, this also works:
-
 ```powershell
 Copy-Item .env.docker.example .env.docker
 ```
 
-Open `.env.docker` and replace the placeholder values for these variables with unique, strong secrets:
+Open `.env.docker` and replace the placeholder values with unique secrets. At minimum, review:
 
 - `DJANGO_SECRET_KEY`
 - `JWT_SIGNING_KEY`
@@ -158,60 +168,54 @@ Open `.env.docker` and replace the placeholder values for these variables with u
 - `OTP_IDENTIFIER_SECRET`
 - `DB_PASSWORD`
 
-You can generate five random values with Python:
+Generate five values with Python if Python is already available on the host, or use a trusted password manager:
 
-```bash
+```powershell
 python -c "import secrets; [print(secrets.token_urlsafe(48)) for _ in range(5)]"
 ```
 
-Use the generated values for the variables in the order listed above. Alternatively, generate them with a trusted password manager.
+Keep the generated values private. Do not commit `.env.docker` or paste its secrets into issue reports or chat logs.
 
-Keep the following demo settings:
+For the local demo OTP flow, use:
 
 ```dotenv
 SMS_PROVIDER=console
-ZARINPAL_SANDBOX=True
 ```
 
-For payment testing, set `ZARINPAL_MERCHANT_ID` to a valid merchant ID from your ZarinPal Sandbox account. The example file leaves this value empty. Without a valid Sandbox merchant ID, the application can start and the menu can be explored, but payment initiation will not work.
+The console provider writes the OTP to Backend logs instead of sending a real SMS. For payment testing, set `ZARINPAL_SANDBOX=True` and configure a valid `ZARINPAL_MERCHANT_ID` from your Sandbox account. Without valid Sandbox credentials, the application can start and the menu can be explored, but payment initiation will not complete successfully.
 
-Do not commit `.env.docker` or share its secret values.
+### 3. Validate the Compose configuration and start the application
 
-### 3. Validate the Compose configuration
+Run from the repository root:
 
-From the repository root:
-
-```bash
+```powershell
 docker compose --env-file .env.docker -f infra/docker/compose.yaml config
-```
-
-If the configuration is valid, start the services:
-
-```bash
 docker compose --env-file .env.docker -f infra/docker/compose.yaml up -d --build
 ```
 
-On the first run, Docker may need to download the base images and build the frontend and backend images.
+The first build downloads the base images and the pinned Python/Node dependencies. The Backend Dockerfile installs Python dependencies with `pip`; it does not run `apt-get update` or install OS packages during the image build. The frontend image is built with the Node image and served by Nginx.
 
-The backend container automatically runs Django database migrations and collects static files before starting Gunicorn.
+The Backend container runs Django migrations and collects static files before starting Gunicorn. Wait for the database, Redis and Backend health checks to become healthy:
 
-Check the service status:
-
-```bash
+```powershell
 docker compose --env-file .env.docker -f infra/docker/compose.yaml ps
 ```
 
-Wait until the database, Redis, and backend health checks are successful. The frontend depends on the backend health check.
+For subsequent daily starts, when the images are already built, use the faster command without `--build`:
+
+```powershell
+docker compose --env-file .env.docker -f infra/docker/compose.yaml up -d
+```
 
 ### 4. Load demo data
 
-After the backend is healthy, run the demo-data command:
+After the Backend is healthy:
 
-```bash
+```powershell
 docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py seed_demo_data
 ```
 
-The command can be run again safely. It creates or updates the demo categories, add-ons, menu items, table records, and restaurant settings.
+The command can be run again safely. It creates or updates the demo categories, add-ons, menu items, table records and restaurant settings.
 
 The demo data includes:
 
@@ -220,51 +224,50 @@ The demo data includes:
 - Order intake enabled.
 - A restaurant operating-hours configuration for the demo.
 
-The seed command does not create sample customer accounts, fake orders, or fake payments. Food images are not seeded; upload images through Django Admin.
+The seed command does not create sample customer accounts, fake orders or fake payments. Food images are not seeded; upload images through Django Admin.
 
-### 5. Create an administrator account
+### 5. Create administrator and operational accounts
 
 Create a Django superuser:
 
-```bash
+```powershell
 docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py createsuperuser
 ```
 
-Follow the prompts in the terminal. Use this account to access Django Admin and manage the demo data. To create an operational staff account, add/select a user in Django Admin and set `staff_role` to `KITCHEN`, `SERVICE`, or `MANAGER`. The `is_staff` flag controls Django Admin access only; it is not required for the operational Kitchen/Service APIs.
+Use this account for Django Admin. Operational roles are stored in `staff_role` and are separate from Django's `is_staff` and `is_superuser` flags. A manager account must be provisioned as an active user with `staff_role=MANAGER` by a trusted administrator. Customer OTP verification alone does not grant manager access. Use the Management Staff page/API to provision `KITCHEN` and `SERVICE` accounts. A `MANAGER` account must still be provisioned by a Superuser or another trusted process; the Staff page cannot create or promote Managers.
 
 ### 6. Open the application
 
-With the default configuration, the application is available at:
+The example environment defaults to `APP_PORT=8080`. Use the port configured in your own `.env.docker`; the working development environment used during the Management integration checks used port `8082`.
 
-| Service | Address |
+| Service | Default address (`APP_PORT=8080`) |
 |---|---|
 | Customer frontend | [http://localhost:8080](http://localhost:8080) |
-| Django Admin | [http://localhost:8080/admin/](http://localhost:8080/admin/) |
-| REST API base path | `http://localhost:8080/api/v1/` |
+| Manager login | [http://localhost:8080/management/login](http://localhost:8080/management/login) |
+| Management dashboard | [http://localhost:8080/management](http://localhost:8080/management) |
+| Management catalog | `http://localhost:8080/management/catalog` |
+| Management tables | `http://localhost:8080/management/tables` |
+| Management staff | `http://localhost:8080/management/staff` |
+| Staff login | [http://localhost:8080/staff/login](http://localhost:8080/staff/login) |
 | Kitchen orders | `http://localhost:8080/staff/orders` |
 | Service handover queue | `http://localhost:8080/staff/service` |
-| Staff login | `http://localhost:8080/staff/login` |
+| Django Admin | [http://localhost:8080/admin/](http://localhost:8080/admin/) |
+| REST API base path | `http://localhost:8080/api/v1/` |
 | PostgreSQL from the host | `127.0.0.1:5434` |
 
-The application port can be changed through `APP_PORT` in `.env.docker`. If you change it, use the new port when opening the frontend and Django Admin. Also update `FRONTEND_BASE_URL`, `CORS_ALLOWED_ORIGINS`, and `CSRF_TRUSTED_ORIGINS` in `.env.docker` to match the new origin.
+If `APP_PORT=8082`, replace `8080` with `8082` in the browser addresses. If you change the frontend origin, also review `FRONTEND_BASE_URL`, `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` in `.env.docker`.
 
 ### 7. Test OTP login
 
-The demo configuration uses:
+With `SMS_PROVIDER=console`, follow Backend logs in a separate PowerShell window:
 
-```dotenv
-SMS_PROVIDER=console
-```
-
-This provider does not send real SMS messages. When an OTP is requested, the code is written to the backend logs. In another terminal, run:
-
-```bash
+```powershell
 docker compose --env-file .env.docker -f infra/docker/compose.yaml logs -f backend
 ```
 
-Request an OTP in the application and read the generated code from the backend output. Use that code in the login flow. Press `Ctrl+C` to stop following the logs; this does not stop the containers.
+Request an OTP in the application and read the generated code from the Backend output. Enter it in the login flow. Press `Ctrl+C` to stop following the logs; this does not stop the containers.
 
-The table access code `123456` is separate from the customer login OTP.
+Manager login is available at `/management/login` and accepts only an account provisioned with the `MANAGER` role. The table access code `123456` is separate from the customer/staff login OTP.
 
 ### 8. Test the payment flow
 
@@ -273,103 +276,134 @@ To test checkout through ZarinPal:
 1. Set `ZARINPAL_SANDBOX=True` in `.env.docker`.
 2. Configure a valid `ZARINPAL_MERCHANT_ID` from your Sandbox account.
 3. Make sure the restaurant is accepting orders and the current time is within its configured opening hours.
-4. Open the customer frontend, identify a table, sign in with OTP, add an available menu item to the cart, and proceed to checkout.
+4. Open the customer frontend, identify a table, sign in with OTP, add an available menu item to the cart and proceed to checkout.
 5. Complete or cancel the Sandbox payment and check the resulting order state.
 
-The backend verifies the payment with the provider. A browser redirect by itself is not treated as proof of payment. An order must not enter the kitchen queue unless the backend verification succeeds.
+The Backend verifies the payment with the provider. A browser redirect by itself is not treated as proof of payment. An order must not enter the kitchen queue unless Backend verification succeeds.
 
 ## Demo Configuration
 
 The most relevant variables in `.env.docker` are:
 
-| Variable | Purpose | Demo value |
+| Variable | Purpose | Example/default |
 |---|---|---|
-| `APP_PORT` | Host port for the frontend | `8080` |
+| `APP_PORT` | Host port for the frontend | `8080` (the local integration environment used `8082`) |
 | `DOCKER_DB_PORT` | Host port for PostgreSQL | `5434` |
 | `SMS_PROVIDER` | OTP delivery provider | `console` |
 | `ZARINPAL_SANDBOX` | Enables ZarinPal Sandbox mode | `True` |
 | `ZARINPAL_MERCHANT_ID` | Sandbox merchant identifier | Your Sandbox merchant ID |
-| `REDIS_URL` | Redis connection used by the backend | `redis://redis:6379/0` |
+| `TABLE_QR_TOKEN_TTL_SECONDS` | Lifetime of newly issued/rotated table QR tokens | `2592000` (30 days) |
+| `REDIS_URL` | Redis connection used by the Backend | `redis://redis:6379/0` |
 
-The full list of settings and their defaults is available in [`.env.docker.example`](.env.docker.example).
+The full list of settings and defaults is available in [`.env.docker.example`](.env.docker.example). The actual `.env.docker` file is local configuration and must remain untracked.
 
 ## Useful Docker Commands
 
-Run all commands from the repository root.
+Run commands from the repository root. The Compose file is `infra/docker/compose.yaml` and the environment file is `.env.docker`.
+
+**Start all services (normal daily use; no rebuild):**
+
+```powershell
+docker compose --env-file .env.docker -f infra/docker/compose.yaml up -d
+```
+
+**Build images and start services after source/dependency changes:**
+
+```powershell
+docker compose --env-file .env.docker -f infra/docker/compose.yaml up -d --build
+```
 
 **Show service status:**
 
-```bash
+```powershell
 docker compose --env-file .env.docker -f infra/docker/compose.yaml ps
 ```
 
-**Follow backend logs (including console OTP output):**
+**Follow Backend logs, including console OTP output:**
 
-```bash
+```powershell
 docker compose --env-file .env.docker -f infra/docker/compose.yaml logs -f backend
 ```
 
 **Follow all service logs:**
 
-```bash
+```powershell
 docker compose --env-file .env.docker -f infra/docker/compose.yaml logs -f
 ```
 
-**Stop the containers but keep database data and uploaded media:**
+**Restart only the Backend container:**
 
-```bash
+```powershell
+docker compose --env-file .env.docker -f infra/docker/compose.yaml restart backend
+```
+
+**Stop containers while retaining database data and uploaded media:**
+
+```powershell
+docker compose --env-file .env.docker -f infra/docker/compose.yaml stop
+```
+
+**Start previously created containers again:**
+
+```powershell
+docker compose --env-file .env.docker -f infra/docker/compose.yaml start
+```
+
+**Stop and remove containers and the Compose network while retaining named volumes:**
+
+```powershell
 docker compose --env-file .env.docker -f infra/docker/compose.yaml down
 ```
 
-**Rebuild and start the application after code changes:**
-
-```bash
-docker compose --env-file .env.docker -f infra/docker/compose.yaml up -d --build
-```
-
-**Delete containers and volumes:**
-
-```bash
-docker compose --env-file .env.docker -f infra/docker/compose.yaml down -v
-```
-
-> **Warning:** `down -v` permanently removes the demo PostgreSQL data and uploaded media stored in Docker volumes. Do not use it unless you intentionally want a clean reset.
+> **Warning:** `down -v` permanently removes the Compose volumes, including PostgreSQL data and any uploaded media stored in volumes. Do not use it unless you intentionally want a full data reset. It is not required for normal startup or shutdown.
 
 ## Running Tests
 
-Run the Django test suite inside the backend container:
+Run the complete Django test suite inside the running Backend container:
 
-```bash
-docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py test
+```powershell
+docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py test --verbosity 2
 ```
 
-For frontend checks on a host with Node.js 22 installed:
+Useful Backend checks:
 
-```bash
+```powershell
+docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py check
+docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py makemigrations --check --dry-run
+docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py spectacular --validate
+```
+
+Frontend lint and production build are run from `frontend/` on a host with Node.js 22 installed:
+
+```powershell
 cd frontend
 npm ci
 npm run lint
 npm run build
 ```
 
+Latest recorded validation on `feature/management-implementation` (2026-12-21): **246 Django tests passed**; the 23 table-management tests and 77 Tables/Management tests also passed as overlapping targeted suites. `makemigrations --check --dry-run` reported no changes; Migration `tables.0002_restauranttable_qr_token_expires_at` was applied. OpenAPI validation reported **0 errors and 1 non-blocking `staff_role` enum naming warning**. Frontend ESLint and Vite build passed (2356 modules; one existing non-blocking `INEFFECTIVE_DYNAMIC_IMPORT` warning for `tableService.js`). Backend/Frontend Docker images built; Backend was Healthy and Frontend Started after recreation. The manager tables page, table list, QR result, and expiry display were smoke-checked; camera scanning and physical printing were not performed. Rerun these checks after subsequent code changes.
+
 ## Project Structure
 
 ```text
 .
-├── backend/              # Django and Django REST Framework application
-│   ├── apps/             # Business modules
-│   ├── config/            # Django project configuration
-│   ├── Dockerfile
+├── backend/                  # Django and Django REST Framework application
+│   ├── apps/                 # Business modules, including management
+│   ├── config/               # Django project configuration
+│   ├── Dockerfile            # Backend image; Python dependencies installed with pip
 │   └── manage.py
-├── frontend/             # React and Vite application
+├── frontend/                 # React and Vite application
 │   ├── src/
+│   │   └── features/         # Customer, staff and management features
 │   ├── Dockerfile
 │   └── nginx.conf
 ├── infra/
 │   └── docker/
-│       └── compose.yaml  # Local demo services
-├── docs/                 # Requirements, architecture, modeling, and runbooks
-├── .env.docker.example   # Example Docker demo configuration
+│       └── compose.yaml      # PostgreSQL, Redis, Backend and Frontend services
+├── docs/                     # Requirements, architecture, modeling and runbooks
+├── scripts/                  # Repository maintenance and documentation scripts
+├── .env.docker.example       # Example local Docker configuration
 ├── README.md
 └── README.fa.md
 ```
@@ -392,8 +426,8 @@ The documentation is organized as a reading path: understand the product first, 
 
 ### Runtime URL references
 
-- [Backend API and Admin URLs](backend/VALID_URLS.md) — registered Django endpoints, methods, permissions, and purpose.
-- [Frontend Routes](frontend/VALID_URLS.md) — React pages, staff screens, redirects, and management placeholders.
+- [Backend API and Admin URLs](backend/VALID_URLS.md) — registered Django endpoints, methods, permissions and purpose.
+- [Frontend Routes](frontend/VALID_URLS.md) — customer, staff and Management routes, including implemented manager login, dashboard, catalog, tables and staff pages; Orders and Settings remain placeholders.
 
 ### Interactive API documentation (development only)
 

@@ -1,88 +1,79 @@
 # React Management Panel Design
 
-**Status:** Target design; the pages and APIs in this document are not implemented yet. The React management routes in `main` currently render placeholders.
+**Implementation status (2026-12-22):** The manager login/guard, dashboard, catalog, tables, staff, and settings pages and their current manager APIs are implemented on `feature/management-implementation`. Orders remains a placeholder. This document distinguishes implemented behavior from remaining target scope.
 
 ## Product Goal
 
-The manager portal is the existing React interface at `/management`. Restaurant managers should operate day-to-day workflows through a Persian, RTL, responsive interface. Django Admin remains available for technical support and Superuser-level operations.
+The manager portal is the React interface at `/management`. Restaurant managers use a Persian, RTL, responsive interface for supported day-to-day operations. Django Admin remains available for technical support, superuser-level operations, and domain configuration not yet exposed by the Management APIs.
 
-## Target Navigation Scope
+## Navigation and page status
 
-| Frontend path | Page | Responsibility |
+| Frontend path | Page | Current status and responsibility |
 |---|---|---|
-| `/management/login` | Manager sign-in | Mobile number and OTP using the existing service |
-| `/management` | Dashboard | Operational counts and restaurant state |
-| `/management/catalog` | Catalog management | Categories, foods, images, prices, ingredients, and add-ons |
-| `/management/tables` | Table management | Create/edit tables, activation, access codes, and QR |
-| `/management/staff` | Staff management | View and manage `KITCHEN` and `SERVICE` accounts only |
-| `/management/orders` | Order management | Search, filter, and inspect orders and details; read-only in the first version |
-| `/management/settings` | Restaurant settings | Public profile, operating hours, timezone, and order intake |
+| `/management/login` | Manager sign-in | Implemented; existing OTP flow and staff-profile check |
+| `/management` | Dashboard | Implemented; read-only operational counts and restaurant state |
+| `/management/catalog` | Catalog management | Implemented for categories and menu items; ingredient/add-on administration not fully exposed here |
+| `/management/tables` | Table management | Implemented; table CRUD scope, activation, access-code reset, QR create/rotate/revoke, global QR revocation |
+| `/management/staff` | Staff management | Implemented for `KITCHEN` and `SERVICE` accounts only |
+| `/management/orders` | Order management | Placeholder; manager order-search API is not registered |
+| `/management/settings` | Restaurant settings | Implemented; edit brand profile, images, contact details, operating hours, timezone, and order-intake state |
 
-Target frontend structure:
-
-```text
-frontend/src/features/management/
-├── layouts/
-│   └── ManagementLayout.jsx
-├── pages/
-│   ├── ManagementLoginPage.jsx
-│   ├── DashboardPage.jsx
-│   ├── CatalogPage.jsx
-│   ├── TablesPage.jsx
-│   ├── StaffPage.jsx
-│   ├── OrdersPage.jsx
-│   └── SettingsPage.jsx
-├── components/
-├── services/
-├── hooks/
-└── styles/
-```
-
-This is the proposed structure; the current repository does not yet contain all these files. The login page must sit outside the operational layout and main navigation. After role verification, the user enters the Management Layout.
+The implemented frontend page modules include `ManagementCatalogPage.jsx`, `ManagementStaffPage.jsx`, `ManagementTablesPage.jsx`, and `ManagementSettingsPage.jsx` under `frontend/src/features/management/pages/`, with corresponding service modules and layouts. Dashboard and login components are also part of the feature. Orders remains the currently scoped placeholder page.
 
 ## Sign-in and Access Control
 
 1. The manager account must be provisioned in advance by a Superuser or trusted provisioning process, be active, and have `staff_role=MANAGER`.
-2. The manager enters the existing OTP flow at `/management/login`; reuse `requestOtp` and `verifyOtp`.
-3. After receiving an Access JWT, the frontend reads the existing `GET /api/v1/customer-auth/staff/me/` profile.
-4. Only `staff_role === 'MANAGER'` may enter the Management Layout. `CUSTOMER`, `KITCHEN`, `SERVICE`, and inactive accounts are rejected. OTP verification alone does not create manager privileges; an unknown phone that becomes a CUSTOMER through the OTP flow is also denied access.
+2. The manager enters the existing OTP flow at `/management/login`; the existing OTP request/verify services are reused.
+3. After receiving an Access JWT, the frontend reads `GET /api/v1/customer-auth/staff/me/`.
+4. Only `staff_role === 'MANAGER'` may enter the Management Layout. `CUSTOMER`, `KITCHEN`, `SERVICE`, and inactive accounts are rejected. OTP verification alone does not create manager privileges.
 5. On reload, the profile is recovered through the existing Refresh Cookie mechanism.
-6. Every management API request, including read-only requests, must enforce `MANAGER` authorization on the backend; hiding a Sidebar item or using a Route Guard is not a security boundary.
+6. Every management API request, including read-only requests, enforces `MANAGER` authorization on the backend through `IsManager`; a frontend route guard is not a security boundary.
 7. `MANAGER` does not mean `is_staff` or `is_superuser`.
 
 ## Pages and Backend Ownership
 
-| Page | Target API namespace | Owning Domain | First-version scope |
+| Page | Runtime API | Owning Domain | Implemented scope |
 |---|---|---|---|
-| Dashboard | `/api/v1/management/dashboard/` | `management` | Read-only aggregation |
-| Catalog | `/api/v1/management/catalog/` | `catalog` | CRUD for categories, foods, ingredients, add-ons, and associations |
-| Tables | `/api/v1/management/tables/` | `tables` | Create/edit, activation, access codes, and QR |
-| Staff | `/api/v1/management/staff/` | `identity` | `KITCHEN` and `SERVICE` accounts only |
-| Orders | `/api/v1/management/orders/` | `orders` | Search and review; no status mutation |
-| Settings | `/api/v1/management/settings/` | `restaurant_settings` | Profile, operating hours, timezone, and order intake |
+| Dashboard | `GET /api/v1/management/dashboard/` | `management` | Read-only aggregation |
+| Catalog | `/api/v1/management/catalog/categories/` and `/items/` | `catalog` | Category and menu-item list/create/detail/partial update; advanced ingredient/add-on management remains in Django Admin |
+| Tables | `/api/v1/management/tables/` | `tables` | Table list/create/detail/update, activation, access-code reset, QR issuance, rotation and revocation |
+| Staff | `/api/v1/management/staff/` | `identity` | `KITCHEN` and `SERVICE` account list/create/detail/update |
+| Settings | `GET, PATCH /api/v1/management/settings/` | `restaurant_settings` | Read/update the singleton settings record; multipart image upload and clear flags |
+| Orders | No manager endpoint registered | `orders` | Future search/review page; not available yet |
 
-The API namespace is unified; this does not move all Views and Models into the `management` app. Exact CRUD paths and Request/Response contracts are finalized with each Domain implementation.
+The API namespace is unified; this does not move all Views and Models into the `management` app. Only the dashboard view belongs to `management`; catalog, tables, staff, and restaurant-settings logic remain in their owning Domains and are composed by `management/urls.py`.
+
+### Restaurant Settings
+
+The `/management/settings` page uses an API owned by the `restaurant_settings` domain. A manager can edit the brand profile, logo, hero/about images, contact details, address, map link, operating hours, timezone, and order-intake switch. The backend validates the IANA timezone and requires `opening_time < closing_time`; overnight schedules are not supported in the MVP. `currently_accepting_orders` is read-only. Checkout accepts new orders only when `orders_enabled` is true and the current restaurant-local time is within the configured operating window.
+
+Images are uploaded through `multipart/form-data`; image URLs are read-only response fields. To remove an image, send the matching `clear_logo`, `clear_hero_image`, or `clear_about_image` flag as true. The existing public restaurant-info API remains read-only and public-only.
 
 ## Staff Management Scope
 
 - An operational manager can view and manage only accounts with the `KITCHEN` or `SERVICE` role. The manager may create, edit, or deactivate these accounts.
-- `CUSTOMER` and `MANAGER` accounts are not listed, and Staff endpoints must not allow them to be read or changed through this workflow.
-- The only assignable roles on this page are `KITCHEN` and `SERVICE`. Promoting an account to `MANAGER`, changing the current manager's role, editing the manager's own account, or granting `is_staff`, `is_superuser`, or Django permissions is forbidden.
-- These constraints must be enforced by the backend; limiting form options alone is insufficient.
+- `CUSTOMER` and `MANAGER` accounts are not listed, and Staff endpoints do not allow them to be read or changed through this workflow.
+- The only assignable roles are `KITCHEN` and `SERVICE`. Promoting an account to `MANAGER`, changing the current manager's role, editing the manager's own account, or granting `is_staff`, `is_superuser`, or Django permissions is forbidden.
+- The backend checks phone uniqueness across all `identity.User` records. An existing number returns `409 Conflict`; customer accounts are never converted into staff.
+- Staff must be provisioned before their first OTP request. The provisioned account starts with `phone_verified_at=null` and completes phone verification through the existing OTP flow.
+- Role and active-state changes increment the user's token version, invalidating previously issued sessions. Staff are deactivated rather than physically deleted.
 
 ## Table, Access-Code, and QR Security
 
-- A table access code is displayed in raw form only once, when created or reset. The backend stores only its hash and cannot retrieve the previous raw value.
-- A QR token is stored as a digest. The raw token or an image containing it is exposed to the authorized manager only as the result of the create/rotate operation.
-- QR rotation must invalidate the previous token. Raw tokens, raw access codes, and login-capable data must not be recorded in logs, error messages, or subsequent responses.
-- Table deactivation goes through the `tables` Domain so active sessions are revoked according to the existing behavior.
-- Resetting an access code, rotating QR, and activating/deactivating a table require explicit user confirmation. Deactivation, rather than physical deletion, is the normal table-retirement workflow.
+- A table access code is shown in raw form only once, when a table is created or its access code is reset. The backend stores only its hash.
+- A QR token is generated with `secrets.token_urlsafe(32)`. The database stores its SHA-256 digest and expiry timestamp, not the raw token. The QR URL/image is returned only by table creation or QR rotation.
+- Default QR lifetime is 30 days, configured by `TABLE_QR_TOKEN_TTL_SECONDS` (2592000 seconds; must be positive). The lifetime is independent of `TABLE_SESSION_TTL_SECONDS` (4 hours by default).
+- QR resolution checks the digest and expiry on the server and rejects expired/revoked tokens. It also rejects a QR for a deactivated table.
+- Changing the environment TTL affects newly issued/rotated tokens only. Migration `tables.0002_restauranttable_qr_token_expires_at` assigns an expiry to previously issued QR tokens when it runs; later environment changes do not rewrite stored expiry values.
+- QR rotation invalidates the previous QR immediately. Single-table and global QR revocation clear the QR digest and expiry but do not revoke existing TableSession records. Deactivating a table is a separate action that also revokes its active sessions.
+- The global revoke endpoint reports how many stored QR tokens it revoked and does not issue replacements. Printed QR codes must be replaced after rotation or global revocation.
+- Raw QR tokens, QR URLs, raw access codes, and login-capable data must not be recorded in logs, error messages, or later list/detail responses.
 
-## Order Review Policy
+## Order Review Policy — future scope
 
-The Orders page is read-only in the first version. A manager can search and filter orders and inspect items, price snapshots, payment state, and available activity history. The manager cannot change order status, confirm delivery, or perform Cancellation/Refund operations from this page. State transitions continue through the operational Kitchen and Service APIs in the `orders` Domain.
+The Orders page is not implemented. When implemented, the intended first version is read-only: search/filter and inspect items, price snapshots, payment state, and available activity history. It must not change order status, confirm delivery, or perform Cancellation/Refund operations. State transitions continue through operational Kitchen and Service APIs in the `orders` Domain.
 
-## Initial Dashboard Content
+## Dashboard Content
 
 - `today_order_count`: orders created on the current restaurant-local date, based on `created_at` and the restaurant timezone; pending-payment orders are included.
 - `pending_payment_count`: orders whose status is `PENDING_PAYMENT` when the response is generated.
@@ -91,30 +82,33 @@ The Orders page is read-only in the first version. A manager can search and filt
 - Available menu items (`is_available=True` and an active Category) and active tables (`is_active=True`).
 - Order-intake state, opening/closing times, and timezone from restaurant settings.
 
-Current-state counters are snapshots at response-generation time. The first version will not show an amount labelled “revenue.” Until Refund and financial reconciliation rules are defined, order counts and Payment state must not be presented as confirmed revenue.
+Current-state counters are snapshots at response-generation time. The dashboard does not show an amount labelled “revenue.” Until Refund and financial reconciliation rules are defined, order counts and Payment state must not be presented as confirmed revenue.
 
 ## UX and Interface Principles
 
 - Persian is the default language and the overall direction is RTL; technical values such as identifiers and phone numbers use LTR direction.
 - Desktop uses a persistent Sidebar or Navigation with central content; mobile uses collapsible navigation and single-column forms.
 - Create/edit forms expose field errors, server errors, loading state, and successful completion.
-- Resetting an access code, rotating QR, and deactivating a table are sensitive operations and require explicit confirmation and a clear result message.
-- Tables use server-side search, filtering, and pagination; large collections must not be loaded entirely into browser memory.
+- Resetting an access code, rotating/revoking QR, globally revoking QR, and deactivating a table are sensitive operations and require explicit confirmation and a clear result message.
+- Tables and staff lists use server-side search, filtering, and pagination; large collections must not be loaded entirely into browser memory.
 - Forms provide associated labels, predictable focus order, and screen-reader-friendly status messages.
 - Reuse shared frontend design tokens instead of copying independent CSS/color systems into each page.
 
-## Out of Scope for the First Version
+## Remaining Scope
 
-- Accounting, net profit, and formal revenue reporting;
-- Inventory and ingredient stock management;
-- Multi-branch support;
-- Creating or promoting another Manager from an operational Manager account;
-- Viewing or managing CUSTOMER accounts from the Staff page;
-- Changing order status or confirming delivery from the Orders page;
-- Granting Django `is_staff`, `is_superuser`, or Django permissions through the staff UI.
+- The Management Orders page and its manager order-search API;
+- broader catalog write workflows for ingredients, add-ons, and their associations in the React manager UI;
+- accounting, net profit, and formal revenue reporting;
+- inventory and ingredient stock management;
+- multi-branch support;
+- creating or promoting another Manager from an operational Manager account;
+- viewing or managing CUSTOMER accounts from the Staff page;
+- changing order status or confirming delivery from a future Orders page;
+- granting Django `is_staff`, `is_superuser`, or Django permissions through the staff UI.
 
 ## Related Documents
 
 - [Management Class Design](../05-modeling/management-class-design.en.md)
 - [Management API Outline](api-outline.en.md)
+- [Table and QR Management Runbook](../08-operations/table-qr-admin-runbook.en.md)
 - [ADR-0009](../07-decisions/0009-management-interface-and-backend-boundaries.en.md)

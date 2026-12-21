@@ -1,6 +1,6 @@
 # فهرست URLهای معتبر Frontend
 
-**مبنای بررسی:** شاخه `main`، کامیت `e885de8`
+**مبنای بررسی:** محتوای فعلی `frontend/src/app/router/router.jsx` در شاخه `feature/management-implementation`، در تاریخ ۲۲ دسامبر ۲۰۲۶
 **مرجع اصلی:** `frontend/src/app/router/router.jsx`
 **نوع مسیریابی:** React Router با `createBrowserRouter`
 
@@ -32,18 +32,20 @@
 | `/staff/orders` | `KitchenOrdersPage` | صف آشپزخانه؛ نقش‌های `KITCHEN` و `MANAGER` |
 | `/staff/service` | `ServiceOrdersPage` | مشاهده سفارش‌های آماده و ثبت تحویل؛ نقش‌های `SERVICE` و `MANAGER` |
 
-## آدرس‌های مدیریت — فعلاً Placeholder
+## آدرس‌های مدیریت
 
-این URLها در Router وجود دارند، اما پنل مدیریت کامل React نیستند و عملیات مدیریتی اصلی باید از Django Admin انجام شود.
+صفحات زیر در React Router ثبت شده‌اند. Dashboard، Catalog، Tables، Staff و Settings صفحات پیاده‌سازی‌شده‌اند؛ صفحه Orders هنوز در Router ثبت نشده است.
 
-| مسیر | رفتار فعلی |
-|---|---|
-| `/management/login` | صفحه Placeholder با راهنمای استفاده از Django Admin |
-| `/management` | صفحه Placeholder مدیریت رستوران |
-| `/management/catalog` | Placeholder مدیریت منو؛ عملیات واقعی در Django Admin |
-| `/management/tables` | Placeholder مدیریت میز و QR؛ عملیات واقعی در Django Admin |
-| `/management/staff` | Placeholder مدیریت کارکنان؛ ساخت حساب و تعیین `staff_role` در Django Admin |
-| `/management/settings` | Placeholder تنظیمات رستوران؛ تنظیمات واقعی در Django Admin |
+| مسیر | صفحه / کامپوننت | کاربرد و وضعیت |
+|---|---|---|
+| `/management/login` | `ManagerLoginPage` | ورود مدیر با سازوکار OTP کارکنان و بررسی نقش Manager |
+| `/management` | `ManagementLayout` + `ManagementDashboardPage` | داشبورد مدیریتی و نمای کلی وضعیت عملیات |
+| `/management/catalog` | `ManagementLayout` + `ManagementCatalogPage` | مدیریت دسته‌بندی‌ها و اقلام منو از طریق Management API |
+| `/management/tables` | `ManagementLayout` + `ManagementTablesPage` | مدیریت میزها، کد دسترسی، صدور/چرخش QR، مشاهده وضعیت و تاریخ انقضا، ابطال QR تکی و سراسری |
+| `/management/staff` | `ManagementLayout` + `ManagementStaffPage` | مدیریت کارکنان عملیاتی با نقش‌های `KITCHEN` و `SERVICE` |
+| `/management/settings` | `ManagementLayout` + `ManagementSettingsPage` | ویرایش اطلاعات برند، تصاویر، تماس، ساعات کاری، منطقه زمانی و وضعیت پذیرش سفارش از طریق Management API |
+
+**مرزهای مدیریت:** APIهای پنل زیر پیشوند `/api/v1/management/` قرار دارند. مدیریت میزها و QR در `/api/v1/management/tables/` پیاده‌سازی شده است. جزئیات Endpointها در `docs/06-system-design/api-outline.fa.md` و `docs/06-system-design/api-outline.en.md` ثبت شده‌اند. عملیات واقعی مدیریت میز و QR دیگر صرفاً به Django Admin محدود نیست.
 
 ## سایر رفتارهای مسیریابی
 
@@ -54,11 +56,10 @@
 ## URL پایه و دسترسی در Docker
 
 - URLهای Frontend روی همان Host و Port سرویس Frontend باز می‌شوند.
-- پورت پیش‌فرض Docker Compose برابر `8080` است و با `APP_PORT` در `.env.docker` تغییر می‌کند.
-- نمونه محلی با پورت سفارشی `8082`: `http://localhost:8082/`؛ نمونه پیش‌فرض: `http://localhost:8080/`.
+- پورت میزبان از طریق تنظیمات Docker Compose و `.env.docker` تعیین می‌شود؛ نمونه محلی بررسی‌شده در این پروژه از `8082` استفاده می‌کند: `http://localhost:8082/`.
 - Nginx مسیرهای `/api/` و `/admin/` را به Django می‌فرستد و برای سایر مسیرها `index.html` را برمی‌گرداند تا لینک مستقیم و Refresh صفحات React کار کند.
 - Django Admin در مسیر `/admin/` و در همان Host/Port فرانت‌اند قابل دسترسی است؛ این صفحه بخشی از React Router نیست.
-- برای QR قابل استفاده با گوشی، `FRONTEND_BASE_URL` باید آدرس LAN قابل دسترسی از گوشی باشد؛ `localhost` روی گوشی به خود گوشی اشاره می‌کند.
+- برای QR قابل استفاده با گوشی، `FRONTEND_BASE_URL` باید آدرس LAN یا دامنه‌ای باشد که گوشی بتواند به آن دسترسی داشته باشد؛ `localhost` روی گوشی به خود گوشی اشاره می‌کند.
 
 ## فایل‌های مرجع پیاده‌سازی
 
@@ -67,3 +68,5 @@
 - تنظیم API base در سرویس‌ها: `import.meta.env.VITE_API_BASE_URL` با مقدار پیش‌فرض `/api/v1`
 - Nginx و SPA fallback: `frontend/nginx.conf`
 - URLهای Backend: `backend/VALID_URLS.md`
+- طراحی پنل مدیریت: `docs/06-system-design/management-panel-design.fa.md` و `docs/06-system-design/management-panel-design.en.md`
+- قرارداد API مدیریت: `docs/06-system-design/api-outline.fa.md` و `docs/06-system-design/api-outline.en.md`

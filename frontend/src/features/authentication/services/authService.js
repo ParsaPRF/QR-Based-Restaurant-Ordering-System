@@ -131,18 +131,17 @@ export async function ensureAccessToken() {
   return accessToken || refreshAccessToken()
 }
 
-export async function getStaffProfile() {
+export async function authenticatedFetch(path, options = {}) {
   let token = await ensureAccessToken()
 
-  const send = currentToken => fetch(
-    `${API_BASE_URL}/customer-auth/staff/me/`,
-    {
-      headers: {
-        Accept: 'application/json',
-        Authorization: `Bearer ${currentToken}`,
-      },
+  const send = currentToken => fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers: {
+      Accept: 'application/json',
+      ...options.headers,
+      Authorization: `Bearer ${currentToken}`,
     },
-  )
+  })
 
   let response = await send(token)
 
@@ -151,6 +150,11 @@ export async function getStaffProfile() {
     response = await send(token)
   }
 
+  return response
+}
+
+export async function getStaffProfile() {
+  const response = await authenticatedFetch('/customer-auth/staff/me/')
   const data = await response.json().catch(() => ({}))
 
   if (!response.ok) {

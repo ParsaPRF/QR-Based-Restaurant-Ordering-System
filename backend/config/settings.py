@@ -80,6 +80,7 @@ INSTALLED_APPS = [
     "apps.restaurant_settings.apps.RestaurantSettingsConfig",
     "apps.orders.apps.OrdersConfig",
     "apps.payments.apps.PaymentsConfig",
+    "apps.management.apps.ManagementConfig",
 
 ]
 
@@ -351,6 +352,15 @@ SIMPLE_JWT = {
 TABLE_SESSION_TTL_SECONDS = int(
     os.getenv("TABLE_SESSION_TTL_SECONDS", "14400")
 )
+
+# QR token lifetime is independent from a table session lifetime.
+# Default: 30 days. Set TABLE_QR_TOKEN_TTL_SECONDS in the runtime environment
+# to override this value for the deployment.
+TABLE_QR_TOKEN_TTL_SECONDS = int(
+    os.getenv("TABLE_QR_TOKEN_TTL_SECONDS", "2592000")
+)
+if TABLE_QR_TOKEN_TTL_SECONDS <= 0:
+    raise ValueError("TABLE_QR_TOKEN_TTL_SECONDS must be greater than zero.")
 
 TABLE_ACCESS_MAX_ATTEMPTS = int(
     os.getenv("TABLE_ACCESS_MAX_ATTEMPTS", "5")
