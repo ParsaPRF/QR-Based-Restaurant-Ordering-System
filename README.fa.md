@@ -2,7 +2,7 @@
 
 سامانه وب سفارش‌گیری رستوران با منوی عمومی، نمایش مواد اولیه غذا، شناسایی میز از طریق QR یا ورود دستی، احراز OTP مشتری، سبد خرید، پرداخت آنلاین، صف آشپزخانه و گردش تحویل Service.
 
-> **وضعیت پروژه در ۲۰ دسامبر ۲۰۲۶:** جریان اصلی MVP شامل منوی عمومی و جزئیات مواد اولیه، Checkout، Verify زرین‌پال، پیگیری سفارش، آماده‌سازی Kitchen و تأیید تحویل توسط Service/Manager پیاده‌سازی شده است. نقش‌های عملیاتی `CUSTOMER`، `KITCHEN`، `SERVICE` و `MANAGER` در Backend enforce می‌شوند. OpenAPI، Swagger UI و ReDoc فقط با `DJANGO_DEBUG=True` در دسترس‌اند. درخواست لغو/Refund، انقضای خودکار سفارش پرداخت‌نشده، پنل کامل مدیریت React و آزمون واقعی پرداخت با حساب Sandbox هنوز تکمیل نشده‌اند. این نسخه برای توسعه و Demo محلی مناسب است، اما Production-ready نیست.
+> **وضعیت پروژه در ۲۱ دسامبر ۲۰۲۶:** جریان اصلی MVP و بخشی از پنل مدیر روی شاخه `feature/management-implementation` پیاده‌سازی شده‌اند: ورود مدیر، Dashboard، مدیریت دسته/غذا، کارکنان و میزها. QR به‌صورت پیش‌فرض ۳۰ روز اعتبار دارد و امکان Rotate و ابطال تکی/سراسری آن وجود دارد. صفحه‌های Orders و Settings پنل مدیریت هنوز Placeholder هستند. Full Backend Suite با ۲۴۶ تست موفق، Frontend Lint/Build و Build/اجرای Docker بررسی شده‌اند؛ اسکن دوربین گوشی و چاپ فیزیکی QR همچنان به آزمون دستگاه واقعی نیاز دارند. لغو/Refund و انقضای خودکار سفارش پرداخت‌نشده پیاده‌سازی نشده‌اند. این نسخه برای توسعه و Demo محلی مناسب است، اما Production-ready نیست.
 
 [English README](README.md)
 
@@ -24,12 +24,20 @@
 ### عملیات رستوران
 - مدیریت Category، MenuItem، Addon و قیمت رابطه MenuItemAddon در Django Admin.
 - بارگذاری تصویر غذا از طریق پنل مدیریت.
-- مدیریت میز، کد دسترسی و تولید/چرخش QR قابل دانلود.
+- مدیریت میز از پنل React، کد دسترسی، QR قابل دانلود/چاپ، انقضای پیش‌فرض ۳۰روزه، Rotate و ابطال QR تکی/سراسری؛ ابطال QR نشست فعال را لغو نمی‌کند.
 - تنظیم یک بازه ساعت کاری مشترک، منطقه زمانی و فعال/غیرفعال‌کردن پذیرش سفارش.
 - مشاهده سفارش‌های پرداخت‌شده در صف آشپزخانه.
 - تغییر وضعیت هر OrderItem از `QUEUED` به `IN_PREPARATION` و سپس `READY` توسط Kitchen/Manager.
 - نمایش سفارش‌های READY در صف Service.
 - ثبت تحویل واقعی و تغییر Order به `COMPLETED` فقط توسط `SERVICE` یا `MANAGER` پس از آماده‌شدن همه آیتم‌ها؛ زمان، کاربر و رویداد تحویل ذخیره می‌شوند.
+
+### پنل مدیریت
+- ورود مدیر با OTP و کنترل نقش `MANAGER` در Frontend و Backend.
+- Dashboard عملیاتی بدون نمایش درآمد.
+- مدیریت دسته‌بندی و غذاهای منو؛ مدیریت پیشرفته مواد اولیه و افزودنی‌ها همچنان در Django Admin انجام می‌شود.
+- مدیریت کارکنان فقط برای نقش‌های `KITCHEN` و `SERVICE`.
+- مدیریت میز، فعال/غیرفعال‌سازی، بازنشانی کد دسترسی، ساخت/Rotate/ابطال QR و ابطال سراسری.
+- صفحه‌های `/management/orders` و `/management/settings` هنوز Placeholder هستند.
 
 ### پرداخت و امنیت
 - آداپتور زرین‌پال با پشتیبانی تنظیمات Sandbox و Production.
@@ -118,9 +126,14 @@ docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend 
 | API | `http://localhost:8080/api/v1/` |
 | صف آشپزخانه | `http://localhost:8080/staff/orders` |
 | ورود کارکنان | `http://localhost:8080/staff/login` |
+| ورود مدیر | `http://localhost:8080/management/login` |
+| Dashboard مدیر | `http://localhost:8080/management` |
+| مدیریت Catalog | `http://localhost:8080/management/catalog` |
+| مدیریت میزها | `http://localhost:8080/management/tables` |
+| مدیریت کارکنان | `http://localhost:8080/management/staff` |
 | PostgreSQL از Host | `127.0.0.1:5434` |
 
-برای اسکن QR با گوشی، `FRONTEND_BASE_URL` باید یک آدرس LAN یا عمومی قابل دسترسی از گوشی باشد؛ `localhost` گوشی به کامپیوتر رستوران اشاره نمی‌کند.
+در محیط فعلی این شاخه پورت Frontend برابر `8082` بود؛ در آدرس‌های بالا پورت واقعی `APP_PORT` را قرار بده. برای اسکن QR با گوشی، `FRONTEND_BASE_URL` باید یک آدرس LAN یا عمومی قابل دسترسی از گوشی باشد؛ `localhost` گوشی به کامپیوتر رستوران اشاره نمی‌کند. TTL پیش‌فرض QR برابر ۳۰ روز است و با `TABLE_QR_TOKEN_TTL_SECONDS` تنظیم می‌شود.
 
 ### ۶. مشاهده OTP در Demo
 
@@ -166,7 +179,7 @@ infra/docker/  Docker Compose
 - دسترسی عملیاتی کارکنان بر اساس `staff_role` و Permissionهای سمت سرور کنترل می‌شود؛ `is_staff` فقط دسترسی به Django Admin را کنترل می‌کند.
 - انقضای خودکار و پاک‌سازی Orderهای `PENDING_PAYMENT` پیاده‌سازی نشده است.
 - ساعات کاری عبوری از نیمه‌شب پشتیبانی نمی‌شود.
-- پنل React مدیریت هنوز Placeholder است؛ مدیریت از Django Admin انجام می‌شود.
+- پنل React مدیریت برای Dashboard، Catalog، Tables و Staff پیاده‌سازی شده است؛ صفحه‌های Orders و Settings هنوز Placeholder هستند. مدیریت پیشرفته مواد اولیه و افزودنی‌ها در Django Admin باقی مانده است.
 - ارسال OTP واقعی به Kavenegar به Credential و Template معتبر و آزمون محیط مقصد نیاز دارد؛ Demo پیش‌فرض Console است.
 - HTTPS، Cookie امن، مانیتورینگ، Backup/Restore، سیاست نگهداری داده و Deployment Production هنوز نیازمند طراحی و آزمون مستقل‌اند.
 
@@ -175,7 +188,7 @@ infra/docker/  Docker Compose
 - [فهرست مستندات](docs/README.fa.md)
 - [وضعیت پیاده‌سازی قابلیت‌ها](docs/02-requirements/implementation-status.fa.md)
 - [راهنمای Demo با Docker](docs/08-operations/docker-demo-runbook.fa.md)
-- [راهنمای QR میز](docs/08-operations/table-qr-admin-runbook.fa.md)
+- [راهنمای مدیریت میز و QR](docs/08-operations/table-qr-admin-runbook.fa.md)
 - [راهنمای Git](docs/08-operations/git-workflow.fa.md)
 - [طرح API و مرجع OpenAPI](docs/06-system-design/api-outline.fa.md)
 - [طراحی پنل مدیریت](docs/06-system-design/management-panel-design.fa.md)

@@ -1,6 +1,7 @@
 import hashlib
 import secrets
 import uuid
+from datetime import timedelta
 
 
 from django.conf import settings
@@ -33,6 +34,11 @@ class RestaurantTable(models.Model):
         blank=True,
     )
 
+    qr_token_expires_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
     access_code_hash = models.CharField(
         max_length=128,
         blank=True,
@@ -56,20 +62,51 @@ class RestaurantTable(models.Model):
     def __str__(self):
         return f"Table {self.table_number}"
 
+    @property
+    def has_valid_qr_token(self):
+        return bool(
+            self.qr_token_digest
+            and self.qr_token_expires_at
+            and self.qr_token_expires_at > timezone.now()
+        )
+
     def rotate_qr_token(self):
         if not self.pk:
             raise ValueError("Save the table before generating its QR token.")
 
         raw_token = secrets.token_urlsafe(32)
 
-        # Only the digest is stored; the raw token is returned once.
+        # Only the digest and its expiry are stored; the raw token is returned once.
         self.qr_token_digest = digest_token(raw_token)
-        self.save(update_fields=["qr_token_digest", "updated_at"])
+        self.qr_token_expires_at = timezone.now() + timedelta(
+            seconds=settings.TABLE_QR_TOKEN_TTL_SECONDS
+        )
+        self.save(
+            update_fields=[
+                "qr_token_digest",
+                "qr_token_expires_at",
+                "updated_at",
+            ]
+        )
 
         return raw_token
 
+    def revoke_qr_token(self):
+        if self.qr_token_digest is None and self.qr_token_expires_at is None:
+            return
+
+        self.qr_token_digest = None
+        self.qr_token_expires_at = None
+        self.save(
+            update_fields=[
+                "qr_token_digest",
+                "qr_token_expires_at",
+                "updated_at",
+            ]
+        )
+
     def matches_qr_token(self, token):
-        if not self.qr_token_digest:
+        if not isinstance(token, str) or not self.has_valid_qr_token:
             return False
 
         return secrets.compare_digest(

@@ -1,8 +1,8 @@
 # QR-Based Restaurant Ordering System
 
-A full-stack QR-based restaurant ordering system built with React/Vite, Django REST Framework, PostgreSQL and Redis. Customers browse the public menu, identify their table by QR code or table credentials, authenticate with OTP, place orders and pay online. Kitchen and Service staff use role-based operational workflows. A manager-only Management dashboard is implemented; catalog, table, staff and settings screens in the React Management area are still being developed.
+A full-stack QR-based restaurant ordering system built with React/Vite, Django REST Framework, PostgreSQL and Redis. Customers browse the public menu, identify their table by QR code or table credentials, authenticate with OTP, place orders and pay online. Kitchen and Service staff use role-based operational workflows. The manager-only React portal currently includes the dashboard, catalog, table, and staff workflows; Orders and Settings pages remain in development.
 
-> **Project status:** The MVP and local Docker Compose demo are implemented. The Management dashboard API and initial UI are implemented and validated at code/build level; the live manager OTP-to-dashboard flow still requires final manual verification. ZarinPal Sandbox integration is available with valid Sandbox credentials. This project is for local development and demonstration and is **not production-ready**.
+> **Project status (2026-12-21):** The MVP and local Docker Compose demo are implemented. On `feature/management-implementation`, the Manager login/dashboard, category and menu-item management, staff provisioning, and table/QR administration are implemented. QR tokens expire after 30 days by default and can be rotated or revoked per table or globally. The Orders and Settings pages remain placeholders. The current branch passed 246 Django tests, frontend lint/build, OpenAPI validation with one non-blocking enum naming warning, and Docker image/runtime checks. The local table page and QR expiry display were smoke-checked; phone-camera scanning and physical printing remain external/manual checks. This project is for local development and demonstration and is **not production-ready**.
 
 ---
 
@@ -24,17 +24,19 @@ A full-stack QR-based restaurant ordering system built with React/Vite, Django R
 
 ## Current implementation status
 
-The repository contains a working MVP and a local Docker Compose environment. The Management feature is being implemented on the `feature/management-implementation` branch; the status below distinguishes code that has been implemented and checked from end-to-end flows that still need confirmation.
+The repository contains a working MVP and a local Docker Compose environment. The status below describes the `feature/management-implementation` branch snapshot validated on 2026-12-21; remaining manual/provider checks are called out separately.
 
 | Area | Current status | Notes |
 |---|---|---|
 | Customer ordering | Implemented | Public menu, table identification, OTP authentication, cart, checkout, order history and order tracking. |
-| Payments | Implemented for Sandbox testing | ZarinPal Sandbox integration; valid provider credentials are required for a successful payment. |
+| Payments | Implemented in code; real Sandbox transaction pending | ZarinPal integration; valid provider credentials and an external Sandbox transaction are required for live verification. |
 | Kitchen and Service workflows | Implemented | Role-scoped order queues and operational actions. |
-| Management authentication | Implemented; live OTP flow needs final verification | Dedicated `/management/login` route reuses the existing OTP and staff-profile endpoints. |
-| Management dashboard API | Implemented and validated | `GET /api/v1/management/dashboard/`; accessible only to an active `MANAGER`. |
-| Management dashboard UI | Implemented; end-to-end data display needs final verification | Persian, RTL dashboard for order counts, menu/table counts, order intake and business hours. No revenue metric is exposed. |
-| Management catalog, tables, staff and settings pages | Not implemented yet | These React routes are still placeholders. Existing domain administration remains available through Django Admin where supported. |
+| Management authentication | Implemented | `/management/login` reuses OTP and staff-profile endpoints; manager-only access is enforced in the backend. |
+| Management dashboard API/UI | Implemented and validated | `GET /api/v1/management/dashboard/`; active `MANAGER` only; no revenue metric. |
+| Management catalog | Implemented with scoped coverage | Category and menu-item management UI/API; advanced ingredient/add-on administration remains in Django Admin. |
+| Management staff | Implemented and tested | Manager can provision and manage `KITCHEN`/`SERVICE` staff only. |
+| Management tables and QR | Implemented and tested | Table UI/API, access-code reset, activation, QR download/print, 30-day default QR expiry, rotate, single revoke and global revoke. |
+| Management Orders and Settings | Not implemented yet | These React routes remain placeholders and their manager APIs are not registered. |
 | Production deployment | Not ready | The current Compose configuration is for local development/demo, not direct public deployment. |
 
 Recent validation on the management implementation branch: 190 Django tests passed; frontend ESLint and Vite production build passed; Docker image checks, Django system check, migration check and OpenAPI validation passed. Live manager OTP login and the authenticated dashboard request remain part of the manual integration checklist.
@@ -111,7 +113,7 @@ To refresh this section, run `git fetch --all --prune` and then `python scripts/
 - Ready-order handover workflow for `SERVICE` staff.
 - Manager-only dashboard with business-day order counts, current workflow counts, active menu-item/table counts, order-intake state and operating hours.
 - Dedicated manager OTP login and a role-protected `/management` route.
-- The Management catalog, tables, staff and settings screens are planned but remain placeholders. Use Django Admin for the domain administration currently supported there.
+- The Manager portal currently supports dashboard, category/menu-item catalog operations, staff provisioning, and table/QR administration. Orders and Settings remain placeholders; advanced ingredient/add-on setup is still handled through Django Admin.
 
 ### Payment and security
 
@@ -232,7 +234,7 @@ Create a Django superuser:
 docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py createsuperuser
 ```
 
-Use this account for Django Admin. Operational roles are stored in `staff_role` and are separate from Django's `is_staff` and `is_superuser` flags. A manager account must be provisioned as an active user with `staff_role=MANAGER` by a trusted administrator. Customer OTP verification alone does not grant manager access. Until the Management staff-provisioning screen/API is implemented, use the established trusted administration process for staff accounts.
+Use this account for Django Admin. Operational roles are stored in `staff_role` and are separate from Django's `is_staff` and `is_superuser` flags. A manager account must be provisioned as an active user with `staff_role=MANAGER` by a trusted administrator. Customer OTP verification alone does not grant manager access. Use the Management Staff page/API to provision `KITCHEN` and `SERVICE` accounts. A `MANAGER` account must still be provisioned by a Superuser or another trusted process; the Staff page cannot create or promote Managers.
 
 ### 6. Open the application
 
@@ -243,6 +245,9 @@ The example environment defaults to `APP_PORT=8080`. Use the port configured in 
 | Customer frontend | [http://localhost:8080](http://localhost:8080) |
 | Manager login | [http://localhost:8080/management/login](http://localhost:8080/management/login) |
 | Management dashboard | [http://localhost:8080/management](http://localhost:8080/management) |
+| Management catalog | `http://localhost:8080/management/catalog` |
+| Management tables | `http://localhost:8080/management/tables` |
+| Management staff | `http://localhost:8080/management/staff` |
 | Staff login | [http://localhost:8080/staff/login](http://localhost:8080/staff/login) |
 | Kitchen orders | `http://localhost:8080/staff/orders` |
 | Service handover queue | `http://localhost:8080/staff/service` |
@@ -287,6 +292,7 @@ The most relevant variables in `.env.docker` are:
 | `SMS_PROVIDER` | OTP delivery provider | `console` |
 | `ZARINPAL_SANDBOX` | Enables ZarinPal Sandbox mode | `True` |
 | `ZARINPAL_MERCHANT_ID` | Sandbox merchant identifier | Your Sandbox merchant ID |
+| `TABLE_QR_TOKEN_TTL_SECONDS` | Lifetime of newly issued/rotated table QR tokens | `2592000` (30 days) |
 | `REDIS_URL` | Redis connection used by the Backend | `redis://redis:6379/0` |
 
 The full list of settings and defaults is available in [`.env.docker.example`](.env.docker.example). The actual `.env.docker` file is local configuration and must remain untracked.
@@ -376,7 +382,7 @@ npm run lint
 npm run build
 ```
 
-Latest recorded validation on the Management implementation branch: **190 Django tests passed**, frontend ESLint passed with no errors, and `vite build` completed successfully. Docker image checks also confirmed the required Python packages, Django system check, migration check and Management OpenAPI route. These results should be rerun after subsequent code changes.
+Latest recorded validation on `feature/management-implementation` (2026-12-21): **246 Django tests passed**; the 23 table-management tests and 77 Tables/Management tests also passed as overlapping targeted suites. `makemigrations --check --dry-run` reported no changes; Migration `tables.0002_restauranttable_qr_token_expires_at` was applied. OpenAPI validation reported **0 errors and 1 non-blocking `staff_role` enum naming warning**. Frontend ESLint and Vite build passed (2356 modules; one existing non-blocking `INEFFECTIVE_DYNAMIC_IMPORT` warning for `tableService.js`). Backend/Frontend Docker images built; Backend was Healthy and Frontend Started after recreation. The manager tables page, table list, QR result, and expiry display were smoke-checked; camera scanning and physical printing were not performed. Rerun these checks after subsequent code changes.
 
 ## Project Structure
 
@@ -421,7 +427,7 @@ The documentation is organized as a reading path: understand the product first, 
 ### Runtime URL references
 
 - [Backend API and Admin URLs](backend/VALID_URLS.md) — registered Django endpoints, methods, permissions and purpose.
-- [Frontend Routes](frontend/VALID_URLS.md) — customer, staff and Management routes, including the implemented manager login/dashboard and the remaining Management placeholders.
+- [Frontend Routes](frontend/VALID_URLS.md) — customer, staff and Management routes, including implemented manager login, dashboard, catalog, tables and staff pages; Orders and Settings remain placeholders.
 
 ### Interactive API documentation (development only)
 

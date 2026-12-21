@@ -15,7 +15,7 @@ The Backend uses `drf-spectacular` to generate an OpenAPI schema from the curren
 | Swagger UI | `/api/docs/` | Interactive API exploration and request testing |
 | ReDoc | `/api/redoc/` | Readable API reference |
 
-For the default Docker demo port, the browser URLs are `http://localhost:8080/api/docs/` and `http://localhost:8080/api/redoc/`. Replace `8080` with the configured `APP_PORT` if it differs. These routes are deliberately registered inside the Django `DEBUG` condition; they are not available when `DJANGO_DEBUG=False` and must not be documented as public production endpoints.
+The example Docker environment uses `APP_PORT=8080`; the local integration environment described in the current branch used `8082`. Use the actual configured `APP_PORT` in the browser URLs (for example, `http://localhost:8082/api/docs/`). These routes are deliberately registered inside the Django `DEBUG` condition; they are not available when `DJANGO_DEBUG=False` and must not be documented as public production endpoints.
 
 The generated schema complements this route outline: use it for operation-level request/response definitions, while this document remains the concise manually maintained route overview.
 
@@ -85,47 +85,68 @@ Checkout body is composed of `items` (`menu_item_id`, `quantity`, optional `addo
 
 The callback is a ZarinPal GET return route, not a generic `/webhooks/{provider}/` endpoint. A browser redirect alone is never treated as proof of payment.
 
-## Target Management API (Proposed; Not Registered at Runtime)
+## Management API — current runtime (manager-only)
 
-The following paths are the target contract for the React portal at `/management`, not currently usable endpoints. They must be registered alongside implementation of each owning Domain and this document must be updated at that time.
+The React manager portal is served under `/management`. Its API namespace is `/api/v1/management/`. Every endpoint listed below requires a Bearer access token for an active account with `staff_role=MANAGER`; the backend enforces the shared `IsManager` permission. A frontend route guard is not an authorization boundary.
 
-| Method / path family | Proposed backend owner | Purpose | Target access |
-|---|---|---|---|
-| `GET /management/dashboard/` | New `management` app | Aggregated metrics and operational state | `MANAGER` |
-| `/management/catalog/...` | `catalog/management_api/` | Categories, foods, ingredients, add-ons, and associations | `MANAGER` |
-| `/management/tables/...` | `tables/management_api/` | Tables, activation, access codes, and QR operations | `MANAGER` |
-| `/management/staff/...` | `identity/management_api/` | Operational accounts and staff roles | `MANAGER` under least-privilege constraints |
-| `/management/orders/...` | `orders/management_api/` | Order search and review | `MANAGER` |
-| `/management/settings/...` | `restaurant_settings/management_api/` | Restaurant profile and settings | `MANAGER` |
+Only the dashboard aggregation belongs to the `management` app. Catalog, table, and staff API views and write logic remain in their owning domains and are composed by `backend/apps/management/urls.py`.
 
-The full prefix for all paths is `/api/v1`. Only the dashboard belongs in the `management` app; Views, Serializers, and write logic for the other path families remain in their owning Domains. `management/urls.py` only composes them under the shared namespace.
+### Dashboard
 
-**Authentication:** Sign-in reuses the existing OTP/JWT flow and `GET /customer-auth/staff/me/`; the Manager account must be pre-provisioned and active, and the frontend accepts only `staff_role=MANAGER`. Every endpoint in this table must enforce the `MANAGER` permission on the backend.
-
-### Proposed Staff Provisioning Contract
-
-The following routes are proposed and are not registered in the current runtime. All require a Bearer JWT for an active `MANAGER` account and the shared `IsManager` permission.
-
-| Method | Proposed path | Purpose |
+| Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/v1/management/staff/` | List `KITCHEN` and `SERVICE` accounts with server-side search, filtering, and pagination |
-| POST | `/api/v1/management/staff/` | Create a new operational account for an unused phone number |
-| GET | `/api/v1/management/staff/{user_id}/` | Retrieve one permitted staff account |
-| PATCH | `/api/v1/management/staff/{user_id}/` | Update name, permitted role, or active state |
+| GET | `/api/v1/management/dashboard/` | Read-only operational dashboard counts and restaurant operating state |
 
-**POST — create-account input:** `phone_number`, `first_name`, `last_name`, and `staff_role`; `staff_role` is limited to `KITCHEN` or `SERVICE`. The backend checks uniqueness across the entire `identity.User` table. A new account is created with `is_active=true` and `phone_verified_at=null`; no password or separate credential is generated or returned. A successful response is `201 Created` and returns the new account identifier, profile fields, and unverified phone state.
+The dashboard exposes operational counts and restaurant settings; it does not report revenue.
 
-If the phone number belongs to any existing account, regardless of role, the API returns `409 Conflict` and does not convert or modify any account. In particular, a `CUSTOMER` account cannot be promoted to Staff through this API. After provisioning, the employee verifies the number through the existing OTP flow; the current service sets `phone_verified_at` on that same account, after which the Staff profile can be retrieved. Therefore, the account must be provisioned before the employee's first OTP request.
+### Catalog
 
-**GET list and detail:** The backend QuerySet must be scoped to `KITCHEN` and `SERVICE` roles before applying filters. Proposed filters are `search`, `staff_role`, and `is_active`, with pagination. `CUSTOMER`, `MANAGER`, and the current manager's own account must not be exposed. A request for an identifier outside this scope should behave as not found.
+| Method | Path | Purpose |
+|---|---|---|
+| GET, POST | `/api/v1/management/catalog/categories/` | List or create categories |
+| GET, PATCH | `/api/v1/management/catalog/categories/{id}/` | Retrieve or partially update a category |
+| GET, POST | `/api/v1/management/catalog/items/` | List or create menu items |
+| GET, PATCH | `/api/v1/management/catalog/items/{id}/` | Retrieve or partially update a menu item |
 
-**PATCH — allowed fields:** only `first_name`, `last_name`, `staff_role` with values `KITCHEN`/`SERVICE`, and Boolean `is_active`. `phone_number`, `is_staff`, `is_superuser`, and Django permissions are not mutable here. A role or `is_active` change must increment `token_version` so previously issued Access/Refresh sessions cannot be reused.
+The current Management catalog API covers categories and menu items. Ingredient and add-on domain setup and associations that are not writable through these serializers remain available through Django Admin; read-only nested data must not be interpreted as a separate write API.
 
-**Lifecycle:** This contract has no physical-delete operation; staff offboarding uses `PATCH is_active=false`. Reactivation must also increment `token_version` so old sessions do not become valid again. The phone number cannot be changed through this API; a separate phone-change and OTP-verification workflow would be required.
+### Staff provisioning and maintenance
 
-**Expected errors:** `400` for invalid input/role, `401` for missing or invalid authentication, `403` for a non-manager or inactive manager, `404` for an account outside the Staff scope, and `409` for an already registered phone number. Exact schema, pagination field names, and error text will be finalized during implementation.
+| Method | Path | Purpose |
+|---|---|---|
+| GET, POST | `/api/v1/management/staff/` | List or create `KITCHEN` and `SERVICE` staff accounts |
+| GET, PATCH | `/api/v1/management/staff/{user_id}/` | Retrieve or partially update one permitted staff account |
 
-Exact CRUD paths, HTTP methods, serializer fields, pagination, and error behavior for the other Domains must be specified during each Domain's design; unimplemented details must not be presented as runtime routes.
+The list supports server-side `search`, `staff_role`, and `is_active` filters with `page` and `page_size` pagination. The create body contains `phone_number`, `first_name`, `last_name`, and `staff_role`; the assignable roles are only `KITCHEN` and `SERVICE`. The API checks phone uniqueness across all `identity.User` records. An existing number returns `409 Conflict`; a customer account is never converted into staff.
+
+A newly provisioned staff account is active and starts with `phone_verified_at=null`. The employee then verifies the pre-provisioned number through the existing OTP flow. PATCH is limited to `first_name`, `last_name`, `staff_role` (`KITCHEN` or `SERVICE`), and `is_active`. Phone number, `is_staff`, `is_superuser`, Django permissions, manager accounts, and the current manager's own account are outside this API. Role or active-state changes revoke previously issued sessions through the user's token-version mechanism. There is no physical-delete operation.
+
+### Tables and QR lifecycle
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET, POST | `/api/v1/management/tables/` | List tables or create a table (creation also issues its initial access code and QR) |
+| GET, PATCH | `/api/v1/management/tables/{table_id}/` | Retrieve a table or update its table number |
+| POST | `/api/v1/management/tables/{table_id}/access-code/` | Replace the six-digit manual access code |
+| POST | `/api/v1/management/tables/{table_id}/activate/` | Activate a table |
+| POST | `/api/v1/management/tables/{table_id}/deactivate/` | Deactivate a table and revoke its active table sessions |
+| POST | `/api/v1/management/tables/{table_id}/qr/rotate/` | Issue a new QR token and invalidate the previous token |
+| POST | `/api/v1/management/tables/{table_id}/qr/revoke/` | Revoke the QR token for one table |
+| POST | `/api/v1/management/tables/qr/revoke-all/` | Revoke every currently stored table QR token |
+
+The table list accepts `search`, `is_active`, `page`, and `page_size`, and returns `count`, `next`, `previous`, and `results`. `ManagementTableRead` includes the table identifier and number, table activation state, `has_qr_code`, `qr_status`, `qr_token_expires_at`, access-code presence, active-session count, and timestamps. `qr_status` is `active`, `expired`, or `inactive`; it describes the QR token itself and is independent from the table's `is_active` flag. An inactive table cannot resolve a QR even if its token has not expired.
+
+Table creation accepts a one-to-three-digit table number and a six-digit `access_code`. It creates the table, stores a hash of the access code, issues a QR token, and returns the table plus one-time `access_code`, `qr_url`, and `qr_code_data_url` values. QR rotation returns the table and new QR URL/image data. Access-code reset returns the table and the new access code only; it does not rotate the QR. The raw access code and QR URL/image are not available from later list/detail responses.
+
+QR tokens are generated with `secrets.token_urlsafe(32)`. Only the SHA-256 digest and `qr_token_expires_at` are stored. The default lifetime is 30 days (`TABLE_QR_TOKEN_TTL_SECONDS=2592000`); the setting must be greater than zero. It is independent of `TABLE_SESSION_TTL_SECONDS` (default 4 hours). QR resolve checks the stored digest and requires `qr_token_expires_at` to be in the future; it then checks that the table is active. Expired and revoked tokens cannot create a new table session.
+
+Migration `tables.0002_restauranttable_qr_token_expires_at` adds the expiry field and assigns the configured default lifetime to QR tokens that existed when the migration ran. Changing the environment setting later affects newly generated/rotated tokens; it does not retroactively change expiry timestamps already stored. Rotate an existing QR to renew it.
+
+Single-table QR revoke, global QR revoke, and QR rotation do not revoke active `TableSession` records. Table deactivation remains a separate operation and does revoke active sessions. Global revoke returns `revoked_count` and `revoked_at`; it does not create replacement QR codes.
+
+### Management pages not yet implemented
+
+`/management/orders` and `/management/settings` remain placeholders. No manager order-search or restaurant-settings write API is currently registered under `/api/v1/management/`. Do not treat those target pages as available functionality.
 
 ## Not currently registered
 

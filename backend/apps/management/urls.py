@@ -1,6 +1,17 @@
 from django.urls import path
 
 from apps.management.views import ManagementDashboardView
+from apps.tables.management_api.views import (
+    ManagementTableAccessCodeResetView,
+    ManagementTableActivateView,
+    ManagementTableDeactivateView,
+    ManagementTableDetailView,
+    ManagementTableListCreateView,
+    ManagementTableQRRevokeAllView,
+    ManagementTableQRRevokeView,
+    ManagementTableQRRotateView,
+)
+
 from apps.identity.management_api.views import (
     StaffDetailView,
     StaffListCreateView,
@@ -18,6 +29,42 @@ app_name = "management"
 
 urlpatterns = [
     path("dashboard/", ManagementDashboardView.as_view(), name="dashboard"),
+    path("tables/", ManagementTableListCreateView.as_view(), name="tables-list"),
+    path(
+        "tables/qr/revoke-all/",
+        ManagementTableQRRevokeAllView.as_view(),
+        name="tables-qr-revoke-all",
+    ),
+    path(
+        "tables/<uuid:table_id>/",
+        ManagementTableDetailView.as_view(),
+        name="tables-detail",
+    ),
+    path(
+        "tables/<uuid:table_id>/access-code/",
+        ManagementTableAccessCodeResetView.as_view(),
+        name="tables-access-code",
+    ),
+    path(
+        "tables/<uuid:table_id>/qr/rotate/",
+        ManagementTableQRRotateView.as_view(),
+        name="tables-qr-rotate",
+    ),
+    path(
+        "tables/<uuid:table_id>/qr/revoke/",
+        ManagementTableQRRevokeView.as_view(),
+        name="tables-qr-revoke",
+    ),
+    path(
+        "tables/<uuid:table_id>/activate/",
+        ManagementTableActivateView.as_view(),
+        name="tables-activate",
+    ),
+    path(
+        "tables/<uuid:table_id>/deactivate/",
+        ManagementTableDeactivateView.as_view(),
+        name="tables-deactivate",
+    ),
     path("staff/", StaffListCreateView.as_view(), name="staff-list"),
     path(
         "staff/<int:user_id>/",

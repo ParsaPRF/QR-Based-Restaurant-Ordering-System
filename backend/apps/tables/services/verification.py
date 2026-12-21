@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.utils import timezone
 
 from apps.tables.models import RestaurantTable
 
@@ -63,7 +64,10 @@ def resolve_qr_table(token):
 
     table = (
         RestaurantTable.objects
-        .filter(qr_token_digest=digest_token(token))
+        .filter(
+            qr_token_digest=digest_token(token),
+            qr_token_expires_at__gt=timezone.now(),
+        )
         .first()
     )
 

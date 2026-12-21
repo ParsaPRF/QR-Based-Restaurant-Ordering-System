@@ -8,6 +8,7 @@ import StaffLayout from '../../features/staff/layouts/StaffLayout.jsx'
 import ManagementLayout from '../../features/management/layouts/ManagementLayout.jsx'
 import ManagementDashboardPage from '../../features/management/pages/ManagementDashboardPage.jsx'
 import ManagementCatalogPage from '../../features/management/pages/ManagementCatalogPage.jsx'
+import ManagementTablesPage from '../../features/management/pages/ManagementTablesPage.jsx'
 import ManagementStaffPage from '../../features/management/pages/ManagementStaffPage.jsx'
 import ManagerLoginPage from '../../features/management/pages/ManagerLoginPage.jsx'
 import MenuItemDetailsPage from '../../features/catalog/pages/MenuItemDetailsPage.jsx'
@@ -65,7 +66,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, Component: ManagementDashboardPage },
           { path: 'catalog', Component: ManagementCatalogPage },
-          { path: 'tables', element: <PlaceholderPage title="مدیریت میزها" description="مدیریت میزها و QR در مرحله بعد پیاده‌سازی می‌شود." /> },
+          { path: 'tables', Component: ManagementTablesPage },
           { path: 'staff', Component: ManagementStaffPage },
           { path: 'settings', element: <PlaceholderPage title="تنظیمات رستوران" description="تنظیمات رستوران در مرحله بعد پیاده‌سازی می‌شود." /> },
         ],

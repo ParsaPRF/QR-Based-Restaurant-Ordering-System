@@ -15,7 +15,7 @@ Backend با استفاده از `drf-spectacular`، Schema از نوع OpenAPI 
 | Swagger UI | `/api/docs/` | مشاهده تعاملی API و آزمایش درخواست‌ها |
 | ReDoc | `/api/redoc/` | مرجع خوانا و مستند API |
 
-در Docker Demo با پورت پیش‌فرض، نشانی‌های مرورگر `http://localhost:8080/api/docs/` و `http://localhost:8080/api/redoc/` هستند. اگر مقدار `APP_PORT` متفاوت است، `8080` را با همان مقدار جایگزین کن. این Routeها عمداً داخل شرط `DEBUG` در Django ثبت شده‌اند؛ بنابراین با `DJANGO_DEBUG=False` در دسترس نیستند و نباید به‌عنوان Endpoint عمومی Production معرفی شوند.
+نمونه Environment داکر از `APP_PORT=8080` استفاده می‌کند؛ محیط محلی بررسی‌شده در این شاخه از پورت `8082` استفاده کرد. در نشانی مرورگر مقدار واقعی `APP_PORT` را قرار بده (برای مثال `http://localhost:8082/api/docs/`). این Routeها عمداً داخل شرط `DEBUG` در Django ثبت شده‌اند؛ بنابراین با `DJANGO_DEBUG=False` در دسترس نیستند و نباید به‌عنوان Endpoint عمومی Production معرفی شوند.
 
 Schema تولیدشده مکمل این فهرست است: برای تعریف دقیق Operationها و ساختار Request/Response از آن استفاده کن و این سند را به‌عنوان نمای خلاصه و دستی مسیرها در نظر بگیر.
 
@@ -85,47 +85,68 @@ Body مربوط به Checkout شامل `items` با فیلدهای `menu_item_id
 
 Callback فعلی، مسیر GET مخصوص بازگشت زرین‌پال است؛ Generic Webhook با مسیر `/webhooks/{provider}/` نیست. Redirect مرورگر به‌تنهایی اثبات پرداخت موفق نیست.
 
-## API هدف مدیریت (پیشنهادی؛ هنوز در Runtime ثبت نشده)
+## API مدیریت — مسیرهای فعلی Runtime (فقط مدیر)
 
-مسیرهای زیر قرارداد هدف پنل React در `/management` هستند، نه Endpointهای قابل استفاده فعلی. ثبت آن‌ها باید همراه پیاده‌سازی هر Domain و به‌روزرسانی این سند انجام شود.
+پنل مدیر React در مسیر `/management` قرار دارد و Namespace مربوط به API آن `/api/v1/management/` است. تمام Endpointهای این بخش به Bearer Access Token یک حساب فعال با `staff_role=MANAGER` نیاز دارند؛ Backend مجوز مشترک `IsManager` را enforce می‌کند. Route Guard در Frontend جایگزین مجوز سمت سرور نیست.
 
-| روش / خانواده مسیر | مالک Backend پیشنهادی | کاربرد | دسترسی هدف |
-|---|---|---|---|
-| `GET /management/dashboard/` | App جدید `management` | آمار تجمیعی و وضعیت عملیاتی | `MANAGER` |
-| `/management/catalog/...` | `catalog/management_api/` | دسته‌بندی، غذا، ماده اولیه، افزودنی و ارتباط‌ها | `MANAGER` |
-| `/management/tables/...` | `tables/management_api/` | میز، فعال/غیرفعال‌سازی، کد دسترسی و QR | `MANAGER` |
-| `/management/staff/...` | `identity/management_api/` | حساب‌های عملیاتی و نقش کارکنان | `MANAGER` با محدودیت Least Privilege |
-| `/management/orders/...` | `orders/management_api/` | جست‌وجو و مشاهده سفارش‌ها | `MANAGER` |
-| `/management/settings/...` | `restaurant_settings/management_api/` | اطلاعات و تنظیمات رستوران | `MANAGER` |
+فقط تجمیع Dashboard مالکیت App `management` را دارد. Viewها و منطق تغییر داده مربوط به Catalog، Tables و Staff در Domainهای مالک خودشان قرار دارند و از طریق `backend/apps/management/urls.py` زیر Namespace یکپارچه ثبت می‌شوند.
 
-پیشوند کامل همه مسیرها `/api/v1` است. فقط Dashboard در App `management` پیاده‌سازی می‌شود؛ View و Serializer و منطق تغییر داده برای سایر خانواده‌ها در Domain مالک خودشان می‌ماند. `management/urls.py` فقط آن‌ها را زیر Namespace یکپارچه متصل می‌کند.
+### Dashboard
 
-**احراز هویت:** ورود از OTP/JWT فعلی و پروفایل `GET /customer-auth/staff/me/` استفاده می‌کند؛ حساب Manager باید پیشاپیش Provision شده و فعال باشد و Frontend فقط `staff_role=MANAGER` را می‌پذیرد. تمام Endpointهای این جدول باید مجوز `MANAGER` را سمت Backend enforce کنند.
-
-### قرارداد پیشنهادی Staff Provisioning
-
-مسیرهای زیر طراحی پیشنهادی‌اند و هنوز در Runtime ثبت نشده‌اند. همه آن‌ها به Bearer JWT حساب فعال `MANAGER` و Permission مشترک `IsManager` نیاز دارند.
-
-| روش | مسیر پیشنهادی | کاربرد |
+| روش | مسیر | کاربرد |
 |---|---|---|
-| GET | `/api/v1/management/staff/` | فهرست حساب‌های `KITCHEN` و `SERVICE` با جست‌وجو، فیلتر و Pagination سمت سرور |
-| POST | `/api/v1/management/staff/` | ایجاد حساب عملیاتی جدید برای شماره استفاده‌نشده |
-| GET | `/api/v1/management/staff/{user_id}/` | جزئیات یک حساب کارکنان مجاز |
-| PATCH | `/api/v1/management/staff/{user_id}/` | ویرایش نام، نام خانوادگی، نقش مجاز یا وضعیت فعال‌بودن |
+| GET | `/api/v1/management/dashboard/` | دریافت خواندنی شمارنده‌های عملیاتی و وضعیت ساعت کاری رستوران |
 
-**POST — ورودی ایجاد حساب:** `phone_number`، `first_name`، `last_name` و `staff_role`؛ مقدار `staff_role` فقط `KITCHEN` یا `SERVICE` است. Backend یکتایی شماره را در کل `identity.User` بررسی می‌کند. حساب جدید با `is_active=true` و `phone_verified_at=null` ایجاد می‌شود؛ Password یا Credential جداگانه تولید/برگردانده نمی‌شود. پاسخ موفق `201 Created`، شناسه و مشخصات حساب ایجادشده و وضعیت تأییدنشده شماره را برمی‌گرداند.
+Dashboard آمار عملیاتی و وضعیت تنظیمات را برمی‌گرداند و معیار درآمد ارائه نمی‌کند.
 
-اگر شماره به هر حسابی با هر نقشی تعلق داشته باشد، پاسخ `409 Conflict` داده می‌شود و هیچ حسابی تبدیل یا تغییر نمی‌کند. به‌ویژه حساب `CUSTOMER` از طریق این API به Staff ارتقا نمی‌یابد. کارمند باید پس از Provision شدن، OTP موجود را تأیید کند؛ سرویس فعلی `phone_verified_at` را روی همان حساب ثبت می‌کند و سپس پروفایل Staff قابل دریافت است. بنابراین کارمند باید پیش از اولین درخواست OTP توسط این فرایند Provision شده باشد.
+### Catalog
 
-**GET فهرست و جزئیات:** QuerySet سمت Backend باید از ابتدا به نقش‌های `KITCHEN` و `SERVICE` محدود شود؛ فیلترهای پیشنهادی `search`، `staff_role` و `is_active` همراه Pagination هستند. حساب `CUSTOMER`، `MANAGER` یا حساب خود مدیر نباید از طریق این API قابل مشاهده باشد. دسترسی به شناسه‌ای خارج از این دامنه باید مانند مورد ناموجود پاسخ داده شود.
+| روش | مسیر | کاربرد |
+|---|---|---|
+| GET, POST | `/api/v1/management/catalog/categories/` | فهرست یا ایجاد دسته‌بندی |
+| GET, PATCH | `/api/v1/management/catalog/categories/{id}/` | دریافت یا ویرایش جزئی دسته‌بندی |
+| GET, POST | `/api/v1/management/catalog/items/` | فهرست یا ایجاد غذای منو |
+| GET, PATCH | `/api/v1/management/catalog/items/{id}/` | دریافت یا ویرایش جزئی غذای منو |
 
-**PATCH — فیلدهای مجاز:** فقط `first_name`، `last_name`، `staff_role` با مقادیر `KITCHEN`/`SERVICE` و `is_active` از نوع Boolean. `phone_number`، `is_staff`، `is_superuser` و Permissionهای Django قابل تغییر نیستند. تغییر نقش یا `is_active` باید `token_version` را افزایش دهد تا Access/Refreshهای قبلی قابل استفاده مجدد نباشند.
+API فعلی Catalog در پنل مدیریت، دسته‌بندی‌ها و غذاهای منو را پوشش می‌دهد. تنظیمات دامنه‌ای مواد اولیه، افزودنی‌ها و ارتباط‌هایی که در Serializerهای فعلی قابل نوشتن نیستند همچنان از Django Admin انجام می‌شوند؛ وجود داده تو‌در‌تو و فقط‌خواندنی به معنی وجود API مستقل برای تغییر آن‌ها نیست.
 
-**چرخه عمر:** حذف فیزیکی حساب در این قرارداد وجود ندارد؛ خروج کارمند از عملیات با `PATCH is_active=false` انجام می‌شود. فعال‌سازی مجدد نیز باید `token_version` را افزایش دهد تا نشست‌های قدیمی دوباره معتبر نشوند. تغییر شماره موبایل در این API مجاز نیست و در صورت نیاز به فرایند جداگانه تغییر شماره و OTP نیاز دارد.
+### ایجاد و مدیریت کارکنان
 
-**خطاهای مورد انتظار:** `400` برای ورودی/نقش نامعتبر، `401` برای نبود یا نامعتبر بودن احراز هویت، `403` برای نقش غیرمدیر یا حساب غیرفعال، `404` برای حساب خارج از دامنه Staff، و `409` برای شماره از قبل ثبت‌شده. جزئیات دقیق Schema، نام فیلدهای Pagination و متن خطا در زمان پیاده‌سازی نهایی می‌شود.
+| روش | مسیر | کاربرد |
+|---|---|---|
+| GET, POST | `/api/v1/management/staff/` | فهرست یا ایجاد حساب کارکنان `KITCHEN` و `SERVICE` |
+| GET, PATCH | `/api/v1/management/staff/{user_id}/` | دریافت یا ویرایش جزئی یک حساب کارکنان مجاز |
 
-برای مسیرهای دقیق CRUD سایر Domainها، روش‌های HTTP، فیلدهای Serializer، Pagination و رفتار خطا باید هنگام طراحی همان Domain قرارداد جداگانه ثبت شود؛ جزئیات پیاده‌سازی‌نشده نباید به‌عنوان مسیر Runtime معرفی شوند.
+فهرست از فیلترهای سمت سرور `search`، `staff_role` و `is_active` و Pagination با `page` و `page_size` پشتیبانی می‌کند. Body ایجاد حساب شامل `phone_number`، `first_name`، `last_name` و `staff_role` است؛ نقش مجاز فقط `KITCHEN` یا `SERVICE` است. یکتایی شماره در کل رکوردهای `identity.User` بررسی می‌شود. شماره تکراری پاسخ `409 Conflict` می‌گیرد و حساب CUSTOMER به Staff تبدیل نمی‌شود.
+
+حساب جدید فعال است و در ابتدا `phone_verified_at=null` دارد. کارمند باید پس از Provision شدن همان شماره را از طریق جریان OTP موجود تأیید کند. PATCH فقط فیلدهای `first_name`، `last_name`، `staff_role` با مقادیر `KITCHEN`/`SERVICE` و `is_active` را می‌پذیرد. شماره موبایل، `is_staff`، `is_superuser`، Permissionهای Django، حساب مدیر و حساب خود مدیر در دامنه این API نیستند. تغییر نقش یا فعال‌بودن با سازوکار Token Version نشست‌های قبلی را باطل می‌کند. عملیات حذف فیزیکی وجود ندارد.
+
+### مدیریت میز و چرخه عمر QR
+
+| روش | مسیر | کاربرد |
+|---|---|---|
+| GET, POST | `/api/v1/management/tables/` | فهرست میزها یا ایجاد میز (همراه با صدور کد دسترسی اولیه و QR) |
+| GET, PATCH | `/api/v1/management/tables/{table_id}/` | دریافت میز یا تغییر شماره میز |
+| POST | `/api/v1/management/tables/{table_id}/access-code/` | جایگزینی کد دستی شش‌رقمی |
+| POST | `/api/v1/management/tables/{table_id}/activate/` | فعال‌سازی میز |
+| POST | `/api/v1/management/tables/{table_id}/deactivate/` | غیرفعال‌سازی میز و ابطال نشست‌های فعال آن |
+| POST | `/api/v1/management/tables/{table_id}/qr/rotate/` | صدور QR جدید و بی‌اعتبارکردن توکن قبلی |
+| POST | `/api/v1/management/tables/{table_id}/qr/revoke/` | ابطال QR یک میز |
+| POST | `/api/v1/management/tables/qr/revoke-all/` | ابطال همه توکن‌های QR ذخیره‌شده میزها |
+
+فهرست میزها فیلترهای `search` و `is_active` و پارامترهای `page` و `page_size` را می‌پذیرد و `count`، `next`، `previous` و `results` را برمی‌گرداند. `ManagementTableRead` شامل شناسه و شماره میز، وضعیت فعال‌بودن میز، `has_qr_code`، `qr_status`، `qr_token_expires_at`، وجود کد دسترسی، تعداد نشست‌های فعال و زمان‌های ایجاد/به‌روزرسانی است. مقدار `qr_status` یکی از `active`، `expired` یا `inactive` است و فقط وضعیت خود توکن QR را توصیف می‌کند؛ با `is_active` میز یکسان نیست. میز غیرفعال حتی با QR منقضی‌نشده نیز Resolve نمی‌شود.
+
+ایجاد میز، شماره یک تا سه‌رقمی و `access_code` شش‌رقمی می‌پذیرد. میز ساخته می‌شود، Hash کد دسترسی ذخیره می‌شود، QR صادر می‌شود و پاسخ شامل اطلاعات میز و مقادیر یک‌باره `access_code`، `qr_url` و `qr_code_data_url` است. Rotate کردن QR اطلاعات میز و URL/تصویر QR جدید را برمی‌گرداند. بازنشانی کد دسترسی فقط اطلاعات میز و کد جدید را برمی‌گرداند و QR را Rotate نمی‌کند. کد خام و URL/تصویر QR در پاسخ‌های بعدی فهرست و جزئیات ارائه نمی‌شوند.
+
+توکن QR با `secrets.token_urlsafe(32)` تولید می‌شود. فقط SHA-256 Digest و فیلد `qr_token_expires_at` در دیتابیس نگهداری می‌شوند. مدت اعتبار پیش‌فرض ۳۰ روز (`TABLE_QR_TOKEN_TTL_SECONDS=2592000`) است و مقدار تنظیم‌شده باید بزرگ‌تر از صفر باشد. این مقدار مستقل از `TABLE_SESSION_TTL_SECONDS` (پیش‌فرض چهار ساعت) است. Resolve کردن QR در Backend علاوه بر بررسی Digest، الزام می‌کند `qr_token_expires_at` از زمان فعلی آینده‌تر باشد و سپس فعال‌بودن میز را بررسی می‌کند. توکن منقضی یا باطل‌شده نمی‌تواند نشست جدید میز ایجاد کند.
+
+Migration با نام `tables.0002_restauranttable_qr_token_expires_at` فیلد انقضا را اضافه می‌کند و برای QRهایی که هنگام اجرای Migration از قبل وجود داشته‌اند، بر اساس TTL پیکربندی‌شده همان زمان، تاریخ انقضا تعیین می‌کند. تغییر Environment در آینده روی QRهای صادرشده قبلی اثر بازنگرانه ندارد؛ فقط QRهای جدید یا Rotate‌شده از مقدار جدید استفاده می‌کنند. برای تمدید QR قبلی باید آن را Rotate کرد.
+
+ابطال QR یک میز، ابطال سراسری و Rotate کردن QR، رکوردهای `TableSession` فعال را باطل نمی‌کنند. غیرفعال‌سازی میز عملیات جداگانه‌ای است و نشست‌های فعال آن را باطل می‌کند. پاسخ ابطال سراسری شامل `revoked_count` و `revoked_at` است و QR جایگزین تولید نمی‌کند.
+
+### صفحات مدیریت که هنوز پیاده‌سازی نشده‌اند
+
+صفحات `/management/orders` و `/management/settings` هنوز Placeholder هستند. در حال حاضر API جست‌وجوی سفارش برای مدیر یا API نوشتن تنظیمات رستوران زیر `/api/v1/management/` ثبت نشده است؛ این صفحات را قابلیت قابل استفاده در Runtime در نظر نگیر.
 
 ## مسیرهایی که فعلاً ثبت نشده‌اند
 
