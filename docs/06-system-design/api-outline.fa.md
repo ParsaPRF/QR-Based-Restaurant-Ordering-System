@@ -89,7 +89,7 @@ Callback فعلی، مسیر GET مخصوص بازگشت زرین‌پال اس�
 
 پنل مدیر React در مسیر `/management` قرار دارد و Namespace مربوط به API آن `/api/v1/management/` است. تمام Endpointهای این بخش به Bearer Access Token یک حساب فعال با `staff_role=MANAGER` نیاز دارند؛ Backend مجوز مشترک `IsManager` را enforce می‌کند. Route Guard در Frontend جایگزین مجوز سمت سرور نیست.
 
-فقط تجمیع Dashboard مالکیت App `management` را دارد. Viewها و منطق تغییر داده مربوط به Catalog، Tables و Staff در Domainهای مالک خودشان قرار دارند و از طریق `backend/apps/management/urls.py` زیر Namespace یکپارچه ثبت می‌شوند.
+فقط تجمیع Dashboard مالکیت App `management` را دارد. Viewها و منطق تغییر داده مربوط به Catalog، Tables، Staff و Restaurant Settings در Domainهای مالک خودشان قرار دارند و از طریق `backend/apps/management/urls.py` زیر Namespace یکپارچه ثبت می‌شوند.
 
 ### Dashboard
 
@@ -98,6 +98,16 @@ Callback فعلی، مسیر GET مخصوص بازگشت زرین‌پال اس�
 | GET | `/api/v1/management/dashboard/` | دریافت خواندنی شمارنده‌های عملیاتی و وضعیت ساعت کاری رستوران |
 
 Dashboard آمار عملیاتی و وضعیت تنظیمات را برمی‌گرداند و معیار درآمد ارائه نمی‌کند.
+
+### تنظیمات رستوران
+
+| روش | مسیر | کاربرد |
+|---|---|---|
+| GET, PATCH | `/api/v1/management/settings/` | دریافت و ویرایش پروفایل برند، تصاویر، اطلاعات تماس، ساعات کاری، منطقه زمانی و وضعیت پذیرش سفارش |
+
+این Endpoint رکورد Singleton در Domain `restaurant_settings` را مدیریت می‌کند و فقط برای مدیر فعال با `staff_role=MANAGER` قابل دسترسی است. متن و تنظیمات عملیاتی با JSON و تصویرها با `multipart/form-data` قابل ارسال‌اند. فیلدهای `clear_logo`، `clear_hero_image` و `clear_about_image` حذف تصویر فعلی را درخواست می‌کنند. پاسخ شامل URLهای فقط‌خواندنی تصویر و `currently_accepting_orders` است. API عمومی `/api/v1/restaurant/public-info/` همچنان فقط فیلدهای عمومی را برمی‌گرداند و اطلاعات عملیاتی را افشا نمی‌کند.
+
+اعتبار Timezone و `opening_time < closing_time` در Backend بررسی می‌شود. ساعات عبوری از نیمه‌شب در MVP پشتیبانی نمی‌شوند. `orders_enabled` فقط اجازه کلی پذیرش را کنترل می‌کند؛ پذیرش واقعی Checkout علاوه بر آن به قرارداشتن زمان محلی در بازه کاری وابسته است.
 
 ### Catalog
 
@@ -146,7 +156,7 @@ Migration با نام `tables.0002_restauranttable_qr_token_expires_at` فیلد
 
 ### صفحات مدیریت که هنوز پیاده‌سازی نشده‌اند
 
-صفحات `/management/orders` و `/management/settings` هنوز Placeholder هستند. در حال حاضر API جست‌وجوی سفارش برای مدیر یا API نوشتن تنظیمات رستوران زیر `/api/v1/management/` ثبت نشده است؛ این صفحات را قابلیت قابل استفاده در Runtime در نظر نگیر.
+صفحه `/management/orders` هنوز پیاده‌سازی نشده و API جست‌وجوی سفارش مدیر ثبت نشده است. صفحه `/management/settings` و API خواندن/ویرایش تنظیمات رستوران در Runtime پیاده‌سازی شده‌اند.
 
 ## مسیرهایی که فعلاً ثبت نشده‌اند
 

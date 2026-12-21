@@ -1,6 +1,8 @@
 from django.urls import path
 
 from apps.management.views import ManagementDashboardView
+from apps.restaurant_settings.management_api.views import ManagementRestaurantSettingsView
+
 from apps.tables.management_api.views import (
     ManagementTableAccessCodeResetView,
     ManagementTableActivateView,
@@ -29,6 +31,7 @@ app_name = "management"
 
 urlpatterns = [
     path("dashboard/", ManagementDashboardView.as_view(), name="dashboard"),
+    path("settings/", ManagementRestaurantSettingsView.as_view(), name="settings"),
     path("tables/", ManagementTableListCreateView.as_view(), name="tables-list"),
     path(
         "tables/qr/revoke-all/",

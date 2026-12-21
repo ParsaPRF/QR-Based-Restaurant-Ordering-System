@@ -1,6 +1,6 @@
 # طراحی پنل مدیریت React
 
-**وضعیت پیاده‌سازی (۲۱ دسامبر ۲۰۲۶):** ورود/گارد مدیر، Dashboard، Catalog، Tables و Staff همراه با APIهای مدیریتی فعلی روی شاخه `feature/management-implementation` پیاده‌سازی شده‌اند. صفحه‌های Orders و Settings هنوز Placeholder هستند. این سند قابلیت‌های موجود را از محدوده باقی‌مانده جدا می‌کند.
+**وضعیت پیاده‌سازی (۲۲ دسامبر ۲۰۲۶):** ورود/گارد مدیر، Dashboard، Catalog، Tables، Staff و Settings همراه با APIهای مدیریتی فعلی روی شاخه `feature/management-implementation` پیاده‌سازی شده‌اند. صفحه Orders هنوز Placeholder است. این سند قابلیت‌های موجود را از محدوده باقی‌مانده جدا می‌کند.
 
 ## هدف محصول
 
@@ -16,9 +16,9 @@
 | `/management/tables` | مدیریت میزها | پیاده‌سازی شده؛ فهرست/ایجاد/ویرایش، فعال‌سازی، بازنشانی کد دسترسی، ساخت/Rotate/ابطال QR و ابطال سراسری QR |
 | `/management/staff` | مدیریت کارکنان | پیاده‌سازی شده؛ فقط حساب‌های `KITCHEN` و `SERVICE` |
 | `/management/orders` | مدیریت سفارش‌ها | Placeholder؛ API جست‌وجوی سفارش مدیر ثبت نشده است |
-| `/management/settings` | تنظیمات رستوران | Placeholder؛ API نوشتن تنظیمات مدیر ثبت نشده است |
+| `/management/settings` | تنظیمات رستوران | پیاده‌سازی شده؛ ویرایش پروفایل برند، تصاویر، اطلاعات تماس، ساعات کاری، منطقه زمانی و وضعیت پذیرش سفارش |
 
-ماژول‌های صفحه پیاده‌سازی‌شده شامل `ManagementCatalogPage.jsx`، `ManagementStaffPage.jsx` و `ManagementTablesPage.jsx` در مسیر `frontend/src/features/management/pages/` و سرویس‌ها و Layoutهای متناظر هستند. مؤلفه‌های Dashboard و Login نیز در Feature مدیریت قرار دارند. این فهرست به معنی تکمیل همه صفحه‌های هدف نیست.
+ماژول‌های صفحه پیاده‌سازی‌شده شامل `ManagementCatalogPage.jsx`، `ManagementStaffPage.jsx`، `ManagementTablesPage.jsx` و `ManagementSettingsPage.jsx` در مسیر `frontend/src/features/management/pages/` و سرویس‌ها و Layoutهای متناظر هستند. مؤلفه‌های Dashboard و Login نیز در Feature مدیریت قرار دارند. صفحه Orders تنها مسیر مدیریت باقی‌مانده در محدوده فعلی است که هنوز پیاده‌سازی نشده است.
 
 ## ورود و کنترل دسترسی
 
@@ -38,10 +38,16 @@
 | Catalog | `/api/v1/management/catalog/categories/` و `/items/` | `catalog` | فهرست/ایجاد/دریافت/ویرایش جزئی دسته و غذا؛ مدیریت پیشرفته مواد اولیه/افزودنی همچنان در Django Admin |
 | Tables | `/api/v1/management/tables/` | `tables` | فهرست/ایجاد/دریافت/ویرایش میز، فعال‌سازی، بازنشانی کد دسترسی، صدور/Rotate/ابطال QR |
 | Staff | `/api/v1/management/staff/` | `identity` | فهرست/ایجاد/دریافت/ویرایش حساب‌های `KITCHEN` و `SERVICE` |
+| Settings | `GET, PATCH /api/v1/management/settings/` | `restaurant_settings` | دریافت و ویرایش Singleton تنظیمات؛ بارگذاری تصویر با Multipart و حذف تصویر با clear flag |
 | Orders | Endpoint مدیریتی ثبت نشده | `orders` | صفحه جست‌وجو/بررسی در آینده؛ فعلاً در دسترس نیست |
-| Settings | Endpoint مدیریتی ثبت نشده | `restaurant_settings` | صفحه پروفایل/ساعت کاری/پذیرش سفارش در آینده؛ فعلاً در دسترس نیست |
 
-Namespace API یکپارچه است؛ این موضوع به معنی انتقال مالکیت همه Viewها و Modelها به App `management` نیست. فقط View مربوط به Dashboard متعلق به `management` است؛ منطق Catalog، Tables و Staff در Domainهای خود باقی می‌ماند و `management/urls.py` آن‌ها را کنار هم ثبت می‌کند.
+Namespace API یکپارچه است؛ این موضوع به معنی انتقال مالکیت همه Viewها و Modelها به App `management` نیست. فقط View مربوط به Dashboard متعلق به `management` است؛ منطق Catalog، Tables، Staff و Restaurant Settings در Domainهای مالک خود باقی می‌ماند و `management/urls.py` آن‌ها را زیر Namespace یکپارچه ثبت می‌کند.
+
+### تنظیمات رستوران
+
+صفحه `/management/settings` از API متعلق به Domain `restaurant_settings` استفاده می‌کند. مدیر می‌تواند پروفایل برند، لوگو، تصویر اصلی، تصویر معرفی، اطلاعات تماس، نشانی، لینک نقشه، ساعات کاری، منطقه زمانی و کلید پذیرش سفارش را ویرایش کند. اعتبار IANA timezone و محدودیت `opening_time < closing_time` سمت سرور اعمال می‌شوند. بازه عبوری از نیمه‌شب در MVP پشتیبانی نمی‌شود. فیلد `currently_accepting_orders` فقط‌خواندنی است؛ پذیرش واقعی سفارش به روشن‌بودن `orders_enabled` و قرارداشتن زمان محلی داخل ساعات کاری وابسته است.
+
+تصاویر از طریق `multipart/form-data` ارسال و URL آن‌ها در پاسخ فقط‌خواندنی است. برای حذف تصویر، فیلد متناظر `clear_logo`، `clear_hero_image` یا `clear_about_image` با مقدار true ارسال می‌شود. API عمومی اطلاعات رستوران بدون تغییر و فقط‌خواندنی باقی می‌ماند.
 
 ## محدوده مدیریت کارکنان
 
@@ -90,7 +96,7 @@ Namespace API یکپارچه است؛ این موضوع به معنی انتقا
 
 ## محدوده باقی‌مانده
 
-- صفحه Orders و Settings و APIهای Backend مربوط؛
+- صفحه Orders و API جست‌وجو/بررسی مدیریتی آن؛
 - گردش کامل تغییر مواد اولیه، افزودنی‌ها و ارتباط‌های آن‌ها از پنل React؛
 - حسابداری، سود خالص و گزارش رسمی درآمد؛
 - Inventory و مدیریت موجودی مواد اولیه؛

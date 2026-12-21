@@ -34,7 +34,7 @@
 
 ## آدرس‌های مدیریت
 
-صفحات زیر در React Router ثبت شده‌اند. Dashboard، Catalog، Tables و Staff صفحات پیاده‌سازی‌شده‌اند؛ بخش Settings هنوز Placeholder است.
+صفحات زیر در React Router ثبت شده‌اند. Dashboard، Catalog، Tables، Staff و Settings صفحات پیاده‌سازی‌شده‌اند؛ صفحه Orders هنوز در Router ثبت نشده است.
 
 | مسیر | صفحه / کامپوننت | کاربرد و وضعیت |
 |---|---|---|
@@ -43,7 +43,7 @@
 | `/management/catalog` | `ManagementLayout` + `ManagementCatalogPage` | مدیریت دسته‌بندی‌ها و اقلام منو از طریق Management API |
 | `/management/tables` | `ManagementLayout` + `ManagementTablesPage` | مدیریت میزها، کد دسترسی، صدور/چرخش QR، مشاهده وضعیت و تاریخ انقضا، ابطال QR تکی و سراسری |
 | `/management/staff` | `ManagementLayout` + `ManagementStaffPage` | مدیریت کارکنان عملیاتی با نقش‌های `KITCHEN` و `SERVICE` |
-| `/management/settings` | `ManagementLayout` + `PlaceholderPage` | Placeholder؛ تنظیمات رستوران هنوز در React پیاده‌سازی نشده است |
+| `/management/settings` | `ManagementLayout` + `ManagementSettingsPage` | ویرایش اطلاعات برند، تصاویر، تماس، ساعات کاری، منطقه زمانی و وضعیت پذیرش سفارش از طریق Management API |
 
 **مرزهای مدیریت:** APIهای پنل زیر پیشوند `/api/v1/management/` قرار دارند. مدیریت میزها و QR در `/api/v1/management/tables/` پیاده‌سازی شده است. جزئیات Endpointها در `docs/06-system-design/api-outline.fa.md` و `docs/06-system-design/api-outline.en.md` ثبت شده‌اند. عملیات واقعی مدیریت میز و QR دیگر صرفاً به Django Admin محدود نیست.
 

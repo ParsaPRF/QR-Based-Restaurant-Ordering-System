@@ -10,6 +10,7 @@ import ManagementDashboardPage from '../../features/management/pages/ManagementD
 import ManagementCatalogPage from '../../features/management/pages/ManagementCatalogPage.jsx'
 import ManagementTablesPage from '../../features/management/pages/ManagementTablesPage.jsx'
 import ManagementStaffPage from '../../features/management/pages/ManagementStaffPage.jsx'
+import ManagementSettingsPage from '../../features/management/pages/ManagementSettingsPage.jsx'
 import ManagerLoginPage from '../../features/management/pages/ManagerLoginPage.jsx'
 import MenuItemDetailsPage from '../../features/catalog/pages/MenuItemDetailsPage.jsx'
 import MenuPage from '../../features/catalog/pages/MenuPage.jsx'
@@ -24,7 +25,6 @@ import OrderDetailPage from '../../features/orders/pages/OrderDetailPage.jsx'
 import PaymentResultPage from '../../features/orders/pages/PaymentResultPage.jsx'
 import KitchenOrdersPage from '../../features/orders/pages/KitchenOrdersPage.jsx'
 import StaffLoginPage from '../../features/staff/pages/StaffLoginPage.jsx'
-import PlaceholderPage from '../../shared/components/PlaceholderPage.jsx'
 import ServiceOrdersPage from '../../features/staff/pages/ServiceOrdersPage.jsx'
 
 export const router = createBrowserRouter([
@@ -68,7 +68,7 @@ export const router = createBrowserRouter([
           { path: 'catalog', Component: ManagementCatalogPage },
           { path: 'tables', Component: ManagementTablesPage },
           { path: 'staff', Component: ManagementStaffPage },
-          { path: 'settings', element: <PlaceholderPage title="تنظیمات رستوران" description="تنظیمات رستوران در مرحله بعد پیاده‌سازی می‌شود." /> },
+          { path: 'settings', Component: ManagementSettingsPage },
         ],
       },
       { path: '*', Component: NotFoundPage },

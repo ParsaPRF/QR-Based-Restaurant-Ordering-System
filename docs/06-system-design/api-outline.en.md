@@ -89,7 +89,7 @@ The callback is a ZarinPal GET return route, not a generic `/webhooks/{provider}
 
 The React manager portal is served under `/management`. Its API namespace is `/api/v1/management/`. Every endpoint listed below requires a Bearer access token for an active account with `staff_role=MANAGER`; the backend enforces the shared `IsManager` permission. A frontend route guard is not an authorization boundary.
 
-Only the dashboard aggregation belongs to the `management` app. Catalog, table, and staff API views and write logic remain in their owning domains and are composed by `backend/apps/management/urls.py`.
+Only the dashboard aggregation belongs to the `management` app. Catalog, table, staff, and restaurant-settings API views and write logic remain in their owning domains and are composed by `backend/apps/management/urls.py`.
 
 ### Dashboard
 
@@ -98,6 +98,16 @@ Only the dashboard aggregation belongs to the `management` app. Catalog, table, 
 | GET | `/api/v1/management/dashboard/` | Read-only operational dashboard counts and restaurant operating state |
 
 The dashboard exposes operational counts and restaurant settings; it does not report revenue.
+
+### Restaurant Settings
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET, PATCH | `/api/v1/management/settings/` | Read and update brand profile, images, contact details, operating hours, timezone, and order-intake switch |
+
+This endpoint manages the singleton record owned by the `restaurant_settings` domain and is restricted to an active `staff_role=MANAGER` account. Text and operational settings can be sent as JSON; image uploads use `multipart/form-data`. The `clear_logo`, `clear_hero_image`, and `clear_about_image` flags request removal of the corresponding current image. Responses include read-only image URLs and `currently_accepting_orders`. The public `/api/v1/restaurant/public-info/` contract remains public-only and does not expose operational settings.
+
+The backend validates the IANA timezone and requires `opening_time < closing_time`; overnight schedules are not supported in the MVP. `orders_enabled` is the manual order-intake switch. Checkout also requires the current restaurant-local time to be within the configured operating window.
 
 ### Catalog
 
@@ -146,7 +156,7 @@ Single-table QR revoke, global QR revoke, and QR rotation do not revoke active `
 
 ### Management pages not yet implemented
 
-`/management/orders` and `/management/settings` remain placeholders. No manager order-search or restaurant-settings write API is currently registered under `/api/v1/management/`. Do not treat those target pages as available functionality.
+`/management/orders` is not implemented and no manager order-search API is registered. The `/management/settings` page and its manager-only read/update API are implemented.
 
 ## Not currently registered
 

@@ -1,6 +1,6 @@
 # React Management Panel Design
 
-**Implementation status (2026-12-21):** The manager login/guard, dashboard, catalog, tables, and staff pages and their current manager APIs are implemented on `feature/management-implementation`. The Orders and Settings pages remain placeholders. This document distinguishes implemented behavior from remaining target scope.
+**Implementation status (2026-12-22):** The manager login/guard, dashboard, catalog, tables, staff, and settings pages and their current manager APIs are implemented on `feature/management-implementation`. Orders remains a placeholder. This document distinguishes implemented behavior from remaining target scope.
 
 ## Product Goal
 
@@ -16,9 +16,9 @@ The manager portal is the React interface at `/management`. Restaurant managers 
 | `/management/tables` | Table management | Implemented; table CRUD scope, activation, access-code reset, QR create/rotate/revoke, global QR revocation |
 | `/management/staff` | Staff management | Implemented for `KITCHEN` and `SERVICE` accounts only |
 | `/management/orders` | Order management | Placeholder; manager order-search API is not registered |
-| `/management/settings` | Restaurant settings | Placeholder; manager settings write API is not registered |
+| `/management/settings` | Restaurant settings | Implemented; edit brand profile, images, contact details, operating hours, timezone, and order-intake state |
 
-The implemented frontend page modules include `ManagementCatalogPage.jsx`, `ManagementStaffPage.jsx`, and `ManagementTablesPage.jsx` under `frontend/src/features/management/pages/`, with corresponding service modules and layouts. Dashboard and login components are also part of the feature. Do not use this as a claim that every target navigation page is complete.
+The implemented frontend page modules include `ManagementCatalogPage.jsx`, `ManagementStaffPage.jsx`, `ManagementTablesPage.jsx`, and `ManagementSettingsPage.jsx` under `frontend/src/features/management/pages/`, with corresponding service modules and layouts. Dashboard and login components are also part of the feature. Orders remains the currently scoped placeholder page.
 
 ## Sign-in and Access Control
 
@@ -38,10 +38,16 @@ The implemented frontend page modules include `ManagementCatalogPage.jsx`, `Mana
 | Catalog | `/api/v1/management/catalog/categories/` and `/items/` | `catalog` | Category and menu-item list/create/detail/partial update; advanced ingredient/add-on management remains in Django Admin |
 | Tables | `/api/v1/management/tables/` | `tables` | Table list/create/detail/update, activation, access-code reset, QR issuance, rotation and revocation |
 | Staff | `/api/v1/management/staff/` | `identity` | `KITCHEN` and `SERVICE` account list/create/detail/update |
+| Settings | `GET, PATCH /api/v1/management/settings/` | `restaurant_settings` | Read/update the singleton settings record; multipart image upload and clear flags |
 | Orders | No manager endpoint registered | `orders` | Future search/review page; not available yet |
-| Settings | No manager endpoint registered | `restaurant_settings` | Future profile/hours/order-intake page; not available yet |
 
-The API namespace is unified; this does not move all Views and Models into the `management` app. Only the dashboard view belongs to `management`; catalog, tables and staff logic remain in their owning Domains and are composed by `management/urls.py`.
+The API namespace is unified; this does not move all Views and Models into the `management` app. Only the dashboard view belongs to `management`; catalog, tables, staff, and restaurant-settings logic remain in their owning Domains and are composed by `management/urls.py`.
+
+### Restaurant Settings
+
+The `/management/settings` page uses an API owned by the `restaurant_settings` domain. A manager can edit the brand profile, logo, hero/about images, contact details, address, map link, operating hours, timezone, and order-intake switch. The backend validates the IANA timezone and requires `opening_time < closing_time`; overnight schedules are not supported in the MVP. `currently_accepting_orders` is read-only. Checkout accepts new orders only when `orders_enabled` is true and the current restaurant-local time is within the configured operating window.
+
+Images are uploaded through `multipart/form-data`; image URLs are read-only response fields. To remove an image, send the matching `clear_logo`, `clear_hero_image`, or `clear_about_image` flag as true. The existing public restaurant-info API remains read-only and public-only.
 
 ## Staff Management Scope
 
@@ -90,7 +96,7 @@ Current-state counters are snapshots at response-generation time. The dashboard 
 
 ## Remaining Scope
 
-- Management Orders and Settings pages and their backend APIs;
+- The Management Orders page and its manager order-search API;
 - broader catalog write workflows for ingredients, add-ons, and their associations in the React manager UI;
 - accounting, net profit, and formal revenue reporting;
 - inventory and ingredient stock management;
