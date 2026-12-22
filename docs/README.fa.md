@@ -1,63 +1,84 @@
-# مستندات سامانه سفارش‌گیری رستوران مبتنی بر QR
+# فهرست مستندات سامانه سفارش‌گیری رستوران مبتنی بر QR
 
-این مجموعه نیازمندی‌ها، وضعیت پیاده‌سازی فعلی، معماری، مدل دامنه، API، تصمیم‌های معماری و راهنماهای اجرای محلی را پوشش می‌دهد.
+**Snapshot مستندات:** شاخه `main`، Commit `5876477`، تاریخ ۲۲ دسامبر ۲۰۲۶.
 
-> **مبنای وضعیت:** ۲۱ دسامبر ۲۰۲۶، بر اساس محتوای شاخه `feature/management-implementation`. Snapshot فعلی جریان سفارش مشتری، گردش نقش‌محور Kitchen/Service، Dashboard مدیر، مدیریت دسته/غذا، Provisioning کارکنان، مدیریت میز و QRهای دارای انقضا/قابلیت ابطال را شامل می‌شود. صفحه‌های Orders و Settings در پنل React هنوز Placeholder هستند. مخزن همچنان MVP برای توسعه و Demo محلی است و Production-ready نیست.
-
-[English](README.md)
+این پوشه از اسناد محصول، نیازمندی، معماری، مدل‌سازی، طراحی سیستم، تصمیم‌های معماری، عملیات، مرجع پیاده‌سازی و بسته Portfolio تشکیل شده است. برای جلوگیری از تناقض، وضعیت قابلیت‌ها باید بر اساس Snapshot و کد فعلی خوانده شود، نه تاریخچه مستندات قدیمی.
 
 ## از کجا شروع کنم؟
 
+| مخاطب | مسیر پیشنهادی |
+|---|---|
+| استاد دانشگاه / کارفرما | `10-portfolio/product-presentation.fa.md` |
+| توسعه‌دهنده تازه‌وارد | ابتدا `10-portfolio/technical-handbook.fa.md`، سپس معماری و Runbookها |
+| توسعه‌دهنده Backend | `backend/VALID_URLS.md`، `09-reference/authentication-and-api-usage.fa.md` و `09-reference/view-function-reference.fa.md` |
+| توسعه‌دهنده Frontend | `frontend/VALID_URLS.md` و `04-architecture/project-structure.fa.md` |
+| مسئول اجرا | Runbook Docker یا راهنمای اجرای مستقیم |
+| ارزیاب تست | `02-requirements/implementation-status.fa.md` و `08-operations/ci-runbook.fa.md` |
+
+## اسناد محصول و نیازمندی
+
 | سند | کاربرد |
 |---|---|
-| [معرفی پروژه](01-project/overview.fa.md) | مسئله، کاربران و اهداف محصول |
-| [محدوده MVP](01-project/scope-and-mvp.fa.md) | قابلیت‌های داخل و خارج محدوده |
-| [وضعیت پیاده‌سازی](02-requirements/implementation-status.fa.md) | قابلیت‌های موجود، ناقص، غایب، نیازمند آزمون خارجی و شواهد اعتبارسنجی |
-| [نیازمندی‌ها](02-requirements/README.fa.md) | مرجع FR/BR/NFR |
-| [نمای کلی معماری](04-architecture/architecture-overview.fa.md) | مؤلفه‌ها و مرزهای فعلی |
-| [پیکربندی Backend](04-architecture/backend-configuration.fa.md) | متغیرهای محیطی، تنظیمات Runtime و عمر Token/Session |
-| [طرح API و مرجع OpenAPI](06-system-design/api-outline.fa.md) | مسیرهای Runtime و نشانی Swagger UI/ReDoc (فقط در حالت DEBUG) |
-| [مدل دامنه مواد اولیه و افزودنی‌ها](05-domain-model/catalog-ingredients-and-addons.fa.md) | ترکیب غذا، رابطه‌های مواد اولیه، افزودنی‌ها و ساختار API عمومی |
-| [طراحی پنل مدیریت](06-system-design/management-panel-design.fa.md) | صفحه‌های پیاده‌سازی‌شده مدیر، مرز امنیتی و محدوده باقی‌مانده |
-| [طراحی کلاس‌های مدیریت](05-modeling/management-class-design.fa.md) | کلاس‌های Dashboard و مرزهای Domain |
-| [راهبرد Docker](08-operations/docker-strategy.fa.md) | سرویس‌های محلی و رفتار عملیاتی آن‌ها |
-| [راهنمای مدیریت میز و QR](08-operations/table-qr-admin-runbook.fa.md) | پنل مدیر، انقضا، Rotate، ابطال تکی/سراسری QR و نکات ایمنی |
-| [راهنمای Demo با Docker](08-operations/docker-demo-runbook.fa.md) | اجرای محلی و عملیات سرویس‌ها |
-| [سناریوی Demo MVP](08-operations/mvp-demo-runbook.fa.md) | آماده‌سازی نقش‌ها و اجرای سناریوی مشتری تا تحویل سفارش |
-| [گردش‌کار Git](08-operations/git-workflow.fa.md) | Branch، اعتبارسنجی و Commit |
-| [راهنمای CI](08-operations/ci-runbook.fa.md) | بررسی و تست خودکار Backend و Frontend |
-| [راهنمای مدیریت کاتالوگ](08-operations/catalog-admin-guide.fa.md) | تنظیمات دامنه‌ای مواد اولیه، افزودنی‌ها و تصاویر از Django Admin |
+| [معرفی محصول](01-project/overview.fa.md) | مسئله، مخاطبان و اهداف |
+| [محدوده MVP](01-project/scope-and-mvp.fa.md) | محدوده فعلی و موارد خارج از محدوده |
+| [واژه‌نامه](01-project/glossary.fa.md) | معانی اصطلاحات سامانه |
+| [نیازمندی‌ها](02-requirements/README.fa.md) | راهنمای FR، BR و NFR |
+| [وضعیت پیاده‌سازی](02-requirements/implementation-status.fa.md) | وضعیت نسخه فعلی، تست‌ها و محدودیت‌ها |
 
-## خلاصه وضعیت ماژول‌ها
+## معماری و طراحی
 
-| حوزه | وضعیت |
+| سند | کاربرد |
 |---|---|
-| Identity / Customer Auth | پیاده‌سازی شده: User سفارشی، OTP، Rate Limit در Redis، Refresh Cookie، CSRF و ابطال Token |
-| Catalog | پیاده‌سازی شده: منوی عمومی و مواد اولیه؛ API/UI مدیر دسته‌بندی و غذا را پوشش می‌دهد؛ مدیریت پیشرفته مواد اولیه/افزودنی در Django Admin باقی است |
-| Tables | پیاده‌سازی شده: QR/ورود دستی، TableSession، پنل/API مدیریت میز، انقضای پیش‌فرض ۳۰روزه QR، Rotate و ابطال تکی/سراسری |
-| Restaurant Settings | تنظیمات دامنه‌ای و ساعت کاری پیاده‌سازی شده؛ صفحه/API ویرایش توسط مدیر در پنل React هنوز آینده است |
-| Orders | پیاده‌سازی شده: Checkout، Idempotency، Snapshot، گردش Kitchen/Service، تحویل و OrderActivity |
-| Payments | پیاده‌سازی‌شده در کد: Payment/PaymentAttempt، درخواست پرداخت و Verify زرین‌پال؛ تراکنش واقعی Sandbox هنوز جداگانه تأیید نشده است |
-| Staff Access | پیاده‌سازی شده: نقش‌های عملیاتی و Provisioning حساب‌های `KITCHEN`/`SERVICE` توسط مدیر؛ حساب Manager باید از مسیر مورداعتماد از پیش ایجاد شود |
-| پنل مدیریت React | بخشی پیاده‌سازی شده: ورود، Dashboard، Catalog، Tables و Staff؛ صفحه‌های Orders و Settings هنوز Placeholder هستند |
-| Notifications | ناقص: سرویس ارسال SMS در Customer Auth؛ بدون اپ مستقل تاریخچه اعلان |
-| Cancellation / Refund | پیاده‌سازی نشده |
+| [نمای کلی معماری](04-architecture/architecture-overview.fa.md) | مرزبندی Frontend، Backend و سرویس‌ها |
+| [ساختار پروژه](04-architecture/project-structure.fa.md) | مسئولیت پوشه‌ها و ماژول‌ها |
+| [تفکیک ماژول‌ها](04-architecture/module-decomposition.fa.md) | مرزهای Modular Monolith |
+| [پیکربندی Backend](04-architecture/backend-configuration.fa.md) | تنظیمات و متغیرهای محیطی |
+| [تصمیم‌های فناوری](04-architecture/technology-decisions.fa.md) | انتخاب‌های فنی |
+| [مدل کاربر](04-architecture/user-model.fa.md) | User و نقش‌ها |
+| [طرح API](06-system-design/api-outline.fa.md) | مسیرهای Runtime و OpenAPI |
+| [گردش‌کارها](06-system-design/workflows.fa.md) | مسیرهای اصلی اجرای کسب‌وکار |
+| [طرح پنل مدیریت](06-system-design/management-panel-design.fa.md) | صفحه‌ها، دسترسی‌ها و مرزهای پنل |
+| [ERD](05-modeling/erd.fa.md) | روابط اصلی داده |
+| [مدل دامنه](05-modeling/domain-model.fa.md) | اشیای دامنه و مسئولیت‌ها |
+| [طراحی کلاس‌های مدیریت](05-modeling/management-class-design.fa.md) | کلاس‌ها و همکاری ماژول مدیریت |
 
-پیش از فرض‌کردن در دسترس بودن هر قابلیت، [ماتریس وضعیت پیاده‌سازی](02-requirements/implementation-status.fa.md) را ببین.
+## مرجع پیاده‌سازی و API
 
-## قرارداد زبان مستندات
+| سند | کاربرد |
+|---|---|
+| [Backend Valid URLs](../backend/VALID_URLS.md) | تمام Routeهای ثبت‌شده Backend و نقش‌های مجاز |
+| [Frontend Valid URLs](../frontend/VALID_URLS.md) | تمام Routeهای React و صفحه‌های نقش‌محور |
+| [راهنمای احراز هویت و API](09-reference/authentication-and-api-usage.fa.md) | CSRF، OTP، JWT، Refresh Cookie، Table Session و Checkout |
+| [مرجع توابع View](09-reference/view-function-reference.fa.md) | توضیح Handlerها و توابع View در Django |
 
-- `.en.md`: نسخه انگلیسی.
-- `.fa.md`: نسخه فارسی.
-- فایل‌های قدیمی بدون پسوند زبان فقط برای سازگاری لینک‌ها باقی می‌مانند؛ نسخه‌های زبان‌دار مرجع و قابل نگهداری‌اند. یک نسخه Legacy را جداگانه ویرایش نکن.
+## راهنمای عملیات و اجرا
 
-## محدودیت‌های مهم
+| سند | کاربرد |
+|---|---|
+| [Docker Demo Runbook](08-operations/docker-demo-runbook.fa.md) | اجرای محلی با Docker Compose |
+| [اجرای مستقیم بدون Docker](08-operations/local-development-runbook.fa.md) | نصب Python/Node و اجرای سرویس‌ها روی Host |
+| [راهبرد Docker](08-operations/docker-strategy.fa.md) | نقش Containerها و شبکه |
+| [راهنمای QR](08-operations/table-qr-admin-runbook.fa.md) | مدیریت میز و QR |
+| [راهنمای CI و تست](08-operations/ci-runbook.fa.md) | تست Backend و Frontend |
+| [راهنمای Git](08-operations/git-workflow.fa.md) | Branch، اعتبارسنجی و Commit |
+| [راهنمای Catalog](08-operations/catalog-admin-guide.fa.md) | داده‌های مواد اولیه و تنظیمات Django Admin |
 
-- پیشوند API برابر `/api/v1/` است.
-- مبالغ داخلی تومان صحیح و از نوع Decimal هستند.
-- سفارش فقط بعد از Verify موفق پرداخت در صف آشپزخانه نمایش داده می‌شود.
-- QR به‌صورت پیش‌فرض ۳۰ روز اعتبار دارد؛ `TABLE_QR_TOKEN_TTL_SECONDS` عمر QRهای جدید/Rotate‌شده را کنترل می‌کند و از `TABLE_SESSION_TTL_SECONDS` مستقل است.
-- Rotate یا ابطال QR نشست فعال میز را باطل نمی‌کند؛ غیرفعال‌سازی خود میز این کار را انجام می‌دهد.
-- Docker Demo از HTTP و `DJANGO_DEBUG=True` استفاده می‌کند و نباید عمومی شود.
-- Schema تولیدشده OpenAPI (/api/schema/)، Swagger UI (/api/docs/) و ReDoc (/api/redoc/) فقط با `DJANGO_DEBUG=True` ثبت می‌شوند.
-- لغو/Refund و انقضای خودکار پرداخت معلق، قابلیت اجرایی فعلی نیستند.
+## بسته Portfolio و PDF
+
+| سند | کاربرد |
+|---|---|
+| [راهنمای بسته Portfolio](10-portfolio/README.fa.md) | نحوه استفاده از خروجی‌ها و قرارداد اعتبار |
+| [معرفی محصول و متن ارائه دانشگاهی](10-portfolio/product-presentation.fa.md) | نسخه غیر فنی برای دانشگاه و کارفرما |
+| [راهنمای فنی یکپارچه](10-portfolio/technical-handbook.fa.md) | معماری، اتصال سرویس‌ها، API، نصب، تست و Viewها |
+| [تاریخچه توسعه](10-portfolio/development-history.fa.md) | روند توسعه از Initial Commit تا Commit فعلی |
+| `10-portfolio/pdf/QR_Restaurant_Product_Presentation_FA.pdf` | PDF معرفی محصول |
+| `10-portfolio/pdf/QR_Restaurant_Technical_Handbook_FA.pdf` | PDF مستندات فنی |
+
+## قرارداد نسخه‌بندی و اعتبار
+
+- `main` / `5876477` مبنای این Snapshot است.
+- فایل‌های `*.fa.md` نسخه فارسی مرجع این بسته‌اند.
+- `backend/VALID_URLS.md` و `frontend/VALID_URLS.md` باید با Routeهای کد همگام بمانند.
+- تست‌های گزارش‌شده در مستند وضعیت، نتیجه آخرین اجرای محلی کاربر هستند؛ بازکردن ZIP به‌تنهایی به معنای اجرای مجدد تست‌ها نیست.
+- نسخه Docker نمونه برای HTTP و Debug محلی است و Production-ready نیست.
+- اعداد، قیمت‌ها، شماره‌ها و آدرس‌های Seed فقط برای Demo هستند.

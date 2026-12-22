@@ -33,10 +33,10 @@ Seed میزهای ۱ تا ۸ و کد دسترسی `123456` را ایجاد می�
 
 ## ۴. آماده‌سازی QR میز
 
-۱. وارد `http://localhost:8080/admin/` شو.
-۲. بخش Restaurant Tables را باز کن و دقیقاً یک میز را انتخاب کن.
-۳. Action با عنوان `Rotate QR token for one selected table` را اجرا کن.
-۴. PNG را دانلود و با دستگاه مشتری آزمایش کن.
+۱. وارد `/management/login` شو و با حساب فعال `MANAGER` و OTP وارد شو.
+۲. صفحه `/management/tables` را باز کن و میز موردنظر را ایجاد یا انتخاب کن.
+۳. QR میز را تولید یا Rotate کن؛ مقدار خام QR فقط هنگام تولید/Rotate در اختیار مدیر قرار می‌گیرد.
+۴. PNG را دانلود/چاپ و با دوربین دستگاه مشتری آزمایش کن. Django Admin همچنان برای پشتیبانی فنی و عملیات مورداعتماد در دسترس است.
 
 برای گوشی، قبل از ساخت QR مقدار `FRONTEND_BASE_URL` را روی آدرس LAN قابل دسترسی از گوشی تنظیم کن؛ `localhost` گوشی به کامپیوتر میزبان اشاره نمی‌کند. پس از تغییر Env، Backend را Recreate کن.
 
@@ -63,29 +63,19 @@ docker compose --env-file .env.docker -f infra/docker/compose.yaml logs -f backe
 
 **توجه:** Mock tests آزمون واقعی حساب Sandbox نیستند. پیش از Demo بیرونی، تراکنش موفق و لغوشده را با اعتبارنامه واقعی Sandbox جداگانه بررسی کن.
 
-## ۷. ایجاد حساب‌های کارکنان
+## ۷. ایجاد حساب‌های کارکنان و ورود Manager
 
-حساب کارکنان باید پیش از ورود، توسط مدیر در Django Admin ساخته شود. ورود کارکنان از همان OTP استفاده می‌کند؛ ثبت‌نام عمومی کارکنان وجود ندارد.
+مدیر عملیاتی باید از قبل توسط Superuser یا فرایند Provisioning مورداعتماد ایجاد شده باشد، فعال باشد و `staff_role=MANAGER` داشته باشد. تأیید OTP به‌تنهایی نقش Manager ایجاد نمی‌کند.
 
-۱. وارد Django Admin شوید و بخش Users را باز کنید.
-۲. کاربر جدید بسازید و `phone_number`، `first_name`، `last_name` و `staff_role` را تعیین کنید.
-۳. برای آشپزخانه `KITCHEN`، برای نیروی تحویل `SERVICE` و برای مدیر عملیاتی `MANAGER` را انتخاب کنید.
-۴. `is_active` باید روشن باشد. برای دسترسی عملیاتی، روشن‌کردن `is_staff` یا `is_superuser` لازم نیست؛ این دو فیلد فقط مجوزهای Django Admin را کنترل می‌کنند.
+برای ایجاد کارمند عادی عملیاتی، مدیر از صفحه `/management/staff` استفاده می‌کند. API فقط نقش‌های `KITCHEN` و `SERVICE` را می‌پذیرد و حساب CUSTOMER را به Staff تبدیل نمی‌کند. حساب Staff باید Active باشد. `is_staff` و `is_superuser` فقط مجوزهای Django Admin هستند و برای ورود به صفحات عملیاتی لازم نیستند.
 
-نقش‌های عملیاتی در `identity.User.staff_role` نگهداری می‌شوند:
-
-- `CUSTOMER`: حساب عادی مشتری؛ دسترسی به API کارکنان ندارد.
-- `KITCHEN`: مشاهده صف آشپزخانه و تغییر وضعیت آیتم‌ها.
-- `SERVICE`: مشاهده سفارش‌های آماده و ثبت تحویل.
-- `MANAGER`: دسترسی عملیاتی به هر دو گردش آشپزخانه و سرویس؛ پنل مدیریتی React هنوز در محدوده این MVP نیست.
-
-برای Demo محلی با `SMS_PROVIDER=console`، ترمینال لاگ Backend را باز نگه دارید:
+کارمند از `/staff/login` و مدیر از `/management/login` با شماره ثبت‌شده و OTP وارد می‌شود. در Demo با `SMS_PROVIDER=console`، ترمینال Log Backend باید باز بماند تا OTP آزمایشی مشاهده شود:
 
 ```powershell
 docker compose --env-file .env.docker -f infra/docker/compose.yaml logs -f backend
 ```
 
-کارمند از `/staff/login` با شماره ثبت‌شده و OTP وارد می‌شود. Frontend نقش را از `GET /api/v1/customer-auth/staff/me/` دریافت می‌کند و کاربر عادی با پاسخ 403 از پنل کارکنان منع می‌شود.
+پس از ورود، Frontend نقش را از `GET /api/v1/customer-auth/staff/me/` می‌گیرد و دسترسی را محدود می‌کند؛ Backend نیز Permission را مستقل بررسی می‌کند.
 
 ## ۸. سناریوی End-to-End آشپزخانه و سرویس
 
@@ -110,7 +100,7 @@ APIهای عملیاتی کارکنان:
 
 ## ۹. اعتبارسنجی انجام‌شده برای این نسخه
 
-موارد زیر روی نسخه فعلی `main` اجرا و بررسی شده‌اند:
+موارد زیر مربوط به اجرای هدفمند/گزارش‌شده در زمان تهیه Demo هستند؛ برای Snapshot نهایی به ماتریس `docs/02-requirements/implementation-status.fa.md` مراجعه کنید:
 
 - Backend هدفمند: `python backend/manage.py test apps.orders apps.customer_auth --verbosity 1`؛ ۹۱ تست موفق.
 - Frontend: `npm --prefix frontend run lint`؛ موفق.
@@ -122,7 +112,7 @@ APIهای عملیاتی کارکنان:
 
 ## ۱۰. محدودیت‌های خارج از MVP و پیش از Production
 
-- پنل React مدیریت رستوران و مدیریت کارکنان؛ ساخت حساب کارکنان فعلاً از Django Admin انجام می‌شود.
+- صفحه مدیریت سفارش‌ها و API جست‌وجوی مدیریتی سفارش‌ها در پنل React هنوز وجود ندارند؛ CRUD کامل مواد اولیه نیز در React ارائه نشده است.
 - لغو سفارش، بررسی درخواست لغو و Refund.
 - انقضای خودکار سفارش‌های `PENDING_PAYMENT` و سیاست تطبیق نتیجه نامعلوم پرداخت.
 - آزمون واقعی ZarinPal Sandbox با Merchant ID معتبر و آزمون ارسال واقعی Kavenegar با API Key و Template معتبر.

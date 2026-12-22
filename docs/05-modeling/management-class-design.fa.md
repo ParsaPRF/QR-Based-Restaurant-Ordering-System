@@ -1,6 +1,6 @@
 # طراحی کلاس‌های Management — Dashboard و مرزهای Domain
 
-**وضعیت:** طراحی پیشنهادی؛ کلاس‌ها و مسیرهای این سند هنوز در Runtime پیاده‌سازی نشده‌اند.
+**نوع سند:** طراحی مفهومی اولیه و مرجع تصمیم‌گیری؛ این سند نقشه دقیق کلاس‌های Runtime نیست. در نسخه `main@5876477`، `ManagementDashboardView`، سرویس خلاصه داشبورد و `IsManager` پیاده‌سازی شده‌اند و عملیات Catalog، Staff، Tables و Settings در APIهای Domain مالک قرار دارند. برخی DTOها، کلاس‌ها و قابلیت‌های پیشنهادی این سند هنوز بخشی از Runtime نیستند. برای وضعیت واقعی به [طراحی فعلی پنل مدیریت](../06-system-design/management-panel-design.fa.md)، [ساختار پروژه](../04-architecture/project-structure.fa.md) و [مرجع توابع View](../09-reference/view-function-reference.fa.md) مراجعه کنید.
 
 ## هدف
 

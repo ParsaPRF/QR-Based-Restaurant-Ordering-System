@@ -44,11 +44,11 @@ These models are not interchangeable.
 
 ## Admin and API
 
-Catalog data is managed through Django Admin. Ingredients can be created and edited independently, then attached to menu items through an inline.
+The current React Management portal supports category/menu-item CRUD and AddOn CRUD. AddOns are managed at `/api/v1/management/catalog/addons/`; per-menu-item price and availability are configured through the `addon_links` input and stored on `MenuItemAddon`. Ingredient CRUD is not available in the React Management UI yet; ingredients and their menu-item associations are currently managed through Django Admin.
 
 The public API routes are `GET /api/v1/catalog/menu/` and `GET /api/v1/catalog/items/{id}/`. Both responses include menu-item ingredients in the `ingredients` field. Each ingredient row contains its ID, name, slug, description, image URL, quantity, unit, and optionality. Inactive ingredients are excluded from public responses.
 
-The React menu reads category, item, add-on, and ingredient data from the API; images are served through Django media/Nginx. Customer-facing rendering of ingredient details remains a Frontend task.
+The React menu reads category, item, add-on, and ingredient data from the API; images are served through Django media/Nginx. Customer-facing rendering of ingredient details is implemented in the current Frontend.
 
 ## Rules
 

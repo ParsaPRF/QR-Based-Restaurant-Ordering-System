@@ -1,42 +1,41 @@
-# Backend Module Decomposition — Current Ownership
+# Backend Module Decomposition - Current Ownership
 
-The module boundaries below describe the current Django application structure, not an intended folder tree.
+**Reference:** `main@5876477`, 2026-12-22. The backend is a Modular Monolith; these Django apps run in one deployment and share the configured database.
 
 | Django app | Owns | Depends on / coordinates with |
 |---|---|---|
-| `identity` | Shared custom User, identity fields, and operational `staff_role` | Django auth framework |
-| `customer_auth` | OTP policy/verification, SMS service call, token issue/refresh/logout/revocation | `identity`, Redis |
-| `catalog` | Category, MenuItem, Addon and MenuItemAddon | Django ORM/media storage |
-| `tables` | RestaurantTable, QR/manual credentials, TableSession | `identity`, Redis rate limiter |
-| `restaurant_settings` | Singleton operating hours/timezone/order-intake switch | Django ORM |
-| `orders` | Checkout, snapshots, orders/items, customer and kitchen APIs | Catalog, Tables, Restaurant Settings, Payments |
-| `payments` | Payment, PaymentAttempt and ZarinPal adapter | Orders, external ZarinPal API |
+| `identity` | Custom User, operational `staff_role`, token version and identity permissions | Django auth |
+| `customer_auth` | CSRF, OTP, SMS provider, token issue/refresh/logout/revocation | `identity`, Redis |
+| `catalog` | Category, MenuItem, Addon, MenuItemAddon, Ingredient, MenuItemIngredient | Django ORM/media |
+| `tables` | RestaurantTable, QR/manual credentials and TableSession | `identity`, Redis rate limiter |
+| `restaurant_settings` | Public profile, operating hours/timezone/order-intake settings and management API | Django ORM |
+| `orders` | Checkout, snapshots, orders/items, Kitchen/Service workflows and OrderActivity | Catalog, Tables, Restaurant Settings, Payments |
+| `payments` | Payment, PaymentAttempt and ZarinPal adapter | Orders, external provider |
+| `management` | Dashboard/read aggregation, management serializers and shared URL namespace | Owning domain apps |
 
-## Concepts without current module boundaries
+## Concepts without separate apps
 
-- **Staff Access:** not a separate app. Staff reuse the shared OTP flow; `identity.User.staff_role` stores `CUSTOMER`, `KITCHEN`, `SERVICE`, or `MANAGER`. `IsKitchenStaff` allows `KITCHEN`/`MANAGER`; `IsServiceStaff` allows `SERVICE`/`MANAGER`. Django `is_staff` is only the Django Admin gate. Fine-grained permissions for management CRUD operations remain future work.
-- **Notifications:** not a separate app. Customer Auth calls its SMS service directly. OTP generation/verification remains in Customer Auth.
-- **Cancellation/Refund:** no current model or API. The conceptual domain separation in modeling documents is a future design target.
+- Staff Access is not a separate app. Staff reuse OTP; `identity.User.staff_role` stores `CUSTOMER`, `KITCHEN`, `SERVICE`, or `MANAGER`. Kitchen/Service permissions are role-scoped. Manager CRUD uses `IsManager`; Django `is_staff` remains the Django Admin gate.
+- Notifications has no independent app/history/retry model. OTP sends through Customer Auth.
+- Cancellation/Refund have no current runtime model or API.
 
-## Dependency rules in practice
+## Current Management boundary
+
+The shared route namespace is `/api/v1/management/`. URL aggregation does not transfer model or business-logic ownership to the `management` app. Dashboard aggregation belongs to `management`; Catalog, Tables, Staff, and Restaurant Settings logic stays in `catalog`, `tables`, `identity`, and `restaurant_settings`, respectively.
+
+| Area | Runtime owner | Current status |
+|---|---|---|
+| Dashboard | `management` | Implemented, read-only |
+| Catalog and AddOns | `catalog` | Categories, items, AddOn CRUD, per-item `addon_links` |
+| Tables / QR | `tables` | List/create, access code, activation, QR rotate/revoke |
+| Staff | `identity` | Provision/update KITCHEN and SERVICE; Manager is trusted-provisioned |
+| Settings | `restaurant_settings` | GET/PATCH profile, hours and images |
+| Manager Orders | `orders` | Manager search/review API not implemented |
+
+## Dependency rules
 
 - Orders owns order snapshots and operational status; it reads current Catalog values during Checkout.
 - Orders coordinates table/session and Restaurant Settings validation.
-- Payments owns the provider-facing request/Verify and PaymentAttempt records; Orders does not perform provider conversion.
+- Payments owns provider-facing request/Verify and PaymentAttempt records.
 - Redis is a temporary store; PostgreSQL owns persistent business records.
 - Avoid circular imports and keep cross-app coordination in service functions with explicit inputs.
-
-## Planned Management Boundary (Not Implemented)
-
-The proposed Django app `management` owns the dashboard and genuinely cross-domain management capabilities. It must not duplicate other domains' models or CRUD logic. The unified route contract lives under `/api/v1/management/`, while each capability's Views, Serializers, validation, and Services remain in the owning Domain.
-
-| Management area | Backend owner | Responsibility |
-|---|---|---|
-| Dashboard | `management` | Read-only aggregation of Orders, Catalog, Tables, and Restaurant Settings metrics |
-| Catalog | `catalog/management_api/` | CRUD for categories, foods, ingredients, add-ons, and associations |
-| Tables | `tables/management_api/` | Table management, activation, access codes, and QR operations |
-| Staff | `identity/management_api/` | Operational account and role management under least-privilege constraints |
-| Orders | `orders/management_api/` | Managerial search and order review; status changes remain within allowed workflows |
-| Settings | `restaurant_settings/management_api/` | Restaurant profile and operating-setting updates |
-
-`management/urls.py` may aggregate Domain URLs under a common prefix; URL aggregation does not transfer ownership of domain logic to the Management app. These paths are design targets and are not registered in the current runtime.

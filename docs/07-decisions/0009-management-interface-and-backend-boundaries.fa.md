@@ -1,3 +1,5 @@
+> **وضعیت تاریخی و فعلی:** متن زیر زمینه تصمیم اولیه را ثبت می‌کند؛ در زمان نگارش، صفحات مدیریت Placeholder بودند. این معماری در نهایت در `main@5876477` پیاده‌سازی شد: Dashboard، Catalog، AddOn، Staff، Tables/QR و Settings موجودند؛ Orders و Cancellation/Refund همچنان خارج از محدوده Runtime هستند. برای وضعیت امروز به [طراحی پنل مدیریت](../06-system-design/management-panel-design.fa.md) مراجعه کنید.
+
 # ADR-0009: مرز پنل مدیریت React و Backend
 
 - **وضعیت:** پذیرفته‌شده برای معماری هدف؛ پیاده‌سازی نشده

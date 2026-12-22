@@ -2,7 +2,7 @@
 
 ## وضعیت نقشه راه
 
-توالی P0 تا P9 زیر، برنامه اولیه پروژه است؛ نه فهرست کارهایی که هنوز شروع نشده‌اند. برای حفظ تاریخچه نگه داشته شده و با وضعیت قابل مشاهده در `main@1cefa35` تکمیل شده است.
+توالی P0 تا P9 زیر، برنامه اولیه پروژه است؛ نه فهرست کارهایی که هنوز شروع نشده‌اند. برای حفظ تاریخچه نگه داشته شده و با وضعیت قابل مشاهده در `main@5876477` تکمیل شده است.
 
 | مرحله | خروجی اولیه | وضعیت فعلی |
 |---|---|---|
@@ -14,21 +14,14 @@
 | P5 — Orders & Checkout | Order، OrderItem، Snapshot و اعتبارسنجی Checkout | تحویل‌شده |
 | P6 — Payments | Payment، PaymentAttempt، Verify/Callback و Idempotency | کد پیاده‌سازی شده؛ آزمون حساب واقعی Provider جداگانه لازم است |
 | P7 — Kitchen & Tracking | صف پرداخت‌شده، وضعیت آیتم‌ها و نمایش مشتری | تحویل‌شده، همراه با تأیید تحویل Service |
-| P8 — Management & Cancellation | مدیریت، لغو و Refund | بخشی تحویل شده؛ Django Admin و نقش‌های عملیاتی وجود دارند، اما Cancellation/Refund و پنل React پیاده‌سازی نشده‌اند |
-| P9 — Frontend Integration & Hardening | جریان QR تا سفارش، تست و مدیریت خطا | جریان‌های اصلی مشتری و کارکنان تحویل شده‌اند؛ Hardening عملیاتی و پنل کامل مدیریت باقی است |
+| P8 — Management & Cancellation | مدیریت، لغو و Refund | پنل React برای Dashboard، Catalog، AddOn، Staff، Tables/QR و Settings تحویل شده؛ Orders، Cancellation و Refund هنوز پیاده‌سازی نشده‌اند |
+| P9 — Frontend Integration & Hardening | جریان QR تا سفارش، تست و مدیریت خطا | جریان‌های اصلی مشتری، کارکنان و پنل مدیریت تحویل شده‌اند؛ QA دستی کامل و Hardening عملیاتی باقی است |
 
-## گام بعدی برنامه‌ریزی‌شده — پنل مدیریت
+## وضعیت فعلی و گام بعدی
 
-شاخه توسعه فعلی برای این قابلیت `feature/management-panel` است. ترتیب تحویل پیشنهادی:
+پنل مدیریت در Commit `5876477` روی `main` ادغام شده است. گام بعدی توسعه، افزودن صفحه‌های بیشتر به‌صورت خودکار نیست؛ ابتدا باید Customer Flow و تمام فرم‌های Management، نقش‌ها، QR و پرداخت به‌صورت دستی اعتبارسنجی شوند. پس از تثبیت، تمرکز به مستندات Portfolio و سپس Production Hardening منتقل می‌شود.
 
-۱. تثبیت ADR-0009، مدل کلاس‌ها، مرز API و نیازمندی‌های مدیریت.
-۲. پیاده‌سازی مجوز مشترک `MANAGER` و App داشبورد `management`.
-۳. افزودن APIهای مدیریتی در Domainهای مالک: Catalog، Tables، Identity، Orders و Restaurant Settings.
-۴. ساخت ورود OTP مدیر، Route Guard و Layout واقعی React در `/management`.
-۵. افزودن صفحات Dashboard، Catalog، Tables، Staff، Orders و Settings.
-۶. تست Permission مثبت/منفی، تست API و تست Lint/Build فرانت‌اند؛ سپس به‌روزرسانی Implementation Status.
-
-این برنامه هنوز به معنی پیاده‌سازی هیچ‌یک از مراحل فوق نیست.
+صفحه Orders، CRUD مواد اولیه در React، Cancellation/Refund و گزارش‌های تجاری فقط در صورت تأیید نیاز محصول در برنامه توسعه بعدی قرار می‌گیرند.
 
 ## برش عمودی اول تاریخی
 

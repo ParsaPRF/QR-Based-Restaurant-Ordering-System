@@ -118,7 +118,7 @@ The backend validates the IANA timezone and requires `opening_time < closing_tim
 | GET, POST | `/api/v1/management/catalog/items/` | List or create menu items |
 | GET, PATCH | `/api/v1/management/catalog/items/{id}/` | Retrieve or partially update a menu item |
 
-The current Management catalog API covers categories and menu items. Ingredient and add-on domain setup and associations that are not writable through these serializers remain available through Django Admin; read-only nested data must not be interpreted as a separate write API.
+The current Management API also exposes AddOn CRUD at `GET, POST /api/v1/management/catalog/addons/` and `GET, PATCH /api/v1/management/catalog/addons/{id}/`. Menu-item AddOn associations and per-menu-item prices are written through the `addon_links` field when creating/updating a menu item; they are stored on `MenuItemAddon`. Ingredient CRUD is not available in the React Management API and remains managed through Django Admin.
 
 ### Staff provisioning and maintenance
 
@@ -156,7 +156,7 @@ Single-table QR revoke, global QR revoke, and QR rotation do not revoke active `
 
 ### Management pages not yet implemented
 
-`/management/orders` is not implemented and no manager order-search API is registered. The `/management/settings` page and its manager-only read/update API are implemented.
+`/management/orders` is not implemented and no manager order-search API is registered. The `/management/settings` page and its manager-only read/update API are implemented. The current Management portal also includes Dashboard, Catalog/AddOns, Staff, and Tables/QR.
 
 ## Not currently registered
 
