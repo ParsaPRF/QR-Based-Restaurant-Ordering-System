@@ -1,104 +1,83 @@
 # سامانه سفارش‌گیری رستوران مبتنی بر QR
 
-سامانه وب سفارش‌گیری رستوران با منوی عمومی، نمایش مواد اولیه غذا، شناسایی میز از طریق QR یا ورود دستی، احراز OTP مشتری، سبد خرید، پرداخت آنلاین، صف آشپزخانه و گردش تحویل Service.
+یک سامانه وب برای مدیریت چرخه سفارش رستوران از مشاهده منو و شناسایی میز تا پرداخت، آماده‌سازی در آشپزخانه و تحویل توسط Service. این Repository شامل رابط مشتری، پنل عملیات کارکنان، پنل مدیریت و APIهای Backend است.
 
-> **وضعیت پروژه در ۲۱ دسامبر ۲۰۲۶:** جریان اصلی MVP و بخشی از پنل مدیر روی شاخه `feature/management-implementation` پیاده‌سازی شده‌اند: ورود مدیر، Dashboard، مدیریت دسته/غذا، کارکنان و میزها. QR به‌صورت پیش‌فرض ۳۰ روز اعتبار دارد و امکان Rotate و ابطال تکی/سراسری آن وجود دارد. صفحه‌های Orders و Settings پنل مدیریت هنوز Placeholder هستند. Full Backend Suite با ۲۴۶ تست موفق، Frontend Lint/Build و Build/اجرای Docker بررسی شده‌اند؛ اسکن دوربین گوشی و چاپ فیزیکی QR همچنان به آزمون دستگاه واقعی نیاز دارند. لغو/Refund و انقضای خودکار سفارش پرداخت‌نشده پیاده‌سازی نشده‌اند. این نسخه برای توسعه و Demo محلی مناسب است، اما Production-ready نیست.
+<sub>نسخه مستندشده: شاخه `main`، Commit `5876477`، تاریخ ۲۲ دسامبر ۲۰۲۶</sub>
 
-[English README](README.md)
+**وضعیت محصول:** MVP با جریان اصلی مشتری و پنل مدیریت پیاده‌سازی‌شده؛ تست‌های خودکار و Build محلی موفق گزارش شده‌اند. آزمون دستی کامل، آزمون واقعی سرویس‌دهنده‌های بیرونی و Hardening برای Production هنوز لازم‌اند. این نسخه را نباید بدون آماده‌سازی امنیتی و عملیاتی روی اینترنت عمومی منتشر کرد.
 
-## قابلیت‌های پیاده‌سازی‌شده
+[English README](README.md) · [فهرست مستندات فارسی](docs/README.fa.md)
 
-### مشتری
-- مشاهده عمومی منو و جزئیات غذا بدون ورود.
-- مشاهده مواد اولیه فعال، مقدار، واحد و توضیحات آن‌ها در صفحه جزئیات غذا.
-- شناسایی میز با QR یا شماره میز و کد دسترسی.
-- احراز شماره موبایل با OTP و ایجاد/بازیابی حساب دائمی مشتری.
-- نگهداری Access Token در حافظه Frontend و Refresh Token در HttpOnly Cookie.
-- تمدید خودکار Access Token از طریق Refresh Cookie و محافظت CSRF.
-- نگهداری نشست میز در `sessionStorage`.
-- سبد خرید با افزودنی اختیاری و تعداد مستقل برای هر افزودنی.
-- اعتبارسنجی قیمت و موجودی در Backend هنگام Checkout.
-- ثبت سفارش مستقل، ایجاد Payment و شروع پرداخت زرین‌پال.
-- تاریخچه سفارش و مشاهده جزئیات سفارش.
+## چه مسئله‌ای را حل می‌کند؟
+
+سامانه فرآیند سفارش در محل رستوران را به یک جریان دیجیتال تبدیل می‌کند: مشتری منو را روی تلفن همراه می‌بیند، میز را با QR یا کد دستی شناسایی می‌کند، با شماره موبایل وارد می‌شود، سفارش خود را ثبت و پرداخت می‌کند و سپس وضعیت آماده‌سازی و تحویل در پنل‌های عملیاتی مدیریت می‌شود.
+
+## قابلیت‌های اصلی
+
+### تجربه مشتری
+
+- مشاهده منوی عمومی و جزئیات غذا، مواد اولیه و افزودنی‌های مجاز
+- ورود به میز از طریق QR یا شماره میز و کد دسترسی
+- ورود با OTP شماره موبایل
+- سبد خرید و انتخاب تعداد برای هر افزودنی
+- Checkout با اعتبارسنجی سمت سرور و جلوگیری از درخواست تکراری
+- پرداخت از طریق آداپتور زرین‌پال و تأیید سمت Backend
+- تاریخچه و جزئیات سفارش‌های متعلق به مشتری
 
 ### عملیات رستوران
-- مدیریت Category، MenuItem، Addon و قیمت رابطه MenuItemAddon در Django Admin.
-- بارگذاری تصویر غذا از طریق پنل مدیریت.
-- مدیریت میز از پنل React، کد دسترسی، QR قابل دانلود/چاپ، انقضای پیش‌فرض ۳۰روزه، Rotate و ابطال QR تکی/سراسری؛ ابطال QR نشست فعال را لغو نمی‌کند.
-- تنظیم یک بازه ساعت کاری مشترک، منطقه زمانی و فعال/غیرفعال‌کردن پذیرش سفارش.
-- مشاهده سفارش‌های پرداخت‌شده در صف آشپزخانه.
-- تغییر وضعیت هر OrderItem از `QUEUED` به `IN_PREPARATION` و سپس `READY` توسط Kitchen/Manager.
-- نمایش سفارش‌های READY در صف Service.
-- ثبت تحویل واقعی و تغییر Order به `COMPLETED` فقط توسط `SERVICE` یا `MANAGER` پس از آماده‌شدن همه آیتم‌ها؛ زمان، کاربر و رویداد تحویل ذخیره می‌شوند.
+
+- صف Kitchen برای سفارش‌های پرداخت‌شده
+- تغییر وضعیت آماده‌سازی هر آیتم
+- صف Service برای سفارش‌های آماده
+- ثبت تحویل نهایی، زمان و کاربر تحویل‌دهنده
 
 ### پنل مدیریت
-- ورود مدیر با OTP و کنترل نقش `MANAGER` در Frontend و Backend.
-- Dashboard عملیاتی بدون نمایش درآمد.
-- مدیریت دسته‌بندی و غذاهای منو؛ مدیریت پیشرفته مواد اولیه و افزودنی‌ها همچنان در Django Admin انجام می‌شود.
-- مدیریت کارکنان فقط برای نقش‌های `KITCHEN` و `SERVICE`.
-- مدیریت میز، فعال/غیرفعال‌سازی، بازنشانی کد دسترسی، ساخت/Rotate/ابطال QR و ابطال سراسری.
-- صفحه‌های `/management/orders` و `/management/settings` هنوز Placeholder هستند.
 
-### پرداخت و امنیت
-- آداپتور زرین‌پال با پشتیبانی تنظیمات Sandbox و Production.
-- Verify سمت Backend؛ Redirect مرورگر به‌تنهایی موفقیت پرداخت محسوب نمی‌شود.
-- مبلغ داخلی بر حسب تومان و محاسبات مالی با Decimal.
-- OTP، محدودیت نرخ و وضعیت موقت در Redis.
-- Refresh Token چرخشی، Blacklist، ابطال Access Token و `token_version`.
-- Idempotency در Checkout با `Idempotency-Key`.
+- ورود مدیر با OTP و نقش `MANAGER`
+- Dashboard عملیاتی
+- مدیریت دسته‌بندی، غذا و افزودنی
+- تنظیم قیمت افزودنی برای هر غذا به‌صورت مستقل
+- مدیریت کارکنان `KITCHEN` و `SERVICE`
+- مدیریت میز، کد دسترسی و چرخه عمر QR
+- تنظیمات برند، تصویرها، اطلاعات تماس، ساعات کاری و پذیرش سفارش
+
+## نقش‌ها
+
+| نقش | مسئولیت |
+|---|---|
+| `CUSTOMER` | سفارش و مشاهده سفارش‌های خود |
+| `KITCHEN` | آماده‌سازی سفارش و به‌روزرسانی وضعیت آیتم‌ها |
+| `SERVICE` | تحویل سفارش‌های آماده |
+| `MANAGER` | کنترل و مدیریت عملیات و تنظیمات رستوران |
+
+نقش عملیاتی `staff_role` با مجوز `is_staff` در Django Admin متفاوت است.
 
 ## فناوری‌ها
 
 | بخش | فناوری |
 |---|---|
-| Frontend | React 19، React Router، Vite 8 |
-| Backend | Python 3.13، Django 5.2، Django REST Framework |
-| Database | PostgreSQL 17 |
-| Temporary State | Redis 8 |
-| Web Server | Nginx |
-| Payment | ZarinPal REST API v4 |
-| SMS | Kavenegar adapter؛ در Demo محلی از Console provider استفاده می‌شود |
-| Container | Docker و Docker Compose v2 |
+| زبان Backend | Python 3.13 |
+| Backend | Django 5.2.20، Django REST Framework 3.18.3 |
+| API Schema | drf-spectacular 0.30.0، OpenAPI، Swagger UI، ReDoc |
+| Frontend | React 19.3، React Router 8.5، Vite 8.4 |
+| پایگاه داده | PostgreSQL 17 |
+| داده موقت و Rate Limit | Redis 8 |
+| Web Server / Reverse Proxy | Nginx |
+| اجرا و بسته‌بندی | Docker، Docker Compose، Gunicorn |
+| پرداخت | ZarinPal REST API v4 adapter |
+| پیامک | Kavenegar adapter؛ Demo با Console Provider |
 
-## اجرای Demo با Docker Compose
+نسخه دقیق بسته‌ها در `backend/requirements.txt` و `frontend/package-lock.json` ثبت شده است.
 
-فرمان‌ها را از ریشه Repository اجرا کن.
+## اجرای سریع با Docker Compose
 
-### ۱. پیش‌نیازها
-
-- Git
-- Docker Desktop یا Docker Engine همراه Docker Compose v2
-
-### ۲. ساخت Environment
+این روش برای اجرای محلی Demo است. پیش‌نیاز: Docker Engine/Desktop و Docker Compose v2.
 
 ```powershell
 Copy-Item .env.docker.example .env.docker
 ```
 
-فایل `.env.docker` را باز کن و مقادیر تصادفی و منحصربه‌فرد برای این Secretها قرار بده:
-
-- `DJANGO_SECRET_KEY`
-- `JWT_SIGNING_KEY`
-- `OTP_DIGEST_SECRET`
-- `OTP_IDENTIFIER_SECRET`
-- `DB_PASSWORD`
-
-برای تولید پنج Secret تصادفی:
-
-```powershell
-python -c "import secrets; [print(secrets.token_urlsafe(48)) for _ in range(5)]"
-```
-
-برای Demo محلی این تنظیمات را حفظ کن:
-
-```dotenv
-SMS_PROVIDER=console
-ZARINPAL_SANDBOX=True
-```
-
-در حالت `console` پیامک واقعی ارسال نمی‌شود و OTP در لاگ Backend دیده می‌شود. برای آغاز پرداخت Sandbox باید `ZARINPAL_MERCHANT_ID` معتبر داشته باشی؛ مقدار خالی اجازه شروع پرداخت نمی‌دهد.
-
-### ۳. اعتبارسنجی و اجرای سرویس‌ها
+فایل `.env.docker` را باز و برای `DJANGO_SECRET_KEY`، `JWT_SIGNING_KEY`، `OTP_DIGEST_SECRET`، `OTP_IDENTIFIER_SECRET` و `DB_PASSWORD` مقدارهای یکتا و قوی تنظیم کنید. سپس از ریشه Repository:
 
 ```powershell
 docker compose --env-file .env.docker -f infra/docker/compose.yaml config
@@ -106,105 +85,111 @@ docker compose --env-file .env.docker -f infra/docker/compose.yaml up -d --build
 docker compose --env-file .env.docker -f infra/docker/compose.yaml ps
 ```
 
-Backend پیش از اجرای Gunicorn، Migrationها و `collectstatic` را اجرا می‌کند. صبر کن سرویس‌های `db`، `redis` و `backend` سالم شوند.
-
-### ۴. داده Demo و حساب مدیریت
+برای داده نمایشی:
 
 ```powershell
 docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py seed_demo_data
-docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py createsuperuser
 ```
 
-داده Seed شامل میزهای ۱ تا ۸، کد دسترسی آزمایشی `123456`، پذیرش سفارش فعال و تنظیمات ساعت کاری Demo در منطقه `Asia/Tehran` است. مشتری، سفارش و پرداخت ساختگی ساخته نمی‌شود. تصویر غذا را از Admin بارگذاری کن.
-
-### ۵. آدرس‌ها
-
-| سرویس | آدرس پیش‌فرض |
-|---|---|
-| منوی مشتری | `http://localhost:8080` |
-| Django Admin | `http://localhost:8080/admin/` |
-| API | `http://localhost:8080/api/v1/` |
-| صف آشپزخانه | `http://localhost:8080/staff/orders` |
-| ورود کارکنان | `http://localhost:8080/staff/login` |
-| ورود مدیر | `http://localhost:8080/management/login` |
-| Dashboard مدیر | `http://localhost:8080/management` |
-| مدیریت Catalog | `http://localhost:8080/management/catalog` |
-| مدیریت میزها | `http://localhost:8080/management/tables` |
-| مدیریت کارکنان | `http://localhost:8080/management/staff` |
-| PostgreSQL از Host | `127.0.0.1:5434` |
-
-در محیط فعلی این شاخه پورت Frontend برابر `8082` بود؛ در آدرس‌های بالا پورت واقعی `APP_PORT` را قرار بده. برای اسکن QR با گوشی، `FRONTEND_BASE_URL` باید یک آدرس LAN یا عمومی قابل دسترسی از گوشی باشد؛ `localhost` گوشی به کامپیوتر رستوران اشاره نمی‌کند. TTL پیش‌فرض QR برابر ۳۰ روز است و با `TABLE_QR_TOKEN_TTL_SECONDS` تنظیم می‌شود.
-
-### ۶. مشاهده OTP در Demo
+برای منوی فارسی GAIA ROOTS:
 
 ```powershell
-docker compose --env-file .env.docker -f infra/docker/compose.yaml logs -f backend
+docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py seed_gaia_roots_menu
+docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py seed_restaurant_profile
 ```
 
-درخواست OTP را از Frontend بفرست و کد را در خروجی Backend پیدا کن. کد ورود میز (`123456`) با OTP مشتری متفاوت است.
+پورت نمونه Compose برابر `8080` است؛ محیط محلی پروژه می‌تواند `APP_PORT=8082` داشته باشد. آدرس نمونه محیط 8082: `http://localhost:8082/`.
 
-### ۷. پرداخت Sandbox
+راهنمای کامل: [اجرای Docker](docs/08-operations/docker-demo-runbook.fa.md).
 
-`ZARINPAL_SANDBOX=True` را نگه دار و Merchant ID معتبر Sandbox را در `.env.docker` قرار بده. جریان پرداخت در کد پیاده‌سازی شده، اما تست واقعی با حساب و اعتبارنامه مقصد باید جداگانه انجام شود؛ تست‌های Mock جای آن را نمی‌گیرند.
+## اجرای مستقیم بدون Docker
+
+PostgreSQL و Redis باید مستقلاً نصب و اجرا شوند. در ریشه Repository:
+
+```powershell
+Copy-Item .env.example .env
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r backend\requirements.txt
+Set-Location backend
+python manage.py migrate
+python manage.py runserver 127.0.0.1:8000
+```
+
+در Terminal دوم:
+
+```powershell
+Set-Location frontend
+npm ci
+npm run lint
+npm run dev
+```
+
+Vite روی پورت `5137` اجرا می‌شود و `/api` و `/media` را به Django روی `127.0.0.1:8000` Proxy می‌کند.
+
+راهنمای کامل: [اجرای مستقیم بدون Docker](docs/08-operations/local-development-runbook.fa.md).
+
+## آدرس‌های مهم
+
+| مورد | Docker محلی 8082 | اجرای مستقیم |
+|---|---|---|
+| Frontend | `http://localhost:8082/` | `http://127.0.0.1:5137/` |
+| Django Admin | `http://localhost:8082/admin/` | `http://127.0.0.1:8000/admin/` |
+| Swagger UI | `http://localhost:8082/api/docs/` | `http://127.0.0.1:8000/api/docs/` |
+| ReDoc | `http://localhost:8082/api/redoc/` | `http://127.0.0.1:8000/api/redoc/` |
+| OpenAPI | `http://localhost:8082/api/schema/` | `http://127.0.0.1:8000/api/schema/` |
+
+Swagger، ReDoc و Schema فقط وقتی `DJANGO_DEBUG=True` است ثبت می‌شوند.
 
 ## اجرای تست‌ها
 
 Backend:
 
 ```powershell
-docker compose --env-file .env.docker -f infra/docker/compose.yaml exec backend python manage.py test
+Set-Location backend
+python manage.py test
+python manage.py makemigrations --check --dry-run
+python manage.py spectacular --validate
 ```
 
-Frontend (Node.js 22):
+Frontend:
 
 ```powershell
-cd frontend
-npm ci
+Set-Location frontend
 npm run lint
 npm run build
 ```
 
-## ساختار مخزن
+آخرین اعتبارسنجی گزارش‌شده روی Commit `5876477` شامل ۲۶۱ تست Backend موفق، نبود Migration جدید، صفر Error در OpenAPI، موفقیت Lint و Build و ساخت موفق Imageهای Docker بوده است. جزئیات و Warningهای باقی‌مانده در [وضعیت پیاده‌سازی](docs/02-requirements/implementation-status.fa.md) ثبت شده‌اند.
 
-```text
-backend/       Django apps, API, services, migrations
-frontend/      React feature-based application
-infra/docker/  Docker Compose
- docs/         Requirements, architecture, modeling, ADRs, runbooks
-```
+## محدودیت‌های شناخته‌شده
 
-## محدودیت‌های شناخته‌شده MVP
-
-- جریان درخواست لغو، بررسی لغو و Refund هنوز پیاده‌سازی نشده است.
-- دسترسی عملیاتی کارکنان بر اساس `staff_role` و Permissionهای سمت سرور کنترل می‌شود؛ `is_staff` فقط دسترسی به Django Admin را کنترل می‌کند.
-- انقضای خودکار و پاک‌سازی Orderهای `PENDING_PAYMENT` پیاده‌سازی نشده است.
-- ساعات کاری عبوری از نیمه‌شب پشتیبانی نمی‌شود.
-- پنل React مدیریت برای Dashboard، Catalog، Tables و Staff پیاده‌سازی شده است؛ صفحه‌های Orders و Settings هنوز Placeholder هستند. مدیریت پیشرفته مواد اولیه و افزودنی‌ها در Django Admin باقی مانده است.
-- ارسال OTP واقعی به Kavenegar به Credential و Template معتبر و آزمون محیط مقصد نیاز دارد؛ Demo پیش‌فرض Console است.
-- HTTPS، Cookie امن، مانیتورینگ، Backup/Restore، سیاست نگهداری داده و Deployment Production هنوز نیازمند طراحی و آزمون مستقل‌اند.
+- گردش Cancellation و Refund وجود ندارد.
+- انقضای خودکار پرداخت‌های معلق و آزادسازی خودکار منابع پیاده‌سازی نشده است.
+- صفحه و API مدیریتی برای جست‌وجو/عملیات سفارش‌ها در پنل Manager وجود ندارد.
+- CRUD کامل مواد اولیه در پنل React وجود ندارد؛ مدیریت مواد اولیه از Django Admin انجام می‌شود.
+- تست End-to-End واقعی ZarinPal Sandbox و ارسال واقعی Kavenegar با Credential مقصد لازم است.
+- تست کامل دستی فرم‌ها، دستگاه موبایل، اسکن QR و چاپ واقعی باید انجام شود.
+- HTTPS، Backup/Restore، Monitoring، Logging/Retention و استقرار امن VPS هنوز نیازمند تکمیل‌اند.
 
 ## مستندات
 
-- [فهرست مستندات](docs/README.fa.md)
-- [وضعیت پیاده‌سازی قابلیت‌ها](docs/02-requirements/implementation-status.fa.md)
-- [راهنمای Demo با Docker](docs/08-operations/docker-demo-runbook.fa.md)
-- [راهنمای مدیریت میز و QR](docs/08-operations/table-qr-admin-runbook.fa.md)
-- [راهنمای Git](docs/08-operations/git-workflow.fa.md)
-- [طرح API و مرجع OpenAPI](docs/06-system-design/api-outline.fa.md)
-- [طراحی پنل مدیریت](docs/06-system-design/management-panel-design.fa.md)
-- [طراحی کلاس‌های مدیریت](docs/05-modeling/management-class-design.fa.md)
-- [ADR-0009: مرز پنل مدیریت و Backend](docs/07-decisions/0009-management-interface-and-backend-boundaries.fa.md)
-
-### مستندات تعاملی API (فقط محیط توسعه)
-
-در Backend و زمانی که `DJANGO_DEBUG=True` باشد، Schema و رابط‌های تعاملی API در این مسیرها در دسترس‌اند:
-
-- Schema از نوع OpenAPI: `/api/schema/`
-- رابط Swagger UI: `/api/docs/`
-- رابط ReDoc: `/api/redoc/`
-
-در Docker Demo با پورت پیش‌فرض، نشانی Swagger برابر `http://localhost:8080/api/docs/` و نشانی ReDoc برابر `http://localhost:8080/api/redoc/` است. اگر `APP_PORT` را تغییر داده‌ای، همان پورت را در نشانی جایگزین کن. این Routeها فقط در حالت Debug ثبت می‌شوند و با `DJANGO_DEBUG=False` در دسترس نیستند.
+- [فهرست راهنمای فارسی](docs/README.fa.md)
+- [معرفی محصول و متن ارائه دانشگاهی](docs/10-portfolio/product-presentation.fa.md)
+- [راهنمای فنی یکپارچه](docs/10-portfolio/technical-handbook.fa.md)
+- [تاریخچه توسعه از Initial Commit تا نسخه فعلی](docs/10-portfolio/development-history.fa.md)
+- [مرجع URLهای Backend](backend/VALID_URLS.md)
+- [مرجع URLهای Frontend](frontend/VALID_URLS.md)
+- [راهنمای ورود، OTP، نقش‌ها و API](docs/09-reference/authentication-and-api-usage.fa.md)
+- [توضیح توابع View](docs/09-reference/view-function-reference.fa.md)
+- [راه‌اندازی با Docker](docs/08-operations/docker-demo-runbook.fa.md)
+- [راه‌اندازی مستقیم](docs/08-operations/local-development-runbook.fa.md)
 
 ---
 
-این پروژه برای Demo و توسعه محلی است. `DJANGO_DEBUG=True` و HTTP را مستقیماً در اینترنت منتشر نکن.
+این Repository یک MVP برای توسعه، Demo و آماده‌سازی Portfolio است و پیش از ارائه سرویس عمومی به بازبینی امنیت، آزمون عملیاتی و Deployment Hardening نیاز دارد.
+
+## مجوز
+
+این پروژه تحت مجوز [MIT](LICENSE) منتشر شده است.

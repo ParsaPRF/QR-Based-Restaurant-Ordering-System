@@ -23,3 +23,15 @@
 - تثبیت تومان به‌عنوان واحد مرجع داخلی و استفاده از Decimal.
 - تعریف مرز Gateway Adapter و قرارداد مبلغ/واحد Provider در PaymentAttempt.
 - تثبیت طراحی Refund کامل برای MVP.
+
+## [Documentation package - 2026-12-22] - مستندسازی نسخه ادغام‌شده
+
+- همگام‌سازی README فارسی، فهرست docs و وضعیت Implementation با Commit `5876477`.
+- تکمیل مرجع URLهای Backend و Frontend و افزودن APIهای مستقل AddOn در Management.
+- اصلاح توضیح رابطه `MenuItemAddon` و قیمت اختصاصی افزودنی برای هر غذا.
+- افزودن راهنمای اجرای مستقیم بدون Docker.
+- افزودن راهنمای ورود OTP، CSRF، JWT، Refresh Cookie، Table Session و نقش‌ها.
+- افزودن مرجع توابع و Handlerهای View.
+- ثبت تاریخچه توسعه از Initial Commit تا Merge نهایی.
+- افزودن متن معرفی محصول، متن ارائه دانشگاهی و دو PDF فارسی.
+- اصلاح Originهای نمونه `.env.example` با پورت واقعی Vite یعنی `5137`.

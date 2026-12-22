@@ -14,7 +14,7 @@ The P0–P9 sequence below is the original planning baseline, not a list of work
 | P5 — Orders & Checkout | Order, OrderItem, snapshots, checkout validation | Delivered |
 | P6 — Payments | Payment, PaymentAttempt, verification/callback, idempotency | Implemented in code; real provider-account verification remains external |
 | P7 — Kitchen & Tracking | Paid-order queue, item statuses, customer display | Delivered, including Service handover confirmation |
-| P8 — Management & Cancellation | Administration, cancellation, and Refund | Partially delivered; Django Admin and operational roles exist, while Cancellation/Refund and the React management portal are not implemented |
+| P8 — Management & Cancellation | Administration, cancellation, and Refund | Partially delivered; Dashboard, Catalog/AddOns, Staff, Tables/QR and Settings are implemented in React Management. Manager Orders, Cancellation and Refund remain unimplemented |
 | P9 — Frontend Integration & Hardening | QR-to-order workflow, tests, and failure handling | Core customer/staff flows delivered; production hardening and full React management remain |
 
 ## Next Planned Delivery — Management Portal

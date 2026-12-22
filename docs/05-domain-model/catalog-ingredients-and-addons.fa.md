@@ -123,7 +123,18 @@ MenuItem 1 ─── * MenuItemAddon      * ─── 1 Addon
 - غذای ناموجود یا متعلق به دسته‌بندی غیرفعال در فهرست عمومی نمایش داده نمی‌شود.
 - افزودنی فقط وقتی برگردانده می‌شود که `MenuItemAddon.is_available=True` و `Addon.is_active=True` باشد.
 - ماده اولیه فقط وقتی برگردانده می‌شود که `Ingredient.is_active=True` باشد.
-- Endpoint عمومی CRUD برای Ingredient یا Addon وجود ندارد؛ مدیریت از Django Admin انجام می‌شود.
+- API عمومی CRUD برای Ingredient وجود ندارد؛ CRUD افزودنی در پنل مدیریت از مسیر `/api/v1/management/catalog/addons/` و قیمت/ارتباط افزودنی برای هر غذا از فیلد `addon_links` مدیریت می‌شود. مدیریت مواد اولیه از Django Admin انجام می‌شود.
+
+## API مدیریت افزودنی
+
+این Endpointها فقط برای حساب فعال با نقش `MANAGER` و از طریق Permission سمت Backend قابل استفاده‌اند:
+
+| روش | مسیر | کاربرد |
+|---|---|---|
+| GET, POST | `/api/v1/management/catalog/addons/` | فهرست و ایجاد AddOn عمومی |
+| GET, PATCH | `/api/v1/management/catalog/addons/{id}/` | دریافت و ویرایش نام، توضیح و وضعیت فعال‌بودن |
+
+قیمت AddOn در این CRUD عمومی تنظیم نمی‌شود؛ قیمت با `addon_links` هنگام ایجاد/ویرایش MenuItem ثبت می‌شود و در `MenuItemAddon.price` نگهداری می‌شود. مواد اولیه همچنان در Django Admin مدیریت می‌شوند.
 
 ## سفارش و Snapshot
 

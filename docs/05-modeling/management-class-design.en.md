@@ -1,6 +1,8 @@
+> **Status note:** This is a conceptual class-design artifact and may include abstractions not represented as concrete runtime classes. The current runtime implementation and API ownership are documented in [management-panel-design.fa.md](../06-system-design/management-panel-design.fa.md) and [project-structure.fa.md](../04-architecture/project-structure.fa.md).
+
 # Management Class Design — Dashboard and Domain Boundaries
 
-**Status:** Proposed design; the classes and paths in this document are not implemented in the runtime yet.
+**Status:** Historical conceptual design, not an exact runtime class map. In `main@5876477`, `ManagementDashboardView`, the dashboard summary service and `IsManager` are implemented, while Catalog, Staff, Tables and Settings operations live in their owning Domain APIs. Some DTOs, classes and proposed capabilities in this document remain design-only. See the [current Management panel design](../06-system-design/management-panel-design.fa.md), [project structure](../04-architecture/project-structure.fa.md) and [View function reference](../09-reference/view-function-reference.fa.md) for runtime details.
 
 ## Goal
 

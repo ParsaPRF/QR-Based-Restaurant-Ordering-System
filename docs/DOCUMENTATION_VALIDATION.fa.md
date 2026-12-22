@@ -1,36 +1,43 @@
-# گزارش اعتبارسنجی و همگام‌سازی مستندات
+# گزارش بررسی و همگام‌سازی مستندات
 
-**مبنای منبع:** `main` در Commit `042ba36` (۲۰ دسامبر ۲۰۲۶)
-**دامنه:** تطبیق ادعاهای مستندات با مدل‌ها، Permissionها، Viewها، URLها و Router موجود در همان Commit.
+**Snapshot هدف:** `main` / `5876477` / ۲۲ دسامبر ۲۰۲۶
+**ورودی بررسی:** `qr-documentation-input.zip` شامل Source Archive و Git Bundle
+**Git:** تاریخچه قابل‌دسترسی شاخه main شامل ۹۹ Commit؛ مسیر First-parent شامل ۴۸ Commit
+**روش بررسی:** تطبیق ایستای سورس، URL configuration، Router، Viewها، تنظیمات Docker و Git history.
 
-## یافته‌های تأییدشده در کد
+## یافته‌های اصلاح‌شده
 
-- نقش‌های عملیاتی در `identity.User.staff_role` تعریف شده‌اند: `CUSTOMER`، `KITCHEN`، `SERVICE` و `MANAGER`.
-- `IsKitchenStaff` دسترسی `KITCHEN` و `MANAGER` را می‌پذیرد؛ `IsServiceStaff` دسترسی `SERVICE` و `MANAGER` را می‌پذیرد. `is_staff` فقط مربوط به Django Admin است.
-- آماده‌سازی آیتم‌ها در مسیر `QUEUED → IN_PREPARATION → READY` انجام می‌شود. سفارش زمانی READY می‌شود که همه آیتم‌ها READY باشند.
-- فقط `SERVICE` و `MANAGER` می‌توانند سفارش پرداخت‌شده READY را تحویل‌شده ثبت کنند. `delivered_at`، `delivered_by` و `OrderActivity.ORDER_DELIVERED` ذخیره می‌شوند.
-- `Ingredient` و `MenuItemIngredient` مدل‌های موجودند؛ API عمومی مواد اولیه فعال را برمی‌گرداند و `MenuItemDetailsPage` آن‌ها را با `IngredientAccordion` نمایش می‌دهد.
-- مسیر عمومی پروفایل رستوران `GET /api/v1/restaurant/public-info/` ثبت شده است.
-- مسیرهای `/staff/orders` و `/staff/service` در Router وجود دارند؛ مسیرهای `/management/...` همچنان Placeholder هستند.
+- مرجع Backend URL به‌روزرسانی شد و Endpointهای AddOn Management افزوده شدند.
+- توضیح API Outline درباره AddOn از مدیریت صرفاً Django Admin به CRUD موجود مدیریت و قیمت‌گذاری در `MenuItemAddon` اصلاح شد.
+- مرجع Frontend URL با مسیرهای موجود و نقش‌های CUSTOMER، KITCHEN، SERVICE و MANAGER هماهنگ شد.
+- وضعیت فعلی Implementation Status با قابلیت‌های مدیریت Dashboard، Catalog، AddOn، Staff، Tables/QR و Settings هماهنگ شد.
+- ساختار پروژه و معماری برای وجود Django App به نام `management` و اتصال واقعی Nginx/Vite/Django اصلاح شدند.
+- `.env.example` برای Vite روی پورت واقعی `5137` به‌روزرسانی شد.
+- راهنمای اجرای مستقیم بدون Docker افزوده شد؛ راهنمای Docker موجود در فهرست مستندات نگهداری شد.
+- راهنمای OTP، JWT، CSRF، Refresh Cookie، TableSession و Checkout تکمیل شد.
+- مرجع Handlerهای View/ API View تهیه شد.
+- متن معرفی محصول، متن ارائه دانشگاهی، کتابچه فنی و تاریخچه توسعه افزوده شدند.
 
-## اصلاحات مستنداتی این بسته
+## مواردی که عمداً قابلیت تکمیل‌شده معرفی نشده‌اند
 
-- به‌روزرسانی Snapshot و راهنمای شروع مستندات فارسی/انگلیسی.
-- همگام‌سازی معرفی محصول، Scope، Glossary، FR-036، BR-018 و UC-06 با گردش واقعی تحویل.
-- اصلاح Implementation Status برای نمایش مواد اولیه در UI مشتری.
-- اصلاح معماری، تفکیک ماژول‌ها، User Model و ADRهای مرتبط با نقش کارکنان.
-- افزودن Ingredient، MenuItemIngredient و OrderActivity به مدل دامنه، ERD و Class Diagram.
-- افزودن مسیر عمومی اطلاعات رستوران به API Outline.
-- اصلاح وضعیت تاریخی نقشه P0–P9 و افزودن راهنمای انگلیسی مدل مواد اولیه.
-- ترجمه واقعی `0007-custom-user-model.fa.md` که قبلاً محتوای انگلیسی داشت.
-- بازتولید بخش Git history و SVG در README با refs محلی پس از دریافت Commit مبنا.
+- مسیر React برای `/management/orders` و API مدیریتی تجمیعی سفارش‌ها وجود ندارد.
+- CRUD کامل مواد اولیه از پنل React مدیریت وجود ندارد؛ Django Admin مسیر فعلی مدیریت است.
+- Cancellation/Refund و پاک‌سازی خودکار پرداخت‌های معلق تکمیل نشده‌اند.
+- آزمون دستی کامل UI، آزمون End-to-End واقعی Kavenegar/ZarinPal و Production Hardening در این Snapshot تأیید نشده‌اند.
 
-## اعتبارسنجی و محدودیت‌ها
+## نتایج تست ثبت‌شده
 
-این مرور، بررسی ایستای سورس و مسیرهای ثبت‌شده در Commit مبناست. این بسته تست‌های Backend یا Frontend را اجرا نمی‌کند و ادعای اجرای مجدد آن‌ها را ندارد. نتایج تست تاریخی که در Implementation Status ذکر شده‌اند باید با همان محدوده و زمان گزارش‌شده تفسیر شوند.
+نتایج زیر از آخرین اجرای گزارش‌شده کاربر روی Commit `5876477` ثبت شده‌اند؛ این بازبینی ZIP به‌تنهایی تست‌ها را دوباره اجرا نکرده است.
 
-تراکنش واقعی ZarinPal Sandbox و ارسال واقعی Kavenegar همچنان به Credential و آزمون محیط مقصد نیاز دارند. Production hardening، HTTPS، تنظیم Cookieهای امن، Backup، Observability و پنل کامل مدیریت React نیز جزو قابلیت‌های تکمیل‌شده محسوب نمی‌شوند.
+| بررسی | نتیجه گزارش‌شده |
+|---|---|
+| `python manage.py test` | ۲۶۱ تست، OK |
+| `makemigrations --check --dry-run` | No changes detected |
+| `spectacular --validate` | صفر Error و یک Warning نام Enum |
+| `npm run lint` | موفق |
+| `npm run build` | موفق با Warning غیرمسدودکننده Dynamic Import |
+| Docker Build و Compose | Build موفق؛ Backend/DB/Redis سالم و Frontend Started |
 
-## اسنادی که عمداً بدون تغییر باقی می‌مانند
+## محدودیت بررسی
 
-`workflows.en/fa.md`، `catalog-class-design.en/fa.md`، `staff-access-class-design.en/fa.md`، `notifications-class-design.en/fa.md`، راهنماهای QR و CI، راهنمای Docker فارسی، سناریوی Demo MVP و راهنمای Seed در این بازبینی مغایرت اجرایی قطعی نداشتند.
+این سند گزارش بررسی ایستای Snapshot است. فرم‌های UI در مرورگر به‌صورت دستی تست نشده‌اند. تراکنش واقعی Sandbox و ارسال واقعی پیامک، امنیت Production، Backup/Restore و Monitoring نیز در این بسته به‌صورت عملی آزموده نشده‌اند.

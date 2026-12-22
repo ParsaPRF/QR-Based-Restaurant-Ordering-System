@@ -1,3 +1,5 @@
+> **Historical/current status:** The decision text below records the original proposal when the management pages were placeholders. It was subsequently implemented in `main@5876477` for Dashboard, Catalog, AddOns, Staff, Tables/QR, and Settings. Orders and Cancellation/Refund remain outside the current runtime. See the [current management panel design](../06-system-design/management-panel-design.en.md).
+
 # ADR-0009: React Management Portal and Backend Boundary
 
 - **Status:** Accepted as target architecture; not implemented

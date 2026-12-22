@@ -1,8 +1,10 @@
-# ساختار پروژه — وضعیت فعلی و توسعه آینده
+# ساختار پروژه — Snapshot نهایی پنل مدیریت
 
-این سند بین مسیرهای موجود در مخزن و ماژول‌های احتمالی آینده تفاوت می‌گذارد. برای ساختار امروز، Tree واقعی Repository مرجع است.
+**نسخه مرجع:** `main` / `5876477` / ۲۲ دسامبر ۲۰۲۶
 
-## ساختار فعلی مخزن
+این سند ساختار موجود در همین Snapshot را توصیف می‌کند. ماژول‌های موجود را از ایده‌های احتمالی آینده جدا کرده‌ایم؛ پوشه یا App آینده در اینجا به‌عنوان قابلیت موجود معرفی نمی‌شود.
+
+## ساختار اصلی مخزن
 
 ```text
 .
@@ -14,7 +16,8 @@
 │   │   ├── tables/
 │   │   ├── restaurant_settings/
 │   │   ├── orders/
-│   │   └── payments/
+│   │   ├── payments/
+│   │   └── management/
 │   ├── config/
 │   ├── tests/
 │   ├── Dockerfile
@@ -25,40 +28,53 @@
 │   ├── src/features/
 │   ├── src/shared/
 │   ├── Dockerfile
-│   └── nginx.conf
+│   ├── nginx.conf
+│   └── vite.config.js
 ├── infra/docker/compose.yaml
 ├── docs/
 ├── .env.example
 └── .env.docker.example
 ```
 
-## مالکیت Django Appها
+## مسئولیت Django Appها
 
-| App | مسئولیت فعلی |
+| App | مسئولیت موجود |
 |---|---|
-| `identity` | مدل مشترک و سفارشی User جنگو |
-| `customer_auth` | OTP، ارسال SMS، Rate Limit در Redis، چرخه JWT و ابطال Token |
-| `catalog` | Category، MenuItem، Addon، MenuItemAddon و منوی عمومی |
-| `tables` | RestaurantTable، TableSession و دسترسی QR/دستی |
-| `restaurant_settings` | ساعت کاری، منطقه زمانی و پذیرش سفارش در رکورد تک‌نمونه |
-| `orders` | Order/OrderItem/OrderItemAddon، Checkout و API مشتری/آشپزخانه |
-| `payments` | Payment، PaymentAttempt و آداپتور زرین‌پال |
+| `identity` | User سفارشی، نقش عملیاتی، اعتبارسنجی/مجوزهای هویت و Token Version |
+| `customer_auth` | CSRF، OTP، Provider پیامک، Redis Rate Limit، JWT Refresh و Logout |
+| `catalog` | Category، MenuItem، AddOn، MenuItemAddon، Ingredient، MenuItemIngredient و منوی عمومی |
+| `tables` | RestaurantTable، QR token، کد دسترسی و TableSession |
+| `restaurant_settings` | پروفایل عمومی، ساعت کاری، Timezone، پذیرش سفارش و API مدیریتی تنظیمات |
+| `orders` | Order، OrderItem، Snapshot افزودنی، Checkout، صف Kitchen، تحویل Service و OrderActivity |
+| `payments` | Payment، PaymentAttempt، درخواست پرداخت و Verify درگاه |
+| `management` | Dashboard و Serializerهای مدیریتی؛ عملیات دامنه‌ای در App مالک همان داده باقی می‌ماند |
 
-در مخزن فعلی Django App مستقلی با نام `staff_access` یا `notifications` نداریم. این مفاهیم فعلاً به شکل حداقلی با `is_staff` جنگو و سرویس SMS داخل `customer_auth` پوشش داده شده‌اند.
+`management` مالک مدل Category، MenuItem، User، Table یا RestaurantSettings نیست؛ فقط APIهای مدیریتی را در Namespace مشترک `/api/v1/management/` منتشر می‌کند.
 
 ## Featureهای Frontend
 
-پوشه‌های واقعی شامل `authentication`، `catalog`، `customer`، `cart`، `checkout`، `orders`، `staff` و `management` هستند. Routeهای مدیریت فعلاً Placeholder نمایش می‌دهند و پنل کامل React نیستند.
+| Feature | مسئولیت |
+|---|---|
+| `authentication` | OTP و وضعیت احراز هویت |
+| `catalog` | منو و جزئیات غذا |
+| `customer` | ورود به میز و تجربه مشتری |
+| `cart` | سبد خرید |
+| `checkout` | ثبت سفارش و پرداخت |
+| `orders` | تاریخچه و جزئیات سفارش |
+| `staff` | ورود کارکنان، Kitchen و Service |
+| `management` | Dashboard، Catalog، AddOn، Staff، Tables و Settings |
+| `shared` | API Client، ابزارها، اجزا و منطق مشترک |
 
-## زیرساخت
+## زیرساخت و مرزهای Runtime
 
-`infra/docker/compose.yaml` چهار سرویس `db`، `redis`، `backend` و `frontend` را تعریف می‌کند. Volumeهای نام‌دار داده PostgreSQL، Media و Static را نگه می‌دارند. Redis موقت است و Persistence آن عمداً خاموش است. Nginx، Frontend را ارائه می‌کند و مسیرهای `/api/` و `/admin/` را به Django می‌فرستد.
+Compose چهار سرویس `db`، `redis`، `backend` و `frontend` دارد. Backend با Gunicorn اجرا می‌شود؛ Nginx در Container فرانت‌اند فایل‌های React را ارائه و مسیرهای `/api/` و `/admin/` را به Backend هدایت می‌کند. Volumeهای PostgreSQL، Media و Static پایدارند؛ Redis در پیکربندی فعلی Demo با Persistence خاموش اجرا می‌شود.
 
-## ماژول‌های احتمالی آینده
+## مواردی که هنوز ماژول مستقل یا قابلیت کامل نیستند
 
-- `staff_access`: فقط در صورت نیاز واقعی به مدل دامنه نقش/مجوز فراتر از `is_staff` و Django Groups.
-- `notifications`: فقط در صورت افزودن تاریخچه ارسال، Template، Retry و اعلان‌های فراتر از OTP.
-- `management`: اپلیکیشن برنامه‌ریزی‌شده برای داشبورد و هماهنگی درخواست‌های مدیریتی؛ درخت فعلی مخزن هنوز این App را ندارد. این App مالک مدل‌های Catalog، Tables، Orders یا Identity نخواهد بود.
-- مدل و API لغو/Refund: پیش از معرفی این گردش‌کارها به‌عنوان قابلیت پیاده‌سازی‌شده لازم‌اند.
+- App مستقل `notifications` یا تاریخچه اعلان‌ها وجود ندارد؛ OTP از Serviceهای `customer_auth` ارسال می‌شود.
+- App مستقل `staff_access` وجود ندارد؛ نقش‌ها و Permissionها در `identity` تعریف شده‌اند.
+- پنل React برای مدیریت سفارش‌ها (`/management/orders`) و API تجمیعی مدیریتی سفارش‌ها در این Snapshot وجود ندارد.
+- CRUD کامل مواد اولیه در پنل React مدیریت وجود ندارد؛ مدیریت فعلی آن‌ها از Django Admin انجام می‌شود.
+- Cancellation/Refund و فرایند کامل انقضای خودکار Payment معلق پیاده‌سازی نشده‌اند.
 
-برای هماهنگی ظاهری با یک نمودار، پوشه خالی نساز. هنگام شروع پیاده‌سازی یک ماژول آن را ایجاد کن و همین سند را در همان تغییر به‌روز کن.
+برای Routeها به `backend/VALID_URLS.md` و `frontend/VALID_URLS.md` مراجعه کنید. برای توضیح اتصال سرویس‌ها، `architecture-overview.fa.md` و راهنمای فنی Portfolio را ببینید.

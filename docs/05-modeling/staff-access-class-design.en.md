@@ -1,27 +1,48 @@
 # Staff Access — Current Implementation and Future Scope
 
-## Current implementation
+**Reference:** `main@5876477`, 2026-12-22.
 
-Customer and staff accounts share the `identity.User` model. Staff sign-in reuses Customer Auth OTP; there is no public staff registration, and staff accounts must be created through Django Admin.
+## Identity and roles
+
+Customer and staff accounts share the `identity.User` model. Staff and Manager sign-in reuse the OTP flow in `customer_auth`; operational accounts must be provisioned before sign-in.
 
 The `staff_role` field supports four values:
 
-- `CUSTOMER`: default role for customer accounts.
-- `KITCHEN`: read the kitchen queue and advance item preparation states.
-- `SERVICE`: read ready orders and confirm delivery.
-- `MANAGER`: operational access to both Kitchen and Service workflows.
+- `CUSTOMER`: default customer role.
+- `KITCHEN`: access the kitchen queue and advance item preparation states.
+- `SERVICE`: view ready orders and confirm delivery.
+- `MANAGER`: access the React management portal and the Kitchen/Service operational APIs.
 
-`GET /api/v1/customer-auth/staff/me/` returns the authenticated account's staff role; CUSTOMER accounts receive 403. Server-side API permissions remain authoritative regardless of Frontend navigation: `IsKitchenStaff` allows KITCHEN/MANAGER and `IsServiceStaff` allows SERVICE/MANAGER.
+`GET /api/v1/customer-auth/staff/me/` returns the authenticated account's role; CUSTOMER accounts receive 403. Backend permissions remain authoritative regardless of Frontend navigation:
 
-`is_staff` and `is_superuser` remain Django Admin permissions. Do not enable them merely to grant operational staff access. Ordinary Kitchen/Service workers should not receive Django Admin or superuser privileges just to use operational pages.
+- `IsKitchenStaff` allows `KITCHEN` and `MANAGER`.
+- `IsServiceStaff` allows `SERVICE` and `MANAGER`.
+- `IsManager` allows only an active user with the exact `MANAGER` role to access Management APIs.
+
+## Staff provisioning and management
+
+The React portal at `/management/staff` supports listing, creating, updating and deactivating operational staff. The staff-management API provisions only `KITCHEN` and `SERVICE`; it cannot create or promote an account to `MANAGER`. A Manager account must be provisioned through a trusted process.
+
+- `GET, POST /api/v1/management/staff/`
+- `GET, PATCH /api/v1/management/staff/{user_id}/`
+
+Changing a staff role or deactivating the account invalidates existing sessions through `token_version`.
+
+Keep these Django fields separate from the operational role:
+
+- `staff_role`: product role used by API permissions.
+- `is_staff`: permission to sign in to Django Admin.
+- `is_superuser`: full Django Admin privileges.
+
+Kitchen and Service workers do not need Django Admin or superuser privileges for their operational pages.
 
 ## Activity and handover records
 
-`OrderActivity` records `ITEM_STATUS_CHANGED`, `ORDER_READY`, and `ORDER_DELIVERED` events with actor, order, optional item, before/after status, and timestamp. The Order model stores `ready_at`, `delivered_at`, and `delivered_by`. Only Service/Manager can confirm delivery of a READY order; Kitchen can only advance item-preparation states.
+`OrderActivity` records `ITEM_STATUS_CHANGED`, `ORDER_READY`, and `ORDER_DELIVERED` events with actor, order, optional item, before/after status, and timestamp. The Order model stores `ready_at`, `delivered_at`, and `delivered_by`. Only Service/Manager can confirm delivery of a READY order; Kitchen advances item-preparation states.
 
 ## Limitations and future scope
 
-- A React management portal and management operations for catalog, tables, restaurant settings, staff administration, and refunds are not part of this MVP; those operations continue through Django Admin.
-- The current MANAGER role shares operational Kitchen/Service access. It does not imply a complete management portal or fine-grained management permissions.
+- The current React Management portal includes Dashboard, Catalog, AddOns, Staff, Tables/QR, and Restaurant Settings. The `/management/orders` page and manager order-search API are not implemented.
+- Full Ingredient CRUD is not available in the React Management UI; Django Admin remains the current management path.
 - `OrderActivity` is order-workflow history, not a standalone Notification/NotificationAttempt system or comprehensive audit coverage for every domain operation.
-- Before adding management operations, define least-privilege boundaries, Catalog/Tables/Settings permissions, and audit reporting for each operation separately.
+- Future management domains should receive least-privilege permissions and explicit audit coverage.
