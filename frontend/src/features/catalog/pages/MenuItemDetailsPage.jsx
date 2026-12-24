@@ -1,5 +1,5 @@
+import MenuPlaceholder from '../components/MenuPlaceholder.jsx'
 import { useEffect, useState } from 'react'
-import { ImageOff } from 'lucide-react'
 import {
   Link,
   useNavigate,
@@ -166,10 +166,7 @@ function MenuItemDetailsContent({ itemId, editLineId }) {
           {item.imageUrl ? (
             <img src={item.imageUrl} alt={item.name} />
           ) : (
-            <div className="menu-item-image-fallback vegan-image-fallback">
-              <ImageOff size={40} />
-              <span>تصویر غذا موجود نیست</span>
-            </div>
+            <MenuPlaceholder name={item.name} size={40} />
           )}
         </div>
 
@@ -228,7 +225,9 @@ function MenuItemDetailsContent({ itemId, editLineId }) {
           <span>مبلغ نهایی</span>
           <strong>{formatPrice(finalTotal)}</strong>
         </div>
-        <Button
+        {import.meta.env.VITE_MENU_ONLY === 'true' ? (
+          <Link to="/#menuSection">بازگشت به منو</Link>
+        ) : <Button
           className="menu-item-submit vegan-details__submit"
           disabled={!item.isAvailable}
           onClick={handleSubmit}
@@ -238,7 +237,7 @@ function MenuItemDetailsContent({ itemId, editLineId }) {
             : editLineId
               ? 'ذخیره تغییرات'
               : 'افزودن به سبد خرید'}
-        </Button>
+        </Button>}
       </section>
     </section>
   )

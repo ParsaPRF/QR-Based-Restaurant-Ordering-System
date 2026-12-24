@@ -1,6 +1,8 @@
 import { RouterProvider } from 'react-router/dom'
 
-import { router } from './app/router/router.jsx'
+const { router } = import.meta.env.VITE_MENU_ONLY === 'true'
+  ? await import('./app/router/menuRouter.jsx')
+  : await import('./app/router/router.jsx')
 import { CartProvider } from './features/cart/context/CartProvider.jsx'
 
 export default function App() {

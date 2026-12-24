@@ -10,6 +10,7 @@ import { Link, useLocation, Outlet } from 'react-router'
 import { useCart } from '../../cart/context/useCart.js'
 
 export default function CustomerLayout() {
+  const demo = import.meta.env.VITE_MENU_ONLY === 'true'
   const { itemCount } = useCart()
   const { pathname, hash } = useLocation()
   const isDetailsPage = pathname.startsWith('/items/')
@@ -55,6 +56,7 @@ export default function CustomerLayout() {
           >
             <Search size={19} />
           </Link>
+          {demo ? <small>منوی نمایشی</small> : (
           <Link
             to="/cart"
             className="vegan-icon-button vegan-icon-button--cart"
@@ -65,6 +67,7 @@ export default function CustomerLayout() {
               <span className="vegan-cart-count">{itemCount}</span>
             )}
           </Link>
+          )}
         </div>
       </header>
       <main
@@ -75,6 +78,7 @@ export default function CustomerLayout() {
         <Outlet />
       </main>
       <nav
+        style={demo ? { gridTemplateColumns: "1fr 1fr" } : undefined}
         className={`vegan-bottom-nav ${
           isDetailsPage ? 'vegan-bottom-nav--flow' : ''
         }`}
@@ -96,6 +100,7 @@ export default function CustomerLayout() {
           <Utensils size={20} />
           <span>منو</span>
         </Link>
+        {!demo && <>
         <Link
           to="/cart"
           className={`vegan-nav-item ${isCartActive ? 'is-active' : ''}`}
@@ -112,6 +117,7 @@ export default function CustomerLayout() {
           <ReceiptText size={20} />
           <span>سفارش‌ها</span>
         </Link>
+        </>}
       </nav>
     </div>
   )

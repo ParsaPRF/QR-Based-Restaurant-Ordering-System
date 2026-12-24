@@ -1,5 +1,6 @@
+import MenuPlaceholder from '../components/MenuPlaceholder.jsx'
 import { useState } from 'react'
-import { ArrowLeft, ImageOff } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { formatPrice } from '../../../shared/utils/formatPrice.js'
@@ -27,10 +28,7 @@ export default function MenuItemCard({ item }) {
             onError={() => setFailedImageUrl(item.imageUrl)}
           />
         ) : (
-          <div className="menu-item-image-fallback vegan-image-fallback">
-            <ImageOff size={28} />
-            <span>تصویر موجود نیست</span>
-          </div>
+          <MenuPlaceholder name={item.name} size={28} />
         )}
 
         {!item.isAvailable && (
