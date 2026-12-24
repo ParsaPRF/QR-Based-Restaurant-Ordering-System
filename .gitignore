@@ -246,3 +246,6 @@ node_modules/
 /qr-restaurant-*-lint-fix*/
 /qr-restaurant-mvp-patch*.zip
 /qr-restaurant-*-lint-fix*.zip
+
+# Local-only OTP demo configuration
+/.demo-phone
