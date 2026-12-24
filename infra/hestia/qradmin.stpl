@@ -1,0 +1,27 @@
+server {
+    listen %ip%:%web_ssl_port% ssl;
+    server_name %domain_idn% %alias_idn%;
+    ssl_certificate %ssl_pem%;
+    ssl_certificate_key %ssl_key%;
+    include %home%/%user%/conf/web/%domain%/nginx.ssl.conf_*;
+
+    root %sdocroot%;
+    index index.html;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    client_max_body_size 10m;
+    location = / { return 302 /admin/; }
+    location /static/ { alias /opt/qrfood/backend/staticfiles/; }
+    location ~* ^/media/.*\.(png|jpe?g|webp|gif|avif)$ {
+        root /opt/qrfood/backend;
+    }
+    location /admin/ {
+        limit_req zone=qr_admin_login burst=6 nodelay;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_pass http://unix:/run/qrfood/menu.sock;
+    }
+    location / { return 404; }
+}

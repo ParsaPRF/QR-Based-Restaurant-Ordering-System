@@ -7,6 +7,8 @@ Group=www-data
 SupplementaryGroups=qrfood
 RuntimeDirectory=qrfood
 WorkingDirectory=/opt/qrfood/backend
+Environment=DJANGO_SETTINGS_MODULE=config.hosted
+ReadWritePaths=/opt/qrfood/backend/media
 ExecStart=/opt/qrfood/venv/bin/gunicorn config.wsgi:application --workers 1 --threads 3 --bind unix:/run/qrfood/menu.sock --umask 007
 Restart=on-failure
 NoNewPrivileges=yes
