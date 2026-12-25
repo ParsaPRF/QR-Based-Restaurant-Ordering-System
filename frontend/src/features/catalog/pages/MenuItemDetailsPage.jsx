@@ -225,7 +225,7 @@ function MenuItemDetailsContent({ itemId, editLineId }) {
           <span>مبلغ نهایی</span>
           <strong>{formatPrice(finalTotal)}</strong>
         </div>
-        {import.meta.env.VITE_MENU_ONLY === 'true' ? (
+        {import.meta.env.VITE_MENU_ONLY === 'true' && import.meta.env.VITE_TERMINAL_DEMO !== 'true' ? (
           <Link to="/#menuSection">بازگشت به منو</Link>
         ) : <Button
           className="menu-item-submit vegan-details__submit"

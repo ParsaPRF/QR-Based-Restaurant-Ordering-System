@@ -1,6 +1,5 @@
 import MenuPlaceholder from '../components/MenuPlaceholder.jsx'
 import { useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { formatPrice } from '../../../shared/utils/formatPrice.js'
@@ -45,20 +44,19 @@ export default function MenuItemCard({ item }) {
         <div className="menu-item-card__footer vegan-food-card__footer">
           <strong className="vegan-food-card__price">
             {formatPrice(item.price)}
-            <small>تومان</small>
           </strong>
 
           <Link
             to={`/items/${item.id}`}
             className="vegan-food-card__details"
-            aria-label={`مشاهده جزئیات ${item.name}`}
+            aria-label={`انتخاب و مشاهده جزئیات ${item.name}`}
             aria-disabled={!item.isAvailable}
             tabIndex={item.isAvailable ? 0 : -1}
             onClick={(event) => {
               if (!item.isAvailable) event.preventDefault()
             }}
           >
-            <ArrowLeft size={17} />
+            {item.isAvailable ? 'انتخاب' : 'ناموجود'}
           </Link>
         </div>
       </div>

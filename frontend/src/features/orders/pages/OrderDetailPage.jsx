@@ -102,7 +102,9 @@ export default function OrderDetailPage() {
         ))}
       </div>
       {order.customer_note && <p>توضیحات: {order.customer_note}</p>}
-      {order.payment_status !== 'SUCCESS' && ['PENDING_PAYMENT', 'FAILED', 'UNKNOWN'].includes(order.status) && (
+      {import.meta.env.VITE_TERMINAL_DEMO === 'true' ? (
+        <p>سفارش آزمایشی است. پرداخت و ارسال به آشپزخانه فعال نیست.</p>
+      ) : order.payment_status !== 'SUCCESS' && ['PENDING_PAYMENT', 'FAILED', 'UNKNOWN'].includes(order.status) && (
         <button className="workflow-button workflow-button--primary" disabled={paying} onClick={handleRetryPayment}>
           {paying ? 'در حال انتقال...' : 'تلاش دوباره برای پرداخت'}
         </button>

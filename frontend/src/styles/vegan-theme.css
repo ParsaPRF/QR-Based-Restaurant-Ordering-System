@@ -496,6 +496,7 @@ a:hover {
 }
 
 .menu-item-card__footer.vegan-food-card__footer {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -521,11 +522,12 @@ a:hover {
 
 .vegan-food-card__details {
   display: grid;
-  flex: 0 0 31px;
+  flex: 0 0 auto;
   place-items: center;
-  width: 31px;
+  width: auto;
   height: 31px;
-  padding: 0;
+  padding: 0 9px;
+  font-size: 11px;
   color: white;
   background: var(--menu-action, #244a38);
   border: 0;

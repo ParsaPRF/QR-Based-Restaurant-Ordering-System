@@ -27,6 +27,10 @@ export default function CartPage() {
     clearCart,
   } = useCart()
 
+  const hasTable = Boolean(getTableSessionToken())
+  const next = !hasTable ? '/table' : import.meta.env.VITE_TERMINAL_DEMO === 'true'
+    ? '/login?next=%2Fcheckout' : '/checkout'
+
   const grandTotal = items.reduce(
     (total, item) =>
       total + getConfiguredUnitPrice(item) * item.quantity,
@@ -39,7 +43,7 @@ export default function CartPage() {
         <h1>سبد خرید</h1>
         <p>هنوز غذایی به سبد خرید اضافه نکرده‌ای.</p>
 
-        <Link to="/">مشاهده منو</Link>
+        <Link to="/#menuSection">مشاهده منو</Link>
       </section>
     )
   }
@@ -174,13 +178,13 @@ export default function CartPage() {
           <strong>{formatPrice(grandTotal)}</strong>
         </div>
 
-        <Link to={getTableSessionToken() ? "/checkout" : "/table"} className="cart-summary__checkout vegan-cart-summary__checkout">
-          ادامه و شناسایی میز
+        <Link to={next} className="cart-summary__checkout vegan-cart-summary__checkout">
+          {hasTable ? 'ادامه و تکمیل سفارش' : 'ادامه و شناسایی میز'}
         </Link>
       </div>
 
       <div className="cart-page__actions vegan-cart-page__actions">
-        <Link to="/">ادامه انتخاب غذا</Link>
+        <Link to="/#menuSection">ادامه انتخاب غذا</Link>
 
         <Button variant="ghost" onClick={clearCart}>
           خالی کردن سبد

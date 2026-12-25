@@ -11,7 +11,8 @@ import ThemeToggle from './ThemeToggle.jsx'
 import { useCart } from '../../cart/context/useCart.js'
 
 export default function CustomerLayout() {
-  const demo = import.meta.env.VITE_MENU_ONLY === 'true'
+  const terminal = import.meta.env.VITE_TERMINAL_DEMO === 'true'
+  const demo = terminal || import.meta.env.VITE_MENU_ONLY === 'true'
   const { itemCount } = useCart()
   const { pathname, hash } = useLocation()
   const isDetailsPage = pathname.startsWith('/items/')
@@ -80,7 +81,7 @@ export default function CustomerLayout() {
         <Outlet />
       </main>
       <nav
-        style={demo ? { gridTemplateColumns: "1fr 1fr" } : undefined}
+        style={demo && !terminal ? { gridTemplateColumns: "1fr 1fr" } : undefined}
         className={`vegan-bottom-nav ${
           isDetailsPage ? 'vegan-bottom-nav--flow' : ''
         }`}
@@ -102,14 +103,14 @@ export default function CustomerLayout() {
           <Utensils size={20} />
           <span>منو</span>
         </Link>
-        {!demo && <>
+        {(!demo || terminal) && <>
         <Link
           to="/cart"
           className={`vegan-nav-item ${isCartActive ? 'is-active' : ''}`}
           aria-current={isCartActive ? 'page' : undefined}
         >
           <ShoppingBag size={20} />
-          <span>سبد خرید</span>
+          <span>سبد خرید{itemCount > 0 && ` (${itemCount.toLocaleString('fa-IR')})`}</span>
         </Link>
         <Link
           to="/orders"

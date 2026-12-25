@@ -69,7 +69,7 @@ export default function LoginPage() {
   return (
     <section className="login-page">
       <h1>ورود مشتری</h1>
-      <p>برای ادامه سفارش، شماره موبایل خود را تأیید کن.</p>
+      <p>{import.meta.env.VITE_TERMINAL_DEMO === 'true' ? 'شمارهٔ آزمایشی را وارد کن. برای دریافت کد، ترمینال باید باز باشد. پیامک ارسال نمی‌شود.' : 'برای ادامه سفارش، شماره موبایل خود را تأیید کن.'}</p>
 
       {step === 'phone' ? (
         <form onSubmit={handleRequestOtp}>
@@ -100,7 +100,7 @@ export default function LoginPage() {
         </form>
       ) : (
         <form onSubmit={handleVerifyOtp}>
-          <p>کد تأیید برای {phone} ارسال شده است.</p>
+          <p>{import.meta.env.VITE_TERMINAL_DEMO === 'true' ? 'کد شش‌رقمی ترمینال را وارد کن.' : `کد تأیید برای ${phone} ارسال شده است.`}</p>
 
           <div className="ui-form-field">
             <label className="ui-label" htmlFor="otp">

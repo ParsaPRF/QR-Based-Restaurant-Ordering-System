@@ -1,3 +1,5 @@
+import os
+import stat
 import logging
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
@@ -23,6 +25,24 @@ def send_otp_sms(phone_number: str, otp: str) -> None:
     # Only six-digit OTP values are accepted by this service.
     if not isinstance(otp, str) or not otp.isdigit() or len(otp) != 6:
         raise ValueError("OTP must contain exactly six digits.")
+    # Only a reserved fictional number can use this demo transport.
+    if settings.SMS_PROVIDER == "terminal_demo":
+        from django.contrib.auth import get_user_model
+
+        if phone_number != "+12025550123" or get_user_model().objects.filter(
+            phone_number=phone_number
+        ).exclude(staff_role="CUSTOMER", is_staff=False, is_superuser=False).exists():
+            raise SMSDeliveryError("Not a demo customer.")
+        try:
+            fd = os.open("/run/qr-demo-code", os.O_WRONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+            with os.fdopen(fd, "wb", buffering=0) as pipe:
+                if not stat.S_ISFIFO(os.fstat(fd).st_mode):
+                    raise SMSDeliveryError("Expected a private pipe.")
+                pipe.write(f"Demo OTP: {otp}\n".encode())
+        except OSError as exc:
+            raise SMSDeliveryError("Open the demo terminal first.") from exc
+        return
+
 
     # Development-only OTP delivery through the Django console.
     if settings.SMS_PROVIDER == "console":

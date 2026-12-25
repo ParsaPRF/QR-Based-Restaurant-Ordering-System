@@ -100,3 +100,11 @@ For the detailed setup, role-specific route inventory, authentication flow, View
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
+
+### Terminal ordering demo
+
+Build the customer frontend with `VITE_TERMINAL_DEMO=true npm run build` in place of the menu-only flag. This includes table identification, customer login, checkout and order history. Checkout saves a pending order. It does not initiate payment or send food to the kitchen.
+
+Use an isolated demo environment with a dedicated Redis instance, a test table and ordering enabled during restaurant hours. Set `SMS_PROVIDER=terminal_demo` only in this environment. Only the fictional customer number `+12025550123` is supported. Never use this account for real customer data or staff privileges. Keep Django debug off. The service expects an operator-only FIFO at `/run/qr-demo-code` with write access for the backend and read access for the demo operator. Start the reader before requesting a code. The request fails if the reader is absent. Do not redirect the reader to logs.
+
+When using Gunicorn on a private Unix socket, enable `TRUST_UNIX_PROXY=1` only if the proxy always overwrites X-Real-IP with the direct client address. Serve the customer routes through the SPA fallback and proxy only the required customer API paths over HTTPS.

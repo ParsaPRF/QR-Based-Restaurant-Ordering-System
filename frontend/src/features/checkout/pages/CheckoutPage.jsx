@@ -10,6 +10,7 @@ import {
 } from '../../orders/services/ordersService.js'
 import '../../orders/pages/workflow.css'
 
+const terminalDemo = import.meta.env.VITE_TERMINAL_DEMO === 'true'
 const CHECKOUT_KEY = 'qr-restaurant-checkout-idempotency-key'
 const PENDING_PAYMENT_KEY = 'qr-restaurant-pending-payment-id'
 
@@ -34,6 +35,7 @@ export default function CheckoutPage() {
   const [customerNote, setCustomerNote] = useState('')
   const [pendingPaymentId, setPendingPaymentId] = useState(() => {
     try {
+      if (terminalDemo) return ''
       return window.sessionStorage.getItem(PENDING_PAYMENT_KEY) || ''
     } catch {
       return ''
@@ -81,6 +83,12 @@ export default function CheckoutPage() {
           getCheckoutKey(),
           customerNote,
         )
+        if (terminalDemo) {
+          window.sessionStorage.removeItem(CHECKOUT_KEY)
+          clearCart()
+          navigate(`/orders/${checkout.order.id}`, { replace: true })
+          return
+        }
         paymentId = checkout.payment.id
         setPendingPaymentId(paymentId)
         try {
@@ -114,7 +122,7 @@ export default function CheckoutPage() {
     <section className="workflow-page">
       <h1>تکمیل سفارش</h1>
       <p className="workflow-muted">
-        مبلغ نهایی در سرور دوباره محاسبه می‌شود. پرداخت از طریق محیط آزمایشی زرین‌پال انجام خواهد شد.
+        {terminalDemo ? 'سفارش آزمایشی در وضعیت انتظار پرداخت ذخیره می‌شود. مبلغی دریافت نمی‌شود و سفارش به آشپزخانه نمی‌رود.' : 'مبلغ نهایی در سرور دوباره محاسبه می‌شود. پرداخت از طریق محیط آزمایشی زرین‌پال انجام خواهد شد.'}
       </p>
 
       {pendingPaymentId ? (
@@ -157,7 +165,7 @@ export default function CheckoutPage() {
         disabled={loading || (!items.length && !pendingPaymentId)}
         onClick={handlePayment}
       >
-        {loading ? 'در حال اتصال به زرین‌پال...' : 'ثبت سفارش و پرداخت'}
+        {loading ? 'در حال ثبت...' : terminalDemo ? 'ثبت سفارش آزمایشی' : 'ثبت سفارش و پرداخت'}
       </button>
       <Link to="/cart" className="workflow-link">بازگشت به سبد خرید</Link>
     </section>

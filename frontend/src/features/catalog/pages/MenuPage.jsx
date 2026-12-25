@@ -27,6 +27,10 @@ export default function MenuPage() {
   const { hash, key } = useLocation()
 
   useLayoutEffect(() => {
+    if (hash === '#menuSection') {
+      document.getElementById('menuSection')?.scrollIntoView()
+      return
+    }
     if (hash !== '#menu-search') return
 
     const input = searchRef.current

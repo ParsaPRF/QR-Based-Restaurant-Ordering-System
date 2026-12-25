@@ -25,7 +25,7 @@ export default function OrderHistoryPage() {
     let active = true
     getMyOrders()
       .then(data => { if (active) setOrders(data) })
-      .catch(err => { if (active) setError(err.message) })
+      .catch(err => { if (active) setError(err.status === 401 ? 'برای دیدن سفارش‌ها وارد شوید.' : err.message) })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [])
@@ -33,6 +33,7 @@ export default function OrderHistoryPage() {
   return (
     <section className="workflow-page">
       <h1>سفارش‌های من</h1>
+      {error && <Link className="workflow-link" to="/login?next=%2Forders">ورود</Link>}
       {loading && <p>در حال دریافت سفارش‌ها...</p>}
       {error && <p className="workflow-error" role="alert">{error}</p>}
       {!loading && !error && orders.length === 0 && (
