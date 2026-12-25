@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router'
 import { Search } from 'lucide-react'
 
 import MenuCategoryFilter from '../components/MenuCategoryFilter.jsx'
@@ -23,6 +24,15 @@ export default function MenuPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const searchRef = useRef(null)
+  const { hash, key } = useLocation()
+
+  useLayoutEffect(() => {
+    if (hash !== '#menu-search') return
+
+    const input = searchRef.current
+    input.focus({ preventScroll: true })
+    input.scrollIntoView({ block: 'center', behavior: 'instant' })
+  }, [hash, key])
 
   useEffect(() => {
     let cancelled = false
