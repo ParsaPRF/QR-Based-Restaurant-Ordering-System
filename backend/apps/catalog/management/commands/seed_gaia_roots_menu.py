@@ -1,4 +1,7 @@
 from decimal import Decimal
+from pathlib import Path
+
+from django.core.files import File
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -81,6 +84,7 @@ ADDONS = {
 MENU_ITEMS = (
     {
         "category": "gaia-burgers", "old_name": "Forest Mushroom Burger",
+        "image": "forest-mushroom-burger.jpg",
         "name": "برگر قارچ جنگلی", "price": 385000, "sort_order": 1,
         "description": "برگری کاملاً گیاهی با پَتی قارچ، قارچ جنگلی تازه، پیاز کاراملی و سس مخصوص گایا؛ انتخابی خوش‌عطر و سرشار از طعم.",
         "ingredients": [
@@ -96,6 +100,7 @@ MENU_ITEMS = (
     },
     {
         "category": "gaia-burgers", "old_name": "Root Beet Burger",
+        "image": "beet-burger.jpg",
         "name": "برگر چغندر", "price": 365000, "sort_order": 2,
         "description": "برگری رنگارنگ با پَتی چغندر، سبزیجات تازه، پیاز قرمز و سس لیمو و ارده؛ ترکیبی متفاوت با طعمی تازه و متعادل.",
         "ingredients": [
@@ -111,6 +116,7 @@ MENU_ITEMS = (
     },
     {
         "category": "gaia-burgers", "old_name": "Smoky BBQ Burger",
+        "image": "smoky-bbq-burger.jpg",
         "name": "برگر باربیکیو دودی", "price": 395000, "sort_order": 3,
         "description": "پَتی گیاهی با سس باربیکیو دودی، کاهوی ترد، گوجه تازه و پیاز کاراملی؛ مناسب علاقه‌مندان به طعم‌های عمیق و دودی.",
         "ingredients": [
@@ -126,6 +132,7 @@ MENU_ITEMS = (
     },
     {
         "category": "gaia-pizzas", "old_name": "Wild Mushroom Pizza",
+        "image": "forest-mushroom-pizza.jpg",
         "name": "پیتزای قارچ جنگلی", "price": 425000, "sort_order": 4,
         "description": "پیتزای خمیرترش با قارچ جنگلی، پنیر گیاهی، سیر و روغن زیتون؛ با طعمی عمیق و عطری دلنشین.",
         "ingredients": [
@@ -141,6 +148,7 @@ MENU_ITEMS = (
     },
     {
         "category": "gaia-pizzas", "old_name": "Mediterranean Garden Pizza",
+        "image": "mediterranean-garden-pizza.jpg",
         "name": "پیتزای باغ مدیترانه‌ای", "price": 415000, "sort_order": 5,
         "description": "پیتزایی گیاهی با زیتون کالاماتا، آرتیشو، فلفل دلمه‌ای کبابی و کدو سبز؛ الهام‌گرفته از طعم‌های مدیترانه.",
         "ingredients": [
@@ -156,6 +164,7 @@ MENU_ITEMS = (
     },
     {
         "category": "gaia-pizzas", "old_name": "Smoky Harvest Pizza",
+        "image": "smoky-harvest-pizza.jpg",
         "name": "پیتزای برداشت دودی", "price": 435000, "sort_order": 6,
         "description": "پیتزایی با سس دودی، سبزیجات کبابی، پیاز قرمز و تخمه کدو؛ ترکیبی گرم و دلچسب با الهام از محصولات فصل.",
         "ingredients": [
@@ -171,6 +180,7 @@ MENU_ITEMS = (
     },
     {
         "category": "gaia-roots-greens", "old_name": "GAIA Loaded Fries",
+        "image": "gaia-fries.jpg",
         "name": "سیب‌زمینی ویژه گایا", "price": 245000, "sort_order": 7,
         "description": "سیب‌زمینی طلایی و برشته با ادویه دودی، سس باربیکیو و سس مخصوص گایا؛ همراه با سبزیجات معطر.",
         "ingredients": [
@@ -184,6 +194,7 @@ MENU_ITEMS = (
     },
     {
         "category": "gaia-roots-greens", "old_name": "Crispy Cauliflower",
+        "image": "crispy-cauliflower.jpg",
         "name": "گل‌کلم سوخاری ترد", "price": 265000, "sort_order": 8,
         "description": "تکه‌های گل‌کلم با پوششی ترد و ادویه پاپریکای دودی، همراه با دیپ لیمو و ارده؛ پیش‌غذایی سبک و خوش‌طعم.",
         "ingredients": [
@@ -197,6 +208,7 @@ MENU_ITEMS = (
     },
     {
         "category": "gaia-roots-greens", "old_name": "Harvest Bowl",
+        "image": "harvest-bowl.jpg",
         "name": "کاسه سبز فصل برداشت", "price": 325000, "sort_order": 9,
         "description": "کاسه‌ای مغذی از کینوا، نخود، چغندر کبابی، اسفناج تازه و تخمه کدو؛ همراه با چاشنی لیمو و ارده.",
         "ingredients": [
@@ -211,6 +223,7 @@ MENU_ITEMS = (
     },
     {
         "category": "gaia-botanical-drinks", "old_name": "Fresh Mint Lemonade",
+        "image": "mint-lemonade.jpg",
         "name": "لیموناد نعناع تازه", "price": 135000, "sort_order": 10,
         "description": "ترکیبی خنک از آب لیموترش تازه، نعناع معطر و یخ؛ نوشیدنی‌ای شاداب برای روزهای گرم.",
         "ingredients": [
@@ -223,6 +236,7 @@ MENU_ITEMS = (
     },
     {
         "category": "gaia-botanical-drinks", "old_name": "Berry Hibiscus Cooler",
+        "image": "berry-hibiscus-cooler.jpg",
         "name": "کولر بری و گل ختمی", "price": 155000, "sort_order": 11,
         "description": "نوشیدنی خنک با عصاره گل ختمی، ترکیب توت‌های جنگلی و کمی آب لیموترش؛ با رنگی چشم‌نواز و طعمی میوه‌ای.",
         "ingredients": [
@@ -236,6 +250,7 @@ MENU_ITEMS = (
     },
     {
         "category": "gaia-botanical-drinks", "old_name": "Iced Matcha Latte",
+        "image": "iced-matcha-latte.jpg",
         "name": "ماچا لاته سرد", "price": 165000, "sort_order": 12,
         "description": "ماچای باکیفیت و خوش‌رنگ ترکیب‌شده با شیر جو دوسر و یخ؛ نوشیدنی‌ای لطیف با طعمی گیاهی و متعادل.",
         "ingredients": [
@@ -250,7 +265,7 @@ MENU_ITEMS = (
 
 
 class Command(BaseCommand):
-    help = "Create or update the Persian GAIA ROOTS demo menu, ingredients and add-ons only."
+    help = "Create or update the Persian GAIA ROOTS demo menu and fill missing item photos."
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -315,6 +330,12 @@ class Command(BaseCommand):
                 ])
                 updated_items += 1
 
+            if not item.image:
+                photo = Path(__file__).resolve().parents[2] / "seed_images" / row["image"]
+                with photo.open("rb") as source:
+                    item.image.save(photo.name, File(source), save=False)
+                item.save(update_fields=["image"])
+
             for sort_order, (key, quantity, unit, is_optional) in enumerate(
                 row["ingredients"], start=1
             ):
@@ -361,8 +382,8 @@ class Command(BaseCommand):
         ))
         self.stdout.write(
             "فقط دسته‌بندی‌ها، غذاها، مواد اولیه، افزودنی‌ها و ارتباط‌های آن‌ها تغییر کردند؛ "
-            "تنظیمات رستوران، میزها، سفارش‌ها و تصاویر دست‌نخورده ماندند."
+            "تنظیمات رستوران، میزها، سفارش‌ها و تصاویر قبلی دست‌نخورده ماندند."
         )
         self.stdout.write(
-            "قیمت‌ها و مقادیر صرفاً نمایشی هستند. تصاویر غذاها را از پنل مدیریت بارگذاری کنید."
+            "قیمت‌ها و مقادیر صرفاً نمایشی هستند. عکس‌های نمونه فقط برای غذاهای بدون تصویر اضافه می‌شوند."
         )
