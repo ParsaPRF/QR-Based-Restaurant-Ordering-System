@@ -1,7 +1,7 @@
 .ingredient-accordion {
   overflow: hidden;
-  background: #fffdf8;
-  border: 1px solid #e9e5da;
+  background: var(--menu-panel, #fffdf8);
+  border: 1px solid var(--menu-line, #e9e5da);
   border-radius: 20px;
 }
 
@@ -13,7 +13,7 @@
   width: 100%;
   min-height: 66px;
   padding: 13px 15px;
-  color: #193628;
+  color: var(--menu-ink, #193628);
   background: transparent;
   border: 0;
   cursor: pointer;
@@ -33,8 +33,8 @@
   flex: 0 0 36px;
   width: 36px;
   height: 36px;
-  color: #456b4e;
-  background: #eef2e9;
+  color: var(--menu-accent, #456b4e);
+  background: var(--menu-soft, #eef2e9);
   border-radius: 12px;
 }
 
@@ -44,20 +44,20 @@
 }
 
 .ingredient-accordion__heading strong {
-  color: #193628;
+  color: var(--menu-ink, #193628);
   font-size: 13px;
   font-weight: 800;
 }
 
 .ingredient-accordion__heading small {
   margin-top: 3px;
-  color: #92978d;
+  color: var(--menu-muted, #92978d);
   font-size: 10px;
 }
 
 .ingredient-accordion__chevron {
   flex: 0 0 auto;
-  color: #829477;
+  color: var(--menu-sage, #829477);
   transition: transform 180ms ease;
 }
 
@@ -77,7 +77,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 11px 2px;
-  border-top: 1px solid #efede5;
+  border-top: 1px solid var(--menu-line, #efede5);
 }
 
 .ingredient-accordion__item-info {
@@ -89,21 +89,21 @@
 }
 
 .ingredient-accordion__item-info strong {
-  color: #344638;
+  color: var(--menu-ink, #344638);
   font-size: 12px;
   font-weight: 700;
 }
 
 .ingredient-accordion__item-info small {
-  color: #92978d;
+  color: var(--menu-muted, #92978d);
   font-size: 10px;
   line-height: 1.7;
 }
 
 .ingredient-accordion__item-info em {
   padding: 2px 7px;
-  color: #8b7145;
-  background: #f7f0df;
+  color: var(--menu-gold, #8b7145);
+  background: var(--menu-warm, #f7f0df);
   border-radius: 20px;
   font-size: 9px;
   font-style: normal;
@@ -111,7 +111,7 @@
 
 .ingredient-accordion__quantity {
   flex: 0 0 auto;
-  color: #667366;
+  color: var(--menu-muted, #667366);
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;

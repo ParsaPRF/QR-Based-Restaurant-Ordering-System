@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { Link, useLocation, Outlet } from 'react-router'
 
+import ThemeToggle from './ThemeToggle.jsx'
 import { useCart } from '../../cart/context/useCart.js'
 
 export default function CustomerLayout() {
@@ -37,7 +38,7 @@ export default function CustomerLayout() {
           />
           <span className="vegan-brand__copy">
             <strong>GAIA ROOTS</strong>
-            <small>GOOD FOOD. DEEPER ROOTS.</small>
+            <small lang={demo ? "fa" : "en"}>{demo ? 'منوی نمایشی' : 'GOOD FOOD. DEEPER ROOTS.'}</small>
           </span>
         </Link>
 
@@ -56,7 +57,8 @@ export default function CustomerLayout() {
           >
             <Search size={19} />
           </Link>
-          {demo ? <small>منوی نمایشی</small> : (
+          <ThemeToggle />
+          {!demo && (
           <Link
             to="/cart"
             className="vegan-icon-button vegan-icon-button--cart"

@@ -24,7 +24,7 @@
 
 .vegan-details-page .ui-page-header__content h1 {
   margin: 0 0 5px;
-  color: #193628;
+  color: var(--menu-ink, #193628);
   font-size: 23px;
   font-weight: 800;
   line-height: 1.5;
@@ -32,7 +32,7 @@
 
 .vegan-details-page .ui-page-header__content p {
   margin: 0;
-  color: #81877d;
+  color: var(--menu-muted, #81877d);
   font-size: 12px;
   line-height: 2;
 }
@@ -41,7 +41,7 @@
   height: 230px;
   aspect-ratio: auto;
   margin: 0;
-  background: #e5e6da;
+  background: var(--menu-soft, #e5e6da);
   border-radius: 23px;
   box-shadow: 0 10px 24px rgba(34, 57, 41, 0.07);
 }
@@ -55,7 +55,7 @@
 
 .vegan-details-page .menu-item-image-fallback {
   gap: 9px;
-  color: #829477;
+  color: var(--menu-sage, #829477);
 }
 
 .vegan-details__base-price {
@@ -64,15 +64,15 @@
   justify-content: space-between;
   gap: 12px;
   padding: 15px 16px;
-  color: #667366;
-  background: #fffdf8;
-  border: 1px solid #e9e5da;
+  color: var(--menu-muted, #667366);
+  background: var(--menu-panel, #fffdf8);
+  border: 1px solid var(--menu-line, #e9e5da);
   border-radius: 17px;
   font-size: 12px;
 }
 
 .vegan-details__base-price strong {
-  color: #244a38;
+  color: var(--menu-accent, #244a38);
   font-size: 15px;
   font-weight: 800;
   white-space: nowrap;
@@ -80,21 +80,21 @@
 
 .vegan-details-page .menu-item-details__addons {
   padding: 17px 15px 7px;
-  background: #fffdf8;
-  border: 1px solid #e9e5da;
+  background: var(--menu-panel, #fffdf8);
+  border: 1px solid var(--menu-line, #e9e5da);
   border-radius: 20px;
 }
 
 .vegan-details-page .menu-item-details__addons h2 {
   margin: 0 0 5px;
-  color: #193628;
+  color: var(--menu-ink, #193628);
   font-size: 15px;
   font-weight: 800;
 }
 
 .vegan-details-page .menu-item-details__addons > p {
   margin: 0 0 8px;
-  color: #92978d;
+  color: var(--menu-muted, #92978d);
   font-size: 10px;
   line-height: 1.9;
 }
@@ -102,7 +102,7 @@
 .vegan-details-page .addon-quantity-control {
   min-height: 64px;
   padding-block: 10px;
-  border-bottom-color: #efede5;
+  border-bottom-color: var(--menu-line, #efede5);
 }
 
 .vegan-details-page .addon-quantity-control:last-child {
@@ -114,7 +114,7 @@
 }
 
 .vegan-details-page .addon-quantity-control__info strong {
-  color: #344638;
+  color: var(--menu-ink, #344638);
   font-size: 12px;
 }
 
@@ -133,9 +133,9 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  color: #244a38;
-  background: #f3f5ed;
-  border: 1px solid #e0e6d9;
+  color: var(--menu-accent, #244a38);
+  background: var(--menu-soft, #f3f5ed);
+  border: 1px solid var(--menu-line, #e0e6d9);
   border-radius: 11px;
   font-size: 19px;
   font-weight: 700;
@@ -144,7 +144,7 @@
 .vegan-details-page .quantity-control output,
 .vegan-cart-page .quantity-control output {
   min-width: 18px;
-  color: #244a38;
+  color: var(--menu-accent, #244a38);
   font-size: 13px;
   font-weight: 800;
   text-align: center;
@@ -156,13 +156,13 @@
   justify-content: space-between;
   min-height: 58px;
   padding: 10px 15px;
-  background: #fffdf8;
-  border: 1px solid #e9e5da;
+  background: var(--menu-panel, #fffdf8);
+  border: 1px solid var(--menu-line, #e9e5da);
   border-radius: 17px;
 }
 
 .vegan-details-page .menu-item-details__quantity > strong {
-  color: #344638;
+  color: var(--menu-ink, #344638);
   font-size: 12px;
 }
 
@@ -175,8 +175,8 @@
   gap: 10px;
   padding: 13px 14px calc(13px + env(safe-area-inset-bottom));
   margin: 0 -18px -12px;
-  background: rgba(255, 253, 248, 0.97);
-  border-top: 1px solid #e9e5da;
+  background: var(--menu-glass, rgba(255, 253, 248, 0.97));
+  border-top: 1px solid var(--menu-line, #e9e5da);
   box-shadow: 0 -8px 24px rgba(34, 57, 41, 0.07);
   backdrop-filter: blur(14px);
 }
@@ -188,13 +188,13 @@
   gap: 12px;
   padding: 0;
   margin: 0;
-  color: #687467;
+  color: var(--menu-muted, #687467);
   border: 0;
   font-size: 12px;
 }
 
 .vegan-details__purchase .menu-item-details__total strong {
-  color: #244a38;
+  color: var(--menu-accent, #244a38);
   font-size: 18px;
   font-weight: 900;
 }
@@ -203,7 +203,7 @@
   width: 100%;
   min-height: 49px;
   color: #fff;
-  background: #244a38;
+  background: var(--menu-action, #244a38);
   border: 0;
   border-radius: 15px;
   box-shadow: 0 7px 16px rgba(36, 74, 56, 0.17);
@@ -235,14 +235,14 @@
 .vegan-cart-page__header h1,
 .vegan-cart-page--empty h1 {
   margin: 0 0 4px;
-  color: #193628;
+  color: var(--menu-ink, #193628);
   font-size: 22px;
   font-weight: 900;
 }
 
 .vegan-cart-page__header p {
   margin: 0;
-  color: #81877d;
+  color: var(--menu-muted, #81877d);
   font-size: 11px;
 }
 
@@ -255,8 +255,8 @@
 .vegan-cart-item.cart-item {
   gap: 13px;
   padding: 13px;
-  background: #fffdf8;
-  border: 1px solid #e9e5da;
+  background: var(--menu-panel, #fffdf8);
+  border: 1px solid var(--menu-line, #e9e5da);
   border-radius: 20px;
   box-shadow: 0 5px 16px rgba(34, 57, 41, 0.035);
 }
@@ -269,20 +269,20 @@
   flex-basis: 78px;
   width: 78px;
   height: 78px;
-  color: #829477;
-  background: #e9ecdf;
+  color: var(--menu-sage, #829477);
+  background: var(--menu-soft, #e9ecdf);
   border-radius: 14px;
 }
 
 .vegan-cart-item .cart-item__product-info h2 {
   margin: 0 0 3px;
-  color: #193628;
+  color: var(--menu-ink, #193628);
   font-size: 13px;
   font-weight: 800;
 }
 
 .vegan-cart-item .cart-item__product-info span {
-  color: #81877d;
+  color: var(--menu-muted, #81877d);
   font-size: 10px;
 }
 
@@ -290,17 +290,17 @@
   flex: 0 0 35px;
   width: 35px;
   height: 35px;
-  color: #bd6b58;
-  background: #fbf1ed;
-  border: 1px solid #f1ddd5;
+  color: var(--menu-error, #bd6b58);
+  background: var(--menu-warm, #fbf1ed);
+  border: 1px solid var(--menu-line, #f1ddd5);
   border-radius: 11px;
 }
 
 .vegan-cart-item .cart-item__configuration {
   padding: 11px 12px;
-  color: #445747;
-  background: #f5f5ed;
-  border: 1px solid #eeeee4;
+  color: var(--menu-ink, #445747);
+  background: var(--menu-soft, #f5f5ed);
+  border: 1px solid var(--menu-line, #eeeee4);
   border-radius: 13px;
 }
 
@@ -315,13 +315,13 @@
 
 .vegan-cart-item .cart-item__configuration li {
   align-items: baseline;
-  color: #445747;
+  color: var(--menu-ink, #445747);
   font-size: 10px;
 }
 
 .vegan-cart-item .cart-item__configuration li span:last-child,
 .vegan-cart-item .cart-item__no-addons {
-  color: #858b7f;
+  color: var(--menu-muted, #858b7f);
   font-size: 9px;
 }
 
@@ -331,18 +331,18 @@
 
 .vegan-cart-item .cart-item__unit-price span,
 .vegan-cart-item .cart-item__line-total span {
-  color: #81877d;
+  color: var(--menu-muted, #81877d);
   font-size: 10px;
 }
 
 .vegan-cart-item .cart-item__unit-price strong {
-  color: #344638;
+  color: var(--menu-ink, #344638);
   font-size: 12px;
 }
 
 .vegan-cart-item .cart-item__footer {
   padding-top: 11px;
-  border-top-color: #efede5;
+  border-top-color: var(--menu-line, #efede5);
 }
 
 .vegan-cart-item .cart-item__line-total {
@@ -350,7 +350,7 @@
 }
 
 .vegan-cart-item .cart-item__line-total strong {
-  color: #244a38;
+  color: var(--menu-accent, #244a38);
   font-size: 15px;
   font-weight: 900;
 }
@@ -359,9 +359,9 @@
   align-self: stretch;
   justify-content: center;
   min-height: 36px;
-  color: #244a38;
-  background: #f8f8f1;
-  border-color: #e6e9dc;
+  color: var(--menu-accent, #244a38);
+  background: var(--menu-soft, #f8f8f1);
+  border-color: var(--menu-line, #e6e9dc);
   border-radius: 11px;
   font-size: 10px;
   font-weight: 700;
@@ -376,8 +376,8 @@
   gap: 12px;
   padding: 14px;
   margin: 0 -18px;
-  background: rgba(255, 253, 248, 0.97);
-  border-top: 1px solid #e9e5da;
+  background: var(--menu-glass, rgba(255, 253, 248, 0.97));
+  border-top: 1px solid var(--menu-line, #e9e5da);
   box-shadow: 0 -8px 24px rgba(34, 57, 41, 0.07);
   backdrop-filter: blur(14px);
 }
@@ -390,12 +390,12 @@
 }
 
 .vegan-cart-summary > div span {
-  color: #687467;
+  color: var(--menu-muted, #687467);
   font-size: 12px;
 }
 
 .vegan-cart-summary > div strong {
-  color: #244a38;
+  color: var(--menu-accent, #244a38);
   font-size: 19px;
   font-weight: 900;
 }
@@ -404,7 +404,7 @@
   width: 100%;
   min-height: 48px;
   color: white;
-  background: #244a38;
+  background: var(--menu-action, #244a38);
   border-radius: 14px;
   font-size: 12px;
   font-weight: 800;
@@ -421,7 +421,7 @@
 }
 
 .vegan-cart-page__actions > a {
-  color: #54745a;
+  color: var(--menu-accent, #54745a);
   font-size: 11px;
   font-weight: 700;
 }
@@ -429,8 +429,8 @@
 .vegan-cart-page__actions .ui-button {
   min-height: 36px;
   padding-inline: 11px;
-  color: #a45e50;
-  border-color: #ecdcd5;
+  color: var(--menu-error, #a45e50);
+  border-color: var(--menu-line, #ecdcd5);
   border-radius: 11px;
   font-size: 10px;
 }
@@ -445,7 +445,7 @@
 
 .vegan-cart-page--empty p {
   margin: 2px 0 8px;
-  color: #81877d;
+  color: var(--menu-muted, #81877d);
   font-size: 12px;
 }
 
@@ -456,7 +456,7 @@
   min-height: 43px;
   padding: 0 18px;
   color: #fff;
-  background: #244a38;
+  background: var(--menu-action, #244a38);
   border-radius: 13px;
   font-size: 11px;
   font-weight: 800;
@@ -550,8 +550,8 @@
   margin: 0;
   padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
   transform: none;
-  background: rgba(255, 253, 248, 0.98);
-  border-top: 1px solid #e9e5da;
+  background: var(--menu-glass, rgba(255, 253, 248, 0.98));
+  border-top: 1px solid var(--menu-line, #e9e5da);
   box-shadow: 0 -8px 24px rgba(34, 57, 41, 0.07);
   backdrop-filter: blur(14px);
 }

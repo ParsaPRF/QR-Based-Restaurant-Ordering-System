@@ -4,8 +4,8 @@
   margin: 4px 0 48px;
   padding: 20px 12px 0;
   overflow: visible;
-  background: #f6f3eb;
-  border: 1px solid #e9e5da;
+  background: var(--menu-canvas, #f6f3eb);
+  border: 1px solid var(--menu-line, #e9e5da);
   border-radius: 24px;
 }
 
@@ -17,7 +17,7 @@
 .gaia-hero__eyebrow {
   display: inline-flex;
   align-items: center;
-  color: #829477;
+  color: var(--menu-sage, #829477);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.4px;
@@ -26,7 +26,7 @@
 
 .gaia-hero__intro h1 {
   margin: 9px 0 4px;
-  color: #193628;
+  color: var(--menu-ink, #193628);
   font-size: clamp(22px, 6vw, 30px);
   font-weight: 900;
   line-height: 1.5;
@@ -34,7 +34,7 @@
 
 .gaia-hero__intro p {
   margin: 0;
-  color: #81877d;
+  color: var(--menu-muted, #81877d);
   font-size: 10px;
   letter-spacing: 1.8px;
   direction: ltr;
@@ -101,7 +101,7 @@
   width: calc(100% - 16px);
   margin: 0 auto -28px;
   padding: 0;
-  color: #26352b;
+  color: var(--menu-ink, #26352b);
   background: transparent;
 }
 
@@ -114,20 +114,20 @@
   min-width: 0;
   min-height: 82px;
   padding: 10px 5px;
-  color: #26352b;
+  color: var(--menu-ink, #26352b);
   font-size: 9px;
   font-weight: 700;
   line-height: 1.6;
   text-align: center;
-  background: #fffdf8;
-  border: 1px solid #e9e5da;
+  background: var(--menu-panel, #fffdf8);
+  border: 1px solid var(--menu-line, #e9e5da);
   border-radius: 16px;
   box-shadow: 0 9px 22px rgba(25, 54, 40, 0.10);
 }
 
 .gaia-hero__benefits svg {
   flex-shrink: 0;
-  color: #829477;
+  color: var(--menu-sage, #829477);
 }
 
 @media (min-width: 600px) {

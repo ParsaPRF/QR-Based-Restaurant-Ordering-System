@@ -4,5 +4,5 @@
 }
 
 .vegan-brand__copy strong {
-  color: #193628;
+  color: var(--menu-ink, #193628);
 }
